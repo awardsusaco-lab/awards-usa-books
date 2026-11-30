@@ -860,7 +860,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "e58e082453";
+const APP_BUILD = "f3a91c7d20";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1601,6 +1601,10 @@ async function crmAuto(col, o){ if (!o || !o.customerId) return; const c = byId(
   if (col === "invoices") await setStage(c.id, "won");
   else if (col === "estimates" && ["new", "contacted", "interested", undefined, ""].includes(c.stage)) await setStage(c.id, "quoted"); }
 /* ---------- Leads inbox: a Google Sheet that Duet (or anyone) fills in; new rows become leads ---------- */
+function sheetDate(s){ s = String(s || "").trim(); if (!s) return "";
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/.exec(s); if (m) return `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+  const d = new Date(s); return isNaN(d) ? "" : iso0(d); }
 const DUET = { NAME:"Awards USA – Leads inbox (for Duet)", HEAD:["Business name","Contact person","Email","Phone","Type","Notes","Source"], busy:false,
   id(){ return S.company.duetSheet || ""; },
   url(){ return this.id() ? "https://docs.google.com/spreadsheets/d/" + this.id() + "/edit" : ""; },
@@ -1613,9 +1617,18 @@ const DUET = { NAME:"Awards USA – Leads inbox (for Duet)", HEAD:["Business nam
       const rows = parseCSV(csv); if (!rows.length) return 0; const head = rows.shift().map(h => h.trim().toLowerCase());
       const col = (r, ...names) => { for (const n of names) { const i = head.findIndex(h => h.includes(n)); if (i >= 0 && r[i] != null) return String(r[i]).trim(); } return ""; };
       const seen = new Set((S.company.duetSeen || []).map(x => String(x).toLowerCase())), have = new Set(S.customers.map(c => c.name.trim().toLowerCase())); let added = 0;
-      for (const r of rows) { const name = col(r, "business", "name"); if (!name) continue; const k = name.toLowerCase(); if (seen.has(k)) continue; seen.add(k); if (have.has(k)) continue; have.add(k);
+      for (const r of rows) { const name = col(r, "business", "name"); if (!name) continue; const k = name.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
+        // optional columns for leads already emailed: "Date emailed", "Subject", "Stage"
+        const sent = sheetDate(col(r, "date emailed", "emailed on", "date sent")), subj = col(r, "subject"), stg = col(r, "stage").toLowerCase(), email = col(r, "email"), who = col(r, "contact");
+        const out = sent ? {date:sent, to:validEmail(email) ? emailOf(email) : "", subject:subj} : null;
+        const sentNote = out ? {at:pd(sent).toISOString(), kind:"email", text:"Outreach email" + (who || email ? " to " + (who || email) : "") + (subj ? ": " + subj : "")} : null;
+        if (have.has(k)) { const c = out && S.customers.find(x => x.name.trim().toLowerCase() === k);
+          if (c) await put("customers", {...clone(c), outreachLog:[...(c.outreachLog || []), out], notes:[...(c.notes || []), sentNote], leadTouched:[c.leadTouched || "", sent].sort().pop()});
+          continue; }
+        have.add(k);
+        const stage = (STAGES.find(s => s[0] !== "won" && (s[0] === stg || s[1].toLowerCase() === stg)) || [out ? "contacted" : "new"])[0];
         const src = col(r, "source") || "Duet", note = col(r, "note"), typ = col(r, "type"), t = CUST_TYPES.find(x => x.toLowerCase() === typ.toLowerCase()) || "";
-        await put("customers", {name, contact:col(r, "contact"), email:col(r, "email"), phone:col(r, "phone"), type:t, status:"lead", stage:"new", source:LEAD_SOURCES.includes(src) ? src : "Duet", terms:"Net 30", taxable:true, createdAt:todayISO(), notes:[{at:new Date().toISOString(), kind:"note", text:"Added from the Leads inbox sheet" + (src && src !== "Duet" ? " (" + src + ")" : " (Duet)") + (note ? ". " + note : "")}]});
+        await put("customers", {name, contact:who, email, phone:col(r, "phone"), type:t, status:"lead", stage, source:LEAD_SOURCES.includes(src) ? src : "Duet", terms:"Net 30", taxable:true, createdAt:todayISO(), ...(out ? {outreachLog:[out], leadTouched:sent} : {}), notes:[{at:new Date().toISOString(), kind:"note", text:"Added from the Leads inbox sheet" + (src && src !== "Duet" ? " (" + src + ")" : " (Duet)") + (note ? ". " + note : "")}, ...(sentNote ? [sentNote] : [])]});
         added++; }
       await saveCompany({duetSeen:[...seen], duetChecked:Date.now(), duetLastAdded:added});
       if (added && !force) toast(`${added} new lead${added === 1 ? "" : "s"} from your Leads inbox`); return added; }
@@ -3517,6 +3530,7 @@ const emailOf = x => String(x || "").toLowerCase().replace(/.*</, "").replace(/>
 function emailedPeople(){ // everyone you've emailed from the app: email -> {c, since}
   const m = new Map(), add = (email, c, at) => { email = emailOf(email); if (!validEmail(email) || !c) return; const o = m.get(email); if (!o || (at && at < o.since)) m.set(email, {c, since:at || ""}); };
   for (const c of S.customers) { if (c.outreach && c.outreach.status === "sent") add(c.outreach.sentTo || c.email, c, c.outreach.sentAt);
+    for (const x of (c.outreachLog || [])) if (x.to) add(x.to, c, x.date);
     for (const i of S.invoices) if (i.customerId === c.id && i.emailedAt && i.emailedTo) add(i.emailedTo, c, i.emailedAt); }
   for (const cp of S.campaigns) for (const e of (cp.sentTo || [])) { const c = S.customers.find(x => emailOf(x.email) === emailOf(e)); add(e, c, cp.sentAt); }
   return m; }

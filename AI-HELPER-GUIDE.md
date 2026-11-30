@@ -32,3 +32,9 @@ Business name, Contact person, Email, Phone, Type, Notes, Source.
 The app pulls new rows into Customers → Pipeline → New lead.
 Type is one of: School, Business, Club / league, Nonprofit, Government, Individual.
 Outreach emails go to a named person, never "Dear team".
+
+For leads you have **already emailed**, add three more columns after Source:
+**Date emailed** (2026-11-30), **Subject**, and **Stage** (optional: New lead, Contacted,
+Interested, Quote sent). With a date, the lead lands in **Contacted**, the email is logged on
+their record, and the app's reply check watches for their answer. If the business is already
+in Customers, the email is added to that record instead of making a new lead.
