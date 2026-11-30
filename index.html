@@ -259,6 +259,53 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 .sp-chip b{font-size:15px;overflow-wrap:anywhere}.sp-chip span{font-size:13.5px}.sp-chip small{font-size:12px;color:var(--muted)}
 .sp-chip em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--primary)}
 .sp-chip.on{border:2px solid var(--primary)}
+.duet-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.crm-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.crm-tile{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit;border-top:4px solid var(--rbc,#999)}
+.crm-tile b{display:block;font-size:26px;line-height:1.1}.crm-tile span{font-size:13.5px;color:var(--muted)}
+.rbt-potential{--rbc:#c08a1e}.rbt-new{--rbc:#2e9d5b}.rbt-regular{--rbc:#2f6fd6}.rbt-quiet{--rbc:#9a5a5a}.rbt-due{--rbc:#d0453c}
+.rb{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.rb-potential{background:#fbefd5;color:#7a5410}.rb-new{background:#daf3e3;color:#1d6b3d}.rb-regular{background:#dde8fb;color:#1f4f9c}.rb-active{background:#e2f1f0;color:#1e5f5a}.rb-quiet{background:#f6e3e1;color:#8a3b33}.rb-inactive,.rb-lost{background:#ececec;color:#555}
+.crm-views{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.crm-views .seg{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;color:inherit}
+.crm-views .seg[aria-pressed="true"]{background:var(--ink,#1c2430);color:var(--surface,#fff);border-color:transparent}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.pipe-col{background:color-mix(in srgb, var(--line) 35%, transparent);border-radius:14px;padding:10px;min-height:160px}
+.pipe-col header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:2px 2px 8px}.pipe-col header small{flex-basis:100%;color:var(--muted);font-size:12px}
+.pipe-col.drop{outline:2px dashed var(--primary);outline-offset:-4px}
+.pipe-cards{display:flex;flex-direction:column;gap:8px}
+.pipe-empty{color:var(--muted);font-size:13px;margin:8px 4px}
+.pipe-tabs{display:none}
+.crm-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 11px;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:grab}
+.crm-card.dragging{opacity:.5}
+.crm-main{display:flex;flex-direction:column;gap:2px;color:inherit;text-decoration:none;min-width:0}
+.crm-main b{font-size:15px;overflow-wrap:anywhere}.crm-main>span{font-size:13px;color:var(--muted)}
+.crm-meta{display:flex;gap:5px;flex-wrap:wrap;margin:3px 0}.crm-meta i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb, var(--line) 60%, transparent);color:var(--ink,inherit)}
+.crm-meta i.val{background:#daf3e3;color:#1d6b3d}
+.crm-fu{font-size:12.5px!important;color:var(--ink,inherit)!important}.crm-fu.od{color:#c0392b!important;font-weight:700}.crm-fu.today{color:#b9770e!important;font-weight:700}.crm-fu.none{color:var(--muted)!important;font-style:italic}
+.crm-lt{font-size:12px!important}
+.crm-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.crm-btns .btn{padding:5px 10px;font-size:13px}
+.pipe-lost{margin-top:12px}.pipe-lost summary{cursor:pointer;color:var(--muted);font-weight:600}
+.pipe-help{margin:10px 2px 0}
+.fu-h{margin:14px 0 4px;font-size:15px}.fu-h.neg{color:#c0392b}
+.fu-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center}
+.chip-r{position:relative}.chip-r input{position:absolute;opacity:0;pointer-events:none}.chip-r span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px;background:var(--surface)}
+.chip-r input:checked+span{background:var(--ink,#1c2430);color:var(--surface,#fff);border-color:transparent}
+.chip-r input:focus-visible+span{outline:2px solid var(--primary)}
+.move-list{display:flex;flex-direction:column;gap:8px}
+.move-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}
+.move-btn b{font-size:16px}.move-btn span{font-size:13px;color:var(--muted)}.move-btn.on{border:2px solid var(--primary)}.move-btn.lost b{font-size:14.5px;font-weight:600}
+.move-lost summary{cursor:pointer;padding:10px 4px;color:var(--muted);font-weight:600}
+.crm-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-4px 0 14px}
+.stepper{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px}
+.stepper button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit}
+.stepper button.done{background:color-mix(in srgb, var(--primary) 12%, transparent)}.stepper button.cur{background:var(--ink,#1c2430);color:var(--surface,#fff);border-color:transparent;font-weight:700}
+.quicklog{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.note .kind{font-weight:700;margin-right:4px}
+@media(max-width:860px){.crm-tiles{display:flex;overflow-x:auto;gap:8px;margin-bottom:10px;-webkit-overflow-scrolling:touch;padding-bottom:2px}.crm-tile{flex:0 0 112px;padding:8px 10px;border-top-width:3px}.crm-tile b{font-size:20px}.crm-tile span{font-size:12px;line-height:1.2;display:block}
+ .pipe{display:block}.pipe-col{display:none;background:none;padding:0}.pipe-col.sel{display:block}.pipe-col header{display:none}
+ .pipe-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch}.pipe-tabs .chip{flex:none}
+ .crm-card{cursor:default}}
 .sp-step{margin-bottom:18px}
 .sp-q{font-weight:700;font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .sp-q span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink,#1c2430);color:var(--surface,#fff);font-size:13px;flex:none}
@@ -731,7 +778,7 @@ const GSync = {
         else r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id,version`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body});
         const j = await r.json(); this.fileId = j.id; this.ver = String(j.version); this.dirty = false; }
       this.last = Date.now();
-      this.dailyCopy().catch(() => {}); BK.run().catch(() => {});
+      this.dailyCopy().catch(() => {}); BK.run().catch(() => {}); DUET.check().catch(() => {});
     } catch(e) { this.err = e && e.code === "needs_reauth" ? "" : ((e && (e.message || e.code)) || "sync failed"); }
     this.busy = false; this.keep(); this.status(); },
   // dated safety copies: one per day (kept 45 days) and the last one of every month (kept for good)
@@ -813,7 +860,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "b3ea51c1ff";
+const APP_BUILD = "e58e082453";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -919,6 +966,7 @@ async function put(col, obj){
   const local = {id, ...body};
   if (i >= 0) S[col][i] = local; else S[col].push(local);
   bump();
+  if ((col === "invoices" || col === "estimates") && local.customerId) setTimeout(() => { try { crmAuto(col, local); } catch(e) {} }, 0);
   if (DB) {
     try { await DB.collection(col).doc(id).set(body); }
     catch(e) { handleDbError(e); throw e; }
@@ -1472,19 +1520,139 @@ function custStats(){ if (CSTATV === version && CSTAT) return CSTAT; const m = n
   histIndex().forEach((lines, cid) => lines.forEach(l => add(cid, l.date, l.qty * l.rate, l.date + "|" + l.num)));
   CSTAT = m; CSTATV = version; return m; }
 const shortMoney = n => n >= 10000 ? "$" + Math.round(n / 1000) + "k" : money(n);
+/* ======================= CRM: pipeline, labels, activity log ======================= */
+const STAGES = [["new","New lead","Just found them"],["contacted","Contacted","Reached out"],["interested","Interested","They want to hear more"],["quoted","Quote sent","Estimate or price sent"],["won","Won","They ordered"]];
+const stageName = k => (STAGES.find(s => s[0] === k) || [0, k === "lost" ? "Lost" : "New lead"])[1];
+const LEAD_SOURCES = ["Duet","Referral","Website","Facebook / Instagram","Phone call or walk-in","Email outreach","Event or show","Repeat from QuickBooks","Other"];
+const LOST_WHY = ["Went with someone else","Price","Timing / not this year","No response","Not a fit","Other"];
+const daysAgo = iso => { if (!iso) return ""; const d = Math.round((Date.parse(todayISO()) - Date.parse(String(iso).slice(0, 10))) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 14 ? d + " days ago" : d < 60 ? Math.round(d / 7) + " weeks ago" : d < 730 ? Math.round(d / 30) + " months ago" : Math.round(d / 365) + " years ago"; };
+function custRel(c, x){
+  if (c.status === "inactive") return ["inactive", "Inactive"];
+  if (c.status === "lead") return c.stage === "lost" ? ["lost", "Lost lead"] : ["potential", "Potential"];
+  if (!x || !x.life) return ["potential", "No orders yet"];
+  const t = todayISO();
+  if (x.first >= addDays(t, -90)) return ["new", "New customer"];
+  if (x.last < addDays(t, -365) || c.status === "past") return ["quiet", "Gone quiet"];
+  if (x.orders.size >= 3) return ["regular", "Regular"];
+  return ["active", "Active"]; }
+const relBadge = r => `<span class="rb rb-${r[0]}">${r[1]}</span>`;
+const custNextFu = id => S.followups.filter(f => f.customerId === id && !f.done).sort((a, b) => a.due < b.due ? -1 : 1)[0] || null;
+const custLastTouch = c => { let t = c.leadTouched || ""; (c.notes || []).forEach(n => { const d = String(n.at || "").slice(0, 10); if (d > t) t = d; }); const x = custStats().get(c.id); if (x && x.last > t) t = x.last; return t; };
+const custPipeValue = id => S.estimates.filter(e => e.customerId === id && ["open", "accepted", undefined, ""].includes(e.status)).reduce((s, e) => s + invTotals(e).total, 0);
+function crmCard(c){ const fu = custNextFu(c.id), lt = custLastTouch(c), val = custPipeValue(c.id), od = fu && fu.due < todayISO();
+  return `<div class="crm-card" draggable="true" data-cid="${c.id}"><a class="crm-main" href="#/customer/${c.id}" draggable="false"><b>${esc(c.name)}</b>${c.contact ? `<span>${esc(c.contact)}</span>` : ""}
+    <span class="crm-meta">${c.source ? `<i class="src">${esc(c.source)}</i>` : ""}${val ? `<i class="val">${shortMoney(val)}</i>` : ""}</span>
+    ${fu ? `<span class="crm-fu${od ? " od" : fu.due === todayISO() ? " today" : ""}">${od ? "Overdue: " : fu.due === todayISO() ? "Today: " : fmtDate(fu.due) + ": "}${esc(fu.text)}</span>` : `<span class="crm-fu none">No follow-up set</span>`}
+    <span class="crm-lt">${lt ? "Last contact " + daysAgo(lt) : "Not contacted yet"}</span></a>
+    <div class="crm-btns"><button type="button" class="btn small" data-act="crmLog" data-id="${c.id}">Log</button>${c.email ? `<a class="btn small" href="${esc(gmailCompose(c.email, "", ""))}" target="_blank" rel="noopener" data-act="crmTouch" data-id="${c.id}">Email</a>` : ""}${c.phone ? `<a class="btn small" href="tel:${esc(c.phone)}" data-act="crmTouch" data-id="${c.id}">Call</a>` : ""}<button type="button" class="btn small primary" data-act="crmMove" data-id="${c.id}">Move ›</button></div></div>`; }
+function crmPipeline(){ const leads = S.customers.filter(c => c.status === "lead" && c.stage !== "lost"), wonRecent = S.customers.filter(c => c.stage === "won" && c.wonAt && c.wonAt >= addDays(todayISO(), -45)), lost = S.customers.filter(c => c.status === "lead" && c.stage === "lost");
+  const col = k => k === "won" ? wonRecent : leads.filter(c => (c.stage || "new") === k);
+  const sel = UI.pipeStage || "new";
+  const sortCol = arr => arr.slice().sort((a, b) => { const fa = custNextFu(a.id), fb = custNextFu(b.id); return (fa ? fa.due : "9") < (fb ? fb.due : "9") ? -1 : (fa ? fa.due : "9") > (fb ? fb.due : "9") ? 1 : byName(a, b); });
+  return `<div class="pipe-tabs">${STAGES.map(([k, l]) => `<button class="chip" data-act="pipeStage" data-val="${k}" aria-pressed="${sel === k}">${l} <b>${col(k).length}</b></button>`).join("")}</div>
+  <div class="pipe">${STAGES.map(([k, l, hint]) => `<section class="pipe-col${sel === k ? " sel" : ""}" data-stage="${k}"><header><b>${l}</b> <span class="muted">${col(k).length}</span><small>${k === "won" ? "Last 45 days" : hint}</small></header><div class="pipe-cards">${sortCol(col(k)).map(crmCard).join("") || `<p class="pipe-empty">${k === "new" ? `Nobody here yet. <button class="linkbtn" data-act="newLead">Add a lead</button>` : "Drag a card here or tap Move."}</p>`}</div></section>`).join("")}</div>
+  ${lost.length ? `<details class="pipe-lost"><summary>Lost leads (${lost.length})</summary><div class="list">${lost.map(c => `<a class="item" href="#/customer/${c.id}"><div><div class="t">${esc(c.name)}</div><div class="s">${esc(c.lostReason || "")}${c.lostAt ? " · " + fmtDate(c.lostAt) : ""}</div></div><div class="r"><button class="btn small" data-act="crmStage" data-id="${c.id}" data-stage="contacted">Try again</button></div></a>`).join("")}</div></details>` : ""}
+  <p class="small muted pipe-help">On a computer, drag cards between columns. On a phone, tap <b>Move ›</b>. When you send a lead an estimate they move to <b>Quote sent</b>, and their first invoice makes them a customer.</p>`; }
+function crmFollowups(){ const t = todayISO(), list = S.followups.filter(f => !f.done).sort((a, b) => a.due < b.due ? -1 : 1);
+  const grp = [["Overdue", list.filter(f => f.due < t)], ["Today", list.filter(f => f.due === t)], ["This week", list.filter(f => f.due > t && f.due <= addDays(t, 7))], ["Later", list.filter(f => f.due > addDays(t, 7))]];
+  return grp.filter(g => g[1].length).map(([h, arr]) => `<h3 class="fu-h${h === "Overdue" ? " neg" : ""}">${h} <span class="muted">${arr.length}</span></h3><div class="list">${arr.map(f => { const c = byId("customers", f.customerId); return `<div class="item"><div style="min-width:0"><div class="t">${esc(f.text)}</div><div class="s">${c ? `<a href="#/customer/${c.id}">${esc(c.name)}</a> · ` : ""}${fmtDate(f.due)}${c && c.phone ? ` · <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ""}</div></div><div class="r" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${c ? `<button class="btn small" data-act="crmLog" data-id="${c.id}" data-fu="${f.id}">Log it</button>` : ""}<button class="btn small primary" data-act="doneFollowup" data-id="${f.id}">Done</button></div></div>`; }).join("")}</div>`).join("") || empty("No follow-ups. When you log a call or email you can set the next one.", '<button class="btn" data-act="newFollowup">Add a follow-up</button>'); }
+function crmSummary(){ const st = custStats(), counts = {potential:0, new:0, regular:0, active:0, quiet:0};
+  S.customers.forEach(c => { const r = custRel(c, st.get(c.id))[0]; if (counts[r] !== undefined) counts[r]++; });
+  const due = S.followups.filter(f => !f.done && f.due <= todayISO()).length;
+  const tile = (k, l, n, act) => `<button class="crm-tile rbt-${k}" ${act}><b>${n}</b><span>${l}</span></button>`;
+  return `<div class="crm-tiles">${tile("potential", "Potential (leads)", S.customers.filter(c => c.status === "lead" && c.stage !== "lost").length, 'data-act="crmTab" data-val="pipe"')}${tile("new", "New customers", counts.new, 'data-act="crmSeg" data-val="new"')}${tile("regular", "Regulars", counts.regular, 'data-act="crmSeg" data-val="regular"')}${tile("quiet", "Gone quiet", counts.quiet, 'data-act="crmSeg" data-val="quiet"')}${tile("due", "Follow-ups due", due, 'data-act="crmTab" data-val="fu"')}</div>`; }
+document.addEventListener("dragstart", e => { const card = e.target.closest && e.target.closest(".crm-card"); if (!card) return; e.dataTransfer.setData("text/plain", card.dataset.cid); e.dataTransfer.effectAllowed = "move"; card.classList.add("dragging"); });
+document.addEventListener("dragend", e => { const card = e.target.closest && e.target.closest(".crm-card"); if (card) card.classList.remove("dragging"); $$(".pipe-col.drop").forEach(x => x.classList.remove("drop")); });
+document.addEventListener("dragover", e => { const col = e.target.closest && e.target.closest(".pipe-col"); if (!col) return; e.preventDefault(); $$(".pipe-col.drop").forEach(x => x !== col && x.classList.remove("drop")); col.classList.add("drop"); });
+document.addEventListener("drop", async e => { const col = e.target.closest && e.target.closest(".pipe-col"); if (!col) return; e.preventDefault(); col.classList.remove("drop"); const id = e.dataTransfer.getData("text/plain"), st = col.dataset.stage; const c = byId("customers", id); if (!c || (c.stage || "new") === st) return; await setStage(id, st); toast(st === "won" ? "🎉 Moved to Won. They're a customer now." : "Moved to " + stageName(st)); });
+function leadForm(pre){ pre = pre || {};
+  openSheet("New lead", `<form data-form="lead"><div class="fields">
+  <label class="f full">Business, school or team name<input name="name" required value="${esc(pre.name || "")}" placeholder="e.g. Jefferson Youth Soccer" autocapitalize="words"></label>
+  <label class="f">Contact person<input name="contact" placeholder="e.g. Coach Lisa Hart" autocapitalize="words"></label>
+  <label class="f">Type<select name="type">${opts(CUST_TYPES.map(t => [t, t]), "", "Choose type")}</select></label>
+  <label class="f">Email<input name="email" type="email" inputmode="email" autocapitalize="off"></label>
+  <label class="f">Phone<input name="phone" inputmode="tel"></label>
+  <label class="f">Where did this lead come from?<select name="source">${opts(LEAD_SOURCES.map(s => [s, s]), pre.source || UI.lastLeadSource || "Duet")}</select></label>
+  <label class="f">Stage<select name="stage">${opts(STAGES.filter(s => s[0] !== "won").map(s => [s[0], s[1]]), "new")}</select></label>
+  <label class="f full">Notes <span class="small muted">(what they might need, events, anything useful)</span><textarea name="note" rows="2" placeholder="e.g. Spring season trophies, 12 teams. Duet found them on the league website."></textarea></label>
+  <div class="f full"><span>Remind me to follow up</span>${fuPicker("1")}</div></div>
+  ${foot(null, "Save lead")}</form>`, true); }
+const fuPicker = def => `<div class="fu-pick">${[["", "No reminder"], ["1", "Tomorrow"], ["3", "In 3 days"], ["7", "In a week"], ["14", "In 2 weeks"], ["30", "In a month"]].map(([v, l]) => `<label class="chip-r"><input type="radio" name="fuIn" value="${v}" ${v === def ? "checked" : ""}><span>${l}</span></label>`).join("")}<label class="chip-r"><input type="radio" name="fuIn" value="date"><span>Pick a date</span></label><input type="date" name="fuDate" aria-label="Follow-up date" style="max-width:170px"></div>`;
+const fuDue = f => { const v = (f.querySelector("[name=fuIn]:checked") || {}).value || ""; if (!v) return ""; if (v === "date") return f.elements.fuDate.value || ""; return addDays(todayISO(), +v); };
+function crmLogForm(id, fuId, kind){ const c = byId("customers", id); if (!c) return; const isLead = c.status === "lead";
+  openSheet("Log: " + c.name, `<form data-form="crmLog" data-id="${id}" data-fu="${fuId || ""}"><div class="fields">
+  <div class="f full"><span>What did you do?</span><div class="fu-pick">${[["call", "📞 Called"], ["email", "✉️ Emailed"], ["meeting", "🤝 Met / visited"], ["text", "💬 Texted"], ["note", "📝 Just a note"]].map(([v, l]) => `<label class="chip-r"><input type="radio" name="kind" value="${v}" ${v === (kind || "call") ? "checked" : ""}><span>${l}</span></label>`).join("")}</div></div>
+  <label class="f full">What happened? <span class="small muted">(optional)</span><textarea name="text" rows="3" placeholder="e.g. Talked to Lisa. Needs 40 medals by March 15. Sending a quote."></textarea></label>
+  ${isLead && c.stage !== "lost" ? `<label class="f">Move them to<select name="stage">${opts(STAGES.map(s => [s[0], s[1]]), c.stage === "new" || !c.stage ? "contacted" : c.stage)}</select></label>` : ""}
+  <div class="f full"><span>Next follow-up</span>${fuPicker(isLead ? "7" : "")}<input name="fuText" placeholder="Follow up about…" value="${esc("Follow up with " + (c.contact || c.name))}" style="margin-top:6px"></div>
+  ${S.followups.some(f => f.customerId === id && !f.done) ? `<label class="check full"><input type="checkbox" name="closeFu" checked> Mark their open follow-up${S.followups.filter(f => f.customerId === id && !f.done).length > 1 ? "s" : ""} as done</label>` : ""}</div>
+  ${foot(null, "Save")}</form>`, true); }
+function crmMoveForm(id){ const c = byId("customers", id); if (!c) return;
+  openSheet("Move " + c.name, `<div class="move-list">${STAGES.map(([k, l, h]) => `<button class="move-btn${(c.stage || "new") === k ? " on" : ""}" data-act="crmStage" data-id="${id}" data-stage="${k}"><b>${l}</b><span>${k === "won" ? "They ordered. Makes them a customer." : h}</span></button>`).join("")}
+  <details class="move-lost"><summary>They're not interested (lost)</summary><div class="move-list" style="margin-top:8px">${LOST_WHY.map(w => `<button class="move-btn lost" data-act="crmStage" data-id="${id}" data-stage="lost" data-why="${esc(w)}"><b>${w}</b></button>`).join("")}</div></details></div>`, true); }
+async function setStage(id, stage, why){ const c = byId("customers", id); if (!c) return; const prev = c.stage || "new"; if (prev === stage && stage !== "lost") return;
+  const x = {...clone(c), stage}; const now = new Date().toISOString();
+  if (stage === "won") { x.status = "active"; x.wonAt = todayISO(); }
+  else if (stage === "lost") { x.status = "lead"; x.lostAt = todayISO(); x.lostReason = why || ""; S.followups.filter(f => f.customerId === id && !f.done).forEach(f => put("followups", {...clone(f), done:true})); }
+  else { x.status = c.status === "lead" || !custStats().get(id) ? "lead" : c.status; delete x.lostReason; }
+  x.notes = [...(c.notes || []), {at:now, kind:"stage", text:stage === "won" ? "🎉 Won: they're a customer now" : stage === "lost" ? "Lost" + (why ? ": " + why : "") : "Moved to " + stageName(stage)}];
+  await put("customers", x); }
+async function crmAuto(col, o){ if (!o || !o.customerId) return; const c = byId("customers", o.customerId); if (!c || c.status !== "lead") return;
+  if (col === "invoices") await setStage(c.id, "won");
+  else if (col === "estimates" && ["new", "contacted", "interested", undefined, ""].includes(c.stage)) await setStage(c.id, "quoted"); }
+/* ---------- Leads inbox: a Google Sheet that Duet (or anyone) fills in; new rows become leads ---------- */
+const DUET = { NAME:"Awards USA – Leads inbox (for Duet)", HEAD:["Business name","Contact person","Email","Phone","Type","Notes","Source"], busy:false,
+  id(){ return S.company.duetSheet || ""; },
+  url(){ return this.id() ? "https://docs.google.com/spreadsheets/d/" + this.id() + "/edit" : ""; },
+  async create(){ const B = "aubduet" + Date.now(), meta = JSON.stringify({name:this.NAME, mimeType:"application/vnd.google-apps.spreadsheet"}), csv = this.HEAD.join(",") + "\r\nExample School (delete this row),Coach Jane Doe,jane@example.org,303-555-0100,School,Needs 30 medals in March,Duet\r\n";
+    const j = await (await gfetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {method:"POST", headers:{"Content-Type":`multipart/related; boundary=${B}`}, body:`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${B}\r\nContent-Type: text/csv\r\n\r\n${csv}\r\n--${B}--`})).json();
+    if (!j.id) throw new Error("no sheet"); await saveCompany({duetSheet:j.id, duetSeen:["example school (delete this row)"]}); return j.id; },
+  async check(force){ if (!this.id() || !GAuth.valid() || this.busy) return null; const last = +S.company.duetChecked || 0; if (!force && Date.now() - last < 10 * 60e3) return null;
+    this.busy = true; try {
+      const csv = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${this.id()}/export?mimeType=text%2Fcsv`)).text();
+      const rows = parseCSV(csv); if (!rows.length) return 0; const head = rows.shift().map(h => h.trim().toLowerCase());
+      const col = (r, ...names) => { for (const n of names) { const i = head.findIndex(h => h.includes(n)); if (i >= 0 && r[i] != null) return String(r[i]).trim(); } return ""; };
+      const seen = new Set((S.company.duetSeen || []).map(x => String(x).toLowerCase())), have = new Set(S.customers.map(c => c.name.trim().toLowerCase())); let added = 0;
+      for (const r of rows) { const name = col(r, "business", "name"); if (!name) continue; const k = name.toLowerCase(); if (seen.has(k)) continue; seen.add(k); if (have.has(k)) continue; have.add(k);
+        const src = col(r, "source") || "Duet", note = col(r, "note"), typ = col(r, "type"), t = CUST_TYPES.find(x => x.toLowerCase() === typ.toLowerCase()) || "";
+        await put("customers", {name, contact:col(r, "contact"), email:col(r, "email"), phone:col(r, "phone"), type:t, status:"lead", stage:"new", source:LEAD_SOURCES.includes(src) ? src : "Duet", terms:"Net 30", taxable:true, createdAt:todayISO(), notes:[{at:new Date().toISOString(), kind:"note", text:"Added from the Leads inbox sheet" + (src && src !== "Duet" ? " (" + src + ")" : " (Duet)") + (note ? ". " + note : "")}]});
+        added++; }
+      await saveCompany({duetSeen:[...seen], duetChecked:Date.now(), duetLastAdded:added});
+      if (added && !force) toast(`${added} new lead${added === 1 ? "" : "s"} from your Leads inbox`); return added; }
+    catch(e) { if (e && e.code === "forbidden") return -1; return null; } finally { this.busy = false; } } };
+function parseCSV(t){ const rows = [], s = String(t || ""); let row = [], f = "", q = false;
+  for (let i = 0; i < s.length; i++) { const ch = s[i];
+    if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ",") { row.push(f); f = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && s[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; } else f += ch; }
+  if (f !== "" || row.length) { row.push(f); rows.push(row); } return rows.filter(r => r.some(x => String(x).trim())); }
+function duetPanel(){ if (!GAuth.configured()) return "";
+  if (!DUET.id()) return `<div class="duet-box"><div><b>Leads from Duet</b><p class="small muted" style="margin:2px 0 0">Make a Google Sheet that Duet can fill with leads. New rows show up here in the <b>New lead</b> column.</p></div><button class="btn small primary" data-act="duetSetup">Set up the Leads inbox</button></div>`;
+  const last = +S.company.duetChecked || 0;
+  return `<div class="duet-box"><div><b>Leads inbox (for Duet)</b><p class="small muted" style="margin:2px 0 0">${last ? "Checked " + daysAgo(new Date(last).toISOString()) + (S.company.duetLastAdded ? ` · ${S.company.duetLastAdded} added last time` : "") : "Not checked yet"} · Tell Duet: <i>"Add leads as rows in my Google Sheet '${esc(DUET.NAME)}'."</i></p></div><div class="actions" style="margin:0"><a class="btn small" href="${esc(DUET.url())}" target="_blank" rel="noopener noreferrer">Open sheet ↗</a><button class="btn small primary" data-act="duetCheck">Check for new leads</button></div></div>`; }
+function leadBulkForm(){ openSheet("Add a list of leads", `<form data-form="leadBulk"><div class="fields">
+  <label class="f full">Paste your leads, one per line <span class="small muted">Name, contact person, email, phone (any order after the name). Commas or tabs are fine.</span><textarea name="list" rows="8" placeholder="Jefferson Youth Soccer, Lisa Hart, lisa@jys.org, 303-555-0100&#10;Golden Rotary Club, Tom Ruiz, tom@goldenrotary.org"></textarea></label>
+  <label class="f">Where did these come from?<select name="source">${opts(LEAD_SOURCES.map(s => [s, s]), "Duet")}</select></label>
+  <label class="f">Type<select name="type">${opts(CUST_TYPES.map(t => [t, t]), "", "Mixed / not sure")}</select></label></div>
+  <p class="small muted">They all go in the <b>New lead</b> column. Names you already have are skipped.</p>${foot(null, "Add leads")}</form>`, true); }
+function parseLeadLine(line){ const parts = line.split(/\t|\s*[,;|]\s*/).map(x => x.trim()).filter(Boolean); if (!parts.length) return null;
+  const o = {name:parts.shift()}; parts.forEach(p => { if (!o.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p)) o.email = p; else if (!o.phone && /^[\d\s().+-]{7,}$/.test(p) && p.replace(/\D/g, "").length >= 7) o.phone = p; else if (!o.contact) o.contact = p; else o.note = (o.note ? o.note + ", " : "") + p; }); return o; }
 VIEWS.customers = () => {
-  const f = UI.filter.cust || "active", srt = UI.filter.csort || "name", st = custStats(), Z = {life:0, year:0, last:"", orders:new Set()};
-  const head = `<div class="pagehead"><div><h1>Customers</h1><p>${S.customers.length} total</p></div><div class="actions"><button class="btn primary" data-act="newCustomer">New customer</button><button class="btn" data-act="exportCustomers">Export CSV</button></div></div>`;
-  const chips = [["active","Active"],["lead","Leads"],["past","Past customers"],["buyers","Everyone who's ordered"],["inactive","Inactive"],["all","All"]].map(([k, l]) => `<button class="chip" data-act="filter" data-key="cust" data-val="${k}" aria-pressed="${f === k}">${l}</button>`).join("");
-  const q = (UI.q.cust || "").toLowerCase();
+  const tab = UI.crmTab || "pipe", seg = UI.filter.crmseg || "all", srt = UI.filter.csort || "name", st = custStats(), Z = {life:0, year:0, last:"", first:"", orders:new Set()};
+  const head = `<div class="pagehead"><div><h1>Customers</h1><p>${S.customers.filter(c => c.status !== "lead").length} customers · ${S.customers.filter(c => c.status === "lead" && c.stage !== "lost").length} potential</p></div><div class="actions"><button class="btn primary" data-act="newLead">+ New lead</button><button class="btn" data-act="newCustomer">+ New customer</button><button class="btn" data-act="leadBulk">Paste a list of leads</button></div></div>`;
+  const views = `<div class="crm-views">${[["pipe", "Pipeline"], ["list", "All customers"], ["fu", "Follow-ups" + (S.followups.filter(f => !f.done && f.due <= todayISO()).length ? " (" + S.followups.filter(f => !f.done && f.due <= todayISO()).length + ")" : "")]].map(([k, l]) => `<button class="seg" data-act="crmTab" data-val="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
+  if (tab === "pipe") return head + crmSummary() + views + `<div class="panel">${duetPanel()}${crmPipeline()}</div>`;
+  if (tab === "fu") return head + crmSummary() + views + `<div class="panel"><div class="panel-head"><h2>Follow-ups</h2><button class="btn small" data-act="newFollowup">Add follow-up</button></div>${crmFollowups()}</div>`;
+  const q = (UI.q.cust || "").toLowerCase().split(/\s+/).filter(Boolean);
   const bal = c => S.invoices.filter(i => i.customerId === c.id).reduce((s, i) => s + invBalance(i), 0);
   const S_ = c => st.get(c.id) || Z;
-  const SORTS = {name:byName, life:(a, b) => S_(b).life - S_(a).life || byName(a, b), year:(a, b) => S_(b).year - S_(a).year || S_(b).life - S_(a).life, recent:(a, b) => (S_(b).last || "").localeCompare(S_(a).last || "") || byName(a, b), orders:(a, b) => S_(b).orders.size - S_(a).orders.size || byName(a, b), owed:(a, b) => bal(b) - bal(a) || byName(a, b)};
-  const rows = S.customers.filter(c => (f === "all" || f === "buyers" ? true : (c.status || "active") === f) && (f !== "buyers" || S_(c).life > 0) && (!q || [c.name, c.contact, c.email, c.phone].join(" ").toLowerCase().includes(q))).sort(SORTS[srt] || byName);
-  const sortSel = `<label class="small muted" style="display:flex;align-items:center;gap:6px">Sort by <select data-act-change="custSort" aria-label="Sort customers" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">${opts([["name","Name (A–Z)"],["life","Most business ever"],["year","Most business this year"],["recent","Ordered most recently"],["orders","Most orders"],["owed","Owes the most"]], srt)}</select></label>`;
-  return head + `<div class="panel"><div class="toolbar"><input class="search" id="searchCust" type="search" placeholder="Search name, contact, email, phone" value="${esc(UI.q.cust || "")}" data-q="cust" aria-label="Search customers"><div class="chips">${chips}</div>${sortSel}</div>
-  <p class="small muted" style="margin:0 0 6px">${rows.length} shown${srt !== "name" ? " · sales include the old QuickBooks history" : ""}</p>
-  <div class="list">${capRows("cust", rows).map((c, ix) => { const b = bal(c), x = S_(c); return `<a class="item" href="#/customer/${c.id}"><div><div class="t">${srt !== "name" && srt !== "owed" ? `<span class="muted small">${ix + 1}.</span> ` : ""}${esc(c.name)}</div><div class="s">${x.life > 0 ? `${shortMoney(x.life)} all-time · ${x.orders.size} order${x.orders.size === 1 ? "" : "s"} · last ${fmtDate(x.last)}${x.year > 0 ? ` · ${shortMoney(x.year)} this year` : ""}` : "No orders yet"}</div><div class="s">${esc([c.type, c.contact].filter(Boolean).join(" · "))} ${c.status === "lead" ? '<span class="badge brass">Lead</span>' : c.status === "past" ? '<span class="badge">Past customer</span>' : c.status === "inactive" ? '<span class="badge">Inactive</span>' : ""}</div></div><div class="r num">${b > 0.004 ? money(b) : '<span class="muted small">No balance</span>'}</div></a>`; }).join("") || empty(S.customers.length ? "No customers match." : "Add the schools, businesses and teams you work with.", S.customers.length ? "" : '<button class="btn primary" data-act="newCustomer">Add a customer</button>')}${capMore("cust", rows.length, 0)}</div></div>`;
+  const SORTS = {name:byName, life:(a, b) => S_(b).life - S_(a).life || byName(a, b), year:(a, b) => S_(b).year - S_(a).year || S_(b).life - S_(a).life, recent:(a, b) => (S_(b).last || "").localeCompare(S_(a).last || "") || byName(a, b), orders:(a, b) => S_(b).orders.size - S_(a).orders.size || byName(a, b), owed:(a, b) => bal(b) - bal(a) || byName(a, b), touch:(a, b) => (custLastTouch(a) || "").localeCompare(custLastTouch(b) || "") || byName(a, b)};
+  const segs = [["all", "Everyone"], ["potential", "Potential"], ["new", "New"], ["regular", "Regulars"], ["active", "Active"], ["quiet", "Gone quiet"], ["inactive", "Inactive"]];
+  const hay = c => [c.name, c.contact, c.email, c.phone, c.type, c.source, (c.contacts || []).map(x => x.name + " " + x.email).join(" ")].join(" ").toLowerCase();
+  const rows = S.customers.filter(c => { const r = custRel(c, st.get(c.id))[0]; return (seg === "all" ? r !== "inactive" && r !== "lost" : seg === "inactive" ? r === "inactive" || r === "lost" : r === seg) && q.every(w => hay(c).includes(w)); }).sort(SORTS[srt] || byName);
+  const sortSel = `<label class="small muted" style="display:flex;align-items:center;gap:6px">Sort by <select data-act-change="custSort" aria-label="Sort customers" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)">${opts([["name","Name (A–Z)"],["recent","Ordered most recently"],["touch","Haven't talked to longest"],["life","Most business ever"],["year","Most business this year"],["orders","Most orders"],["owed","Owes the most"]], srt)}</select></label>`;
+  return head + crmSummary() + views + `<div class="panel"><div class="toolbar"><input class="search" id="searchCust" type="search" placeholder="Search name, contact, email, phone, source" value="${esc(UI.q.cust || "")}" data-q="cust" aria-label="Search customers"><div class="chips">${segs.map(([k, l]) => `<button class="chip" data-act="filter" data-key="crmseg" data-val="${k}" aria-pressed="${seg === k}">${l}</button>`).join("")}</div>${sortSel}</div>
+  <p class="small muted" style="margin:0 0 6px">${rows.length} shown</p>
+  <div class="list">${capRows("cust", rows).map(c => { const b = bal(c), x = S_(c), r = custRel(c, st.get(c.id)), fu = custNextFu(c.id); return `<a class="item" href="#/customer/${c.id}"><div style="min-width:0"><div class="t">${esc(c.name)} ${relBadge(r)}</div><div class="s">${x.life > 0 ? `${shortMoney(x.life)} all-time · ${x.orders.size} order${x.orders.size === 1 ? "" : "s"} · last ${fmtDate(x.last)}` : c.status === "lead" ? esc(stageName(c.stage || "new")) + (c.source ? " · from " + esc(c.source) : "") : "No orders yet"}</div><div class="s">${esc([c.type, c.contact].filter(Boolean).join(" · "))}${fu ? ` · <span class="${fu.due < todayISO() ? "neg" : ""}">Follow up ${fmtDate(fu.due)}</span>` : ""}</div></div><div class="r num">${b > 0.004 ? money(b) : '<span class="muted small">No balance</span>'}</div></a>`; }).join("") || empty(S.customers.length ? "No customers match." : "Add the schools, businesses and teams you work with.", S.customers.length ? "" : '<button class="btn primary" data-act="newCustomer">Add a customer</button>')}${capMore("cust", rows.length, 0)}</div></div>`;
 };
 
 VIEWS.customer = id => {
@@ -1496,9 +1664,13 @@ VIEWS.customer = id => {
   const ytd = invs.filter(i => i.date >= todayISO().slice(0, 4) + "-01-01" && !(i.lines || []).every(l => l.acct === SYS.OBE)).reduce((s, i) => s + invTotals(i).sub, 0) + (histIndex().get(id) || []).filter(l => l.date >= todayISO().slice(0, 4) + "-01-01").reduce((s, l) => s + l.qty * l.rate, 0);
   const fus = S.followups.filter(f => f.customerId === id).sort((a, b) => (a.done - b.done) || (a.due < b.due ? -1 : 1));
   const notes = (c.notes || []).slice().sort((a, b) => a.at < b.at ? 1 : -1);
+  const rel = custRel(c, custStats().get(id)), nfu = custNextFu(id), lt = custLastTouch(c);
   return `<a class="back" href="#/customers">‹ Customers</a>
-  <div class="pagehead"><div><h1>${esc(c.name)}</h1><p>${esc(c.type || "")} ${c.status === "lead" ? '<span class="badge brass">Lead</span>' : c.status === "past" ? '<span class="badge">Past customer</span>' : c.status === "inactive" ? '<span class="badge">Inactive</span>' : '<span class="badge good">Active</span>'}</p></div>
+  <div class="pagehead"><div><h1>${esc(c.name)}</h1><p>${relBadge(rel)} ${esc(c.type || "")}${c.source ? ` · from ${esc(c.source)}` : ""}</p></div>
   <div class="actions"><button class="btn primary" data-act="newInvoice" data-customer="${id}">New invoice</button><button class="btn" data-act="receivePayment" data-customer="${id}">Receive payment</button><button class="btn" data-act="newEstimate" data-customer="${id}">New estimate</button><button class="btn" data-act="statement" data-id="${id}">Statement</button>${invs.some(i => invBalance(i) > 0.004) ? `<button class="btn" data-act="emailInvoices" data-id="${id}">Email invoices</button>` : ""}<button class="btn" data-act="editCustomer" data-id="${id}">Edit</button></div></div>
+  ${c.status === "lead" ? `<div class="stepper" aria-label="Pipeline stage">${STAGES.map(([k, l], ix) => { const cur = STAGES.findIndex(x => x[0] === (c.stage || "new")); return `<button type="button" class="${k === (c.stage || "new") ? "cur" : ix < cur ? "done" : ""}" data-act="crmStage" data-id="${id}" data-stage="${k}">${ix < cur ? "✓ " : ""}${l}</button>`; }).join("")}<button type="button" data-act="crmMove" data-id="${id}">${c.stage === "lost" ? "Lost: " + esc(c.lostReason || "") : "Not interested…"}</button></div>` : ""}
+  <div class="crm-strip"><span class="small"><b>Next follow-up:</b> ${nfu ? `<span class="${nfu.due < todayISO() ? "neg" : ""}">${fmtDate(nfu.due)}: ${esc(nfu.text)}</span>` : '<span class="muted">none set</span>'}</span><span class="small muted">· Last contact ${lt ? daysAgo(lt) : "never"}</span></div>
+  <div class="quicklog"><button class="btn small primary" data-act="crmLog" data-id="${id}" data-kind="call">📞 Log a call</button><button class="btn small" data-act="crmLog" data-id="${id}" data-kind="email">✉️ Log an email</button><button class="btn small" data-act="crmLog" data-id="${id}" data-kind="meeting">🤝 Log a visit</button><button class="btn small" data-act="newFollowup" data-customer="${id}">⏰ Set a reminder</button>${c.phone ? `<a class="btn small" href="tel:${esc(c.phone)}" data-act="crmTouch" data-id="${id}">Call ${esc(c.phone)}</a>` : ""}</div>
   <div class="ledger"><div><span>Open balance</span><b>${money(bal)}</b></div><div><span>Sales this year</span><b>${money(ytd)}</b></div><div><span>Invoices</span><b>${invs.length}</b></div><div><span>Terms</span><b style="font-size:20px">${esc(c.terms || "Net 30")}</b></div></div>
   <div class="grid2">
     <section class="panel"><div class="panel-head"><h2>Contact</h2><button class="btn small" data-act="changeContact" data-id="${id}">Change contact</button></div><div class="contact">
@@ -1516,9 +1688,9 @@ VIEWS.customer = id => {
       <div class="list">${fus.map(f => `<div class="item" data-act="openFollowup" data-id="${f.id}"><div><div class="t" ${f.done ? 'style="text-decoration:line-through;color:var(--muted)"' : ""}>${esc(f.text)}</div><div class="s">${f.done ? "Done" : f.due < todayISO() ? `<span class="neg">Due ${fmtDate(f.due)}</span>` : "Due " + fmtDate(f.due)}</div></div><div class="r">${f.done ? "" : `<button class="btn small" data-act="doneFollowup" data-id="${f.id}">Mark done</button>`}</div></div>`).join("") || empty("No follow-ups scheduled.")}</div></section>
   </div>
   ${c.outreach ? outreachPanel(c) : ""}
-  <section class="panel" style="margin-top:18px"><h2>Notes</h2>
+  <section class="panel" style="margin-top:18px"><h2>Activity & notes</h2>
     <form data-form="note" data-id="${id}" style="display:flex;gap:8px;margin-bottom:8px"><input name="text" required placeholder="Log a call, order detail, or anything to remember" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)" aria-label="New note"><button class="btn primary">Add note</button></form>
-    <div class="timeline">${notes.map(n => `<div class="note"><div class="d">${new Date(n.at).toLocaleString("en-US", {month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"})} <button class="linkbtn small" data-act="delNote" data-id="${id}" data-at="${n.at}" style="margin-left:8px;color:var(--muted)">Delete</button></div><div class="pre">${esc(n.text)}</div></div>`).join("") || '<p class="muted">No notes yet.</p>'}</div></section>
+    <div class="timeline">${notes.map(n => `<div class="note"><div class="d">${{call:"📞 Call", email:"✉️ Email", meeting:"🤝 Visit", text:"💬 Text", stage:"➡️ Stage", note:"📝 Note"}[n.kind] ? `<span class="kind">${{call:"📞 Call", email:"✉️ Email", meeting:"🤝 Visit", text:"💬 Text", stage:"➡️ Stage", note:"📝 Note"}[n.kind]}</span> · ` : ""}${new Date(n.at).toLocaleString("en-US", {month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"})} <button class="linkbtn small" data-act="delNote" data-id="${id}" data-at="${n.at}" style="margin-left:8px;color:var(--muted)">Delete</button></div><div class="pre">${esc(n.text)}</div></div>`).join("") || '<p class="muted">No notes yet.</p>'}</div></section>
   ${orderHistoryPanel(c)}
   <section class="panel"><h2>Invoices</h2><div class="list">${invs.map(i => `<a class="item" href="#/invoice/${i.id}"><div><div class="t">#${esc(i.num)} · ${fmtDate(i.date)}</div><div class="s">${statusBadge(invStatus(i))} ${invBalance(i) > 0.004 ? "Balance " + money(invBalance(i)) : ""}</div></div><div class="r num">${money(invTotals(i).total)}</div></a>`).join("") || empty("No invoices for this customer yet.")}</div></section>
   <section class="panel"><h2>Payments</h2><div class="list">${pays.map(p => `<div class="item" data-act="editPayment" data-id="${p.id}"><div><div class="t">${fmtDate(p.date)} · ${esc(p.method || "Payment")}${p.ref ? " #" + esc(p.ref) : ""}</div><div class="s">Applied to ${(p.applied || []).map(a => "#" + esc(byId("invoices", a.invoiceId)?.num || "?")).join(", ")}</div></div><div class="r num">${money((p.applied || []).reduce((s, a) => s + (+a.amount || 0), 0))}</div></div>`).join("") || empty("No payments recorded.")}</div></section>`;
@@ -4269,6 +4441,7 @@ function customerForm(c){ c = c || {status:"active", terms:"Net 30", taxable:tru
   <label class="f full">Customer name<input name="name" required value="${esc(c.name)}" placeholder="e.g. Lincoln Middle School"></label>
   <label class="f">Contact person<input name="contact" value="${esc(c.contact)}"></label>
   <label class="f">Type<select name="type">${opts(CUST_TYPES.map(t => [t, t]), c.type, "Choose type")}</select></label>
+  <label class="f">How they found you / lead source<select name="source">${opts(LEAD_SOURCES.map(s => [s, s]), c.source, "Not sure")}</select></label>
   <label class="f">Email<input name="email" type="email" value="${esc(c.email)}"></label>
   <label class="f">Phone<input name="phone" inputmode="tel" value="${esc(c.phone)}"></label>
   <div class="full"><p class="f" style="margin:0 0 2px"><b>Other contacts</b> <span class="small muted">Coaches, secretaries, bookkeepers… pick any of them when you email an invoice.</span></p><div data-ctlist>${(c.contacts || []).map(ctRow).join("")}</div><button type="button" class="btn small" data-act="ctAdd" style="margin-top:6px">+ Add a contact</button></div>
@@ -4601,7 +4774,7 @@ function billpayView(bp){
 /* form submission */
 const FORMS = {
   async customer(f){ const id = f.dataset.id, old = id ? byId("customers", id) : {};
-    await put("customers", {...clone(old || {}), id:id || undefined, name:val(f, "name"), contact:val(f, "contact"), type:val(f, "type"), email:val(f, "email"), phone:val(f, "phone"), address:val(f, "address"), status:val(f, "status"), terms:val(f, "terms"), taxable:f.elements.taxable.checked, taxRate:(v => v === "" || isNaN(+v) || Math.abs(+v - coRate()) < 0.0005 ? "" : +v)(f.elements.custTaxRate.value.trim()), noEmail:f.elements.noEmail.checked, billingCc:ccList(f.elements.billingCc.value).join(", "), notes:old?.notes || [], contacts:$$("[data-ctlist] .ctrow", f).map(r => ({name:r.querySelector("[data-cn]").value.trim(), email:r.querySelector("[data-ce]").value.trim(), role:r.querySelector("[data-cr]").value.trim(), phone:r.querySelector("[data-cp]").value.trim()})).filter(x => x.name || x.email)}).then(nid => { if (!id) go("customer/" + nid); });
+    await put("customers", {...clone(old || {}), id:id || undefined, name:val(f, "name"), contact:val(f, "contact"), type:val(f, "type"), source:f.elements.source ? val(f, "source") : (old || {}).source || "", email:val(f, "email"), phone:val(f, "phone"), address:val(f, "address"), status:val(f, "status"), terms:val(f, "terms"), taxable:f.elements.taxable.checked, taxRate:(v => v === "" || isNaN(+v) || Math.abs(+v - coRate()) < 0.0005 ? "" : +v)(f.elements.custTaxRate.value.trim()), noEmail:f.elements.noEmail.checked, billingCc:ccList(f.elements.billingCc.value).join(", "), notes:old?.notes || [], contacts:$$("[data-ctlist] .ctrow", f).map(r => ({name:r.querySelector("[data-cn]").value.trim(), email:r.querySelector("[data-ce]").value.trim(), role:r.querySelector("[data-cr]").value.trim(), phone:r.querySelector("[data-cp]").value.trim()})).filter(x => x.name || x.email)}).then(nid => { if (!id) go("customer/" + nid); });
     toast(id ? "Customer saved" : "Customer added"); },
   async vendor(f){ const id = f.dataset.id; await put("vendors", {...clone(byId("vendors", id) || {}), id:id || undefined, name:val(f, "name"), contact:val(f, "contact"), phone:val(f, "phone"), email:val(f, "email"), terms:val(f, "terms"), defaultAcct:val(f, "defaultAcct") || (f.elements.contractor.checked ? "a6060" : ""), address:val(f, "address"), website:normUrl(val(f, "website")), contractor:f.elements.contractor.checked, w9:f.elements.w9.checked, accountNo:val(f, "accountNo"), login:val(f, "login"), memo:f.elements.memo.value, ...(f.elements.memo.value !== ((byId("vendors", id) || {}).memo || "") ? {memoAt:Date.now()} : {}), contacts:$$("[data-ctlist] .ctrow", f).map(r => ({name:r.querySelector("[data-cn]").value.trim(), email:r.querySelector("[data-ce]").value.trim(), role:r.querySelector("[data-cr]").value.trim(), phone:r.querySelector("[data-cp]").value.trim()})).filter(x => x.name || x.email)}); toast("Saved"); },
   async item(f){ const id = f.dataset.id, type = val(f, "type");
@@ -4647,6 +4820,26 @@ const FORMS = {
     const b = {...clone(byId("bills", id) || {}), id:id || undefined, vendorId:val(f, "vendorId"), ref:val(f, "ref"), date:val(f, "date"), terms:val(f, "terms"), due:val(f, "due") || addDays(val(f, "date"), termDays(val(f, "terms"))), lines};
     if (id && billPaid(id) - linesTotal(lines) > 0.004) return formErr(f, "Payments on this bill are more than the new total.");
     await put("bills", b); toast("Bill saved"); },
+  async lead(f){ const name = val(f, "name"); if (!name) return formErr(f, "Type the lead's name.");
+    const dup = S.customers.find(c => c.name.trim().toLowerCase() === name.toLowerCase()); if (dup) return formErr(f, `${dup.name} is already in your customers. Open them from search instead.`);
+    const src = val(f, "source"); UI.lastLeadSource = src; const now = new Date().toISOString(), note = f.elements.note.value.trim();
+    const id = await put("customers", {name, contact:val(f, "contact"), type:val(f, "type"), email:val(f, "email"), phone:val(f, "phone"), status:"lead", stage:val(f, "stage") || "new", source:src, terms:"Net 30", taxable:true, createdAt:todayISO(), notes:[{at:now, kind:"note", text:"Added as a lead" + (src ? " from " + src : "") + (note ? ". " + note : "")}]});
+    const due = fuDue(f); if (due) await put("followups", {customerId:id, text:"Reach out to " + (val(f, "contact") || name), due, done:false});
+    UI.crmTab = "pipe"; UI.pipeStage = val(f, "stage") || "new"; toast("Lead added: " + name); },
+  async crmLog(f){ const id = f.dataset.id, c = byId("customers", id); if (!c) return false; const kind = (f.querySelector("[name=kind]:checked") || {}).value || "note", text = f.elements.text.value.trim();
+    const label = {call:"Called", email:"Emailed", meeting:"Met / visited", text:"Texted", note:""}[kind];
+    if (!text && kind === "note") return formErr(f, "Type a note, or pick Called / Emailed.");
+    if (f.elements.closeFu && f.elements.closeFu.checked) for (const fu of S.followups.filter(x => x.customerId === id && !x.done)) await put("followups", {...clone(fu), done:true});
+    else if (f.dataset.fu) { const fu = byId("followups", f.dataset.fu); if (fu) await put("followups", {...clone(fu), done:true}); }
+    const cur = byId("customers", id); await put("customers", {...clone(cur), leadTouched:kind === "note" ? cur.leadTouched : todayISO(), notes:[...(cur.notes || []), {at:new Date().toISOString(), kind, text:[label, text].filter(Boolean).join(": ")}]});
+    if (f.elements.stage && f.elements.stage.value && f.elements.stage.value !== (cur.stage || "new")) await setStage(id, f.elements.stage.value);
+    const due = fuDue(f); if (due) await put("followups", {customerId:id, text:val(f, "fuText") || "Follow up with " + (c.contact || c.name), due, done:false});
+    toast("Logged" + (due ? ". Reminder set for " + fmtDate(due) : "")); },
+  async leadBulk(f){ const src = val(f, "source"), type = val(f, "type"), seen = new Set(S.customers.map(c => c.name.trim().toLowerCase())); let added = 0, skipped = [];
+    const lines = f.elements.list.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean); if (!lines.length) return formErr(f, "Paste at least one lead.");
+    for (const line of lines) { const o = parseLeadLine(line); if (!o || !o.name) continue; if (seen.has(o.name.toLowerCase())) { skipped.push(o.name); continue; } seen.add(o.name.toLowerCase());
+      await put("customers", {name:o.name, contact:o.contact || "", email:o.email || "", phone:o.phone || "", type, status:"lead", stage:"new", source:src, terms:"Net 30", taxable:true, createdAt:todayISO(), notes:[{at:new Date().toISOString(), kind:"note", text:"Added as a lead from " + src + (o.note ? ". " + o.note : "")}]}); added++; }
+    UI.crmTab = "pipe"; UI.pipeStage = "new"; go("customers"); toast(`Added ${added} lead${added === 1 ? "" : "s"}` + (skipped.length ? `. Skipped ${skipped.length} you already had.` : "")); },
   async spend(f){ const fromAcct = (f.querySelector("[name=fromAcct]:checked") || {}).value, payee = val(f, "payee"), cat = f.elements.cat.value, total = r2(+f.elements.amount.value || 0);
     if (!fromAcct) return formErr(f, "Pick how you paid (step 1)."); if (!payee) return formErr(f, "Type who you paid (step 2)."); if (!cat) return formErr(f, "Pick what it was for (step 3)."); if (!(total > 0)) return formErr(f, "Type how much it was (step 4).");
     const extra = $$(".sp-split-row", f).map(r => ({cat:r.querySelector("[name=scat]").value, amt:r2(+r.querySelector("[name=samt]").value || 0)})).filter(x => x.amt > 0);
@@ -5142,6 +5335,18 @@ const ACT = {
   payBills: el => payBillsForm(el.dataset.vendor), viewBillpay: el => billpayView(byId("billpays", el.dataset.id)),
   newExpense: () => spendForm(), newExpenseAdv: () => expenseForm(), spend: () => spendForm(),
   spendSplit(el){ const f = el.closest("form"), box = f.querySelector("[data-split]"); box.insertAdjacentHTML("beforeend", `<div class="sp-split-row"><select name="scat" aria-label="Category for this part">${catOptions("")}</select><span class="sp-amt sm"><span>$</span><input name="samt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" data-act-input="spendLeft" aria-label="Amount for this part"></span><button type="button" class="x" data-act="spendSplitDel" aria-label="Remove this part">×</button></div>`); spendLeft(f); },
+  async duetSetup(){ if (!GAuth.valid()) { toast("Connect Google first (Settings), then tap this again."); return; } toast("Making your Leads inbox sheet…"); try { await DUET.create(); toast("Leads inbox is ready in your Google Drive"); render(); } catch(e) { toast(e && e.code === "forbidden" ? "Google needs your OK for Drive files first. Tap Allow backups in Settings." : "Couldn't make the sheet. Check your connection and try again."); } },
+  async duetCheck(){ if (!GAuth.valid()) { toast("Connect Google first (Settings)."); return; } toast("Checking your Leads inbox…"); const n = await DUET.check(true); toast(n === null ? "Couldn't reach the sheet. Try again." : n === -1 ? "Google needs your OK first. Tap Allow backups in Settings." : n ? `Added ${n} new lead${n === 1 ? "" : "s"}` : "No new leads in the sheet"); UI.crmTab = "pipe"; UI.pipeStage = "new"; render(); },
+  crmTab(el){ UI.crmTab = el.dataset.val; render(); },
+  crmSeg(el){ UI.crmTab = "list"; UI.filter.crmseg = el.dataset.val; render(); },
+  pipeStage(el){ UI.pipeStage = el.dataset.val; render(); },
+  newLead(){ leadForm(); },
+  leadBulk(){ leadBulkForm(); },
+  crmLog(el){ crmLogForm(el.dataset.id, el.dataset.fu, el.dataset.kind); },
+  crmMove(el){ crmMoveForm(el.dataset.id); },
+  async crmStage(el){ const id = el.dataset.id, st = el.dataset.stage; const inSheet = !!el.closest("#sheetBody"); await setStage(id, st, el.dataset.why); if (inSheet) closeSheet(); toast(st === "won" ? "🎉 Moved to Won. They're a customer now." : st === "lost" ? "Marked as lost" : "Moved to " + stageName(st)); },
+  async crmTouch(el){ const href = el.getAttribute("href") || "", tel = href.startsWith("tel:"); if (tel) location.href = href; else window.open(href, "_blank", "noopener");
+    const c = byId("customers", el.dataset.id); if (c) { await put("customers", {...clone(c), leadTouched:todayISO()}); setTimeout(() => crmLogForm(c.id, "", tel ? "call" : "email"), tel ? 1500 : 800); } },
   spendPastAll(el){ const box = el.parentElement.querySelector("[data-sp-past]"); box.hidden = !box.hidden; if (!box.hidden) { box.querySelector(".sp-pastlist").innerHTML = spendPastList(""); box.querySelector("[data-sp-pastq]").focus(); } },
   spendRepeat(el){ const e = byId("expenses", el.dataset.eid), f = el.closest("form"); if (!e || !f) return; const lines = e.lines || [], who = e.vendorId ? vendName(e.vendorId) : e.payee;
     const r = f.querySelector(`[name=fromAcct][value="${e.fromAcct}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change", {bubbles:true})); }
