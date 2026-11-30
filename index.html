@@ -806,7 +806,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "263b31d333";
+const APP_BUILD = "b8d5acb730";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1509,6 +1509,7 @@ VIEWS.customer = id => {
       <div class="list">${fus.map(f => `<div class="item" data-act="openFollowup" data-id="${f.id}"><div><div class="t" ${f.done ? 'style="text-decoration:line-through;color:var(--muted)"' : ""}>${esc(f.text)}</div><div class="s">${f.done ? "Done" : f.due < todayISO() ? `<span class="neg">Due ${fmtDate(f.due)}</span>` : "Due " + fmtDate(f.due)}</div></div><div class="r">${f.done ? "" : `<button class="btn small" data-act="doneFollowup" data-id="${f.id}">Mark done</button>`}</div></div>`).join("") || empty("No follow-ups scheduled.")}</div></section>
   </div>
   ${c.outreach ? outreachPanel(c) : ""}
+  ${(c.outreachLog || []).length ? outlogPanel(c) : ""}
   <section class="panel" style="margin-top:18px"><h2>Notes</h2>
     <form data-form="note" data-id="${id}" style="display:flex;gap:8px;margin-bottom:8px"><input name="text" required placeholder="Log a call, order detail, or anything to remember" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)" aria-label="New note"><button class="btn primary">Add note</button></form>
     <div class="timeline">${notes.map(n => `<div class="note"><div class="d">${new Date(n.at).toLocaleString("en-US", {month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"})} <button class="linkbtn small" data-act="delNote" data-id="${id}" data-at="${n.at}" style="margin-left:8px;color:var(--muted)">Delete</button></div><div class="pre">${esc(n.text)}</div></div>`).join("") || '<p class="muted">No notes yet.</p>'}</div></section>
@@ -3113,6 +3114,7 @@ VIEWS.email = () => {
   <div class="ledger" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>Customers with an email</span><b>${withEmail}</b></div><div><span>Missing an email</span><b>${S.customers.filter(c => !validEmail(c.email)).length}</b></div><div><span>Unsubscribed</span><b>${S.customers.filter(c => c.noEmail).length}</b></div></div>
   ${!S.company.mailingAddress ? `<div class="notice">Marketing emails are supposed to include a postal address. To keep your home address private, get a PO box or mailbox-service address and add it under Settings → Mailing address for marketing emails.</div>` : ""}
   ${repliesSection()}
+  ${outlogSection()}
   ${outreachSection()}
   <section class="panel"><h2>Your emails</h2><div class="list">${rows.map(c => `<a class="item" href="#/campaign/${c.id}"><div><div class="t">${esc(c.subject || "(no subject)")}</div><div class="s">${c.status === "sent" ? `<span class="badge good">Sent</span> to ${(c.sentTo || []).length} on ${fmtDate((c.sentAt || "").slice(0, 10))}` : c.status === "drafts" ? `<span class="badge brass">Drafts in Gmail</span>` : (c.sentTo || []).length ? `<span class="badge warn">Partly sent</span> ${(c.sentTo || []).length} so far` : '<span class="badge">Draft</span>'}</div></div><div class="r muted">›</div></a>`).join("") || empty("No emails yet. Try a spring awards reminder to schools, or a thank-you to this year's customers.", '<button class="btn primary" data-act="newCampaign">Write your first email</button>')}</div></section>
   <p class="small muted">A regular Gmail account can send to about 500 people a day. Group emails include your business address and a way to unsubscribe, which U.S. law expects for marketing email. Mark people who unsubscribe on their customer record.</p>`;
@@ -3338,6 +3340,7 @@ const emailOf = x => String(x || "").toLowerCase().replace(/.*</, "").replace(/>
 function emailedPeople(){ // everyone you've emailed from the app: email -> {c, since}
   const m = new Map(), add = (email, c, at) => { email = emailOf(email); if (!validEmail(email) || !c) return; const o = m.get(email); if (!o || (at && at < o.since)) m.set(email, {c, since:at || ""}); };
   for (const c of S.customers) { if (c.outreach && c.outreach.status === "sent") add(c.outreach.sentTo || c.email, c, c.outreach.sentAt);
+    for (const x of (c.outreachLog || [])) if (x.to) add(x.to, c, x.date);
     for (const i of S.invoices) if (i.customerId === c.id && i.emailedAt && i.emailedTo) add(i.emailedTo, c, i.emailedAt); }
   for (const cp of S.campaigns) for (const e of (cp.sentTo || [])) { const c = S.customers.find(x => emailOf(x.email) === emailOf(e)); add(e, c, cp.sentAt); }
   return m; }
@@ -3345,7 +3348,9 @@ const replyKind = (subj, snip) => /automatic reply|auto.?reply|out of (the )?off
 function allReplies(){ const out = []; for (const c of S.customers) for (const r of (c.replies || [])) out.push({...r, c}); return out.sort((a, b) => (b.date || "").localeCompare(a.date || "")); }
 const openReplies = () => allReplies().filter(r => !r.done);
 async function checkReplies(quiet){
-  if (!MCP || UI.replyBusy) return; UI.replyBusy = true; UI.replyMsg = ""; if (!quiet) render();
+  if (!MCP || UI.replyBusy) return;
+  try { await pullOutreach(true); } catch(e) {}
+  UI.replyBusy = true; UI.replyMsg = ""; if (!quiet) render();
   const people = emailedPeople(), emails = [...people.keys()]; let found = 0, bounced = 0, err = "";
   try {
     for (let i = 0; i < emails.length; i += 15) { const chunk = emails.slice(i, i + 15);
@@ -3376,6 +3381,59 @@ function repliesSection(limit){ const list = openReplies(), people = emailedPeop
     <div class="list">${list.slice(0, limit || 50).map(row).join("") || empty("No replies waiting. Press Check for replies to look through your Gmail.")}</div>
     ${limit && list.length > limit ? `<a href="#/email" class="small">See all ${list.length} replies ›</a>` : ""}</section>`; }
 async function markReply(el, patch){ const c = byId("customers", el.dataset.id); if (!c) return; await put("customers", {...clone(c), ...patch(c), replies:(c.replies || []).map(r => r.threadId === el.dataset.thread ? {...r, done:true} : r)}); }
+
+/* ---------- outreach log: a Google Sheet in your Drive that Claude fills in after each outreach email ---------- */
+// The app makes the sheet itself (it can only open Drive files it made), then reads new rows into Customers.
+const OUTLOG = {NAME:"Awards USA Outreach Log", HEAD:["Date sent","Organization","Contact","Email","Subject","About","Notes"]};
+const outlogKey = (who, date) => String(who || "").trim().toLowerCase() + "|" + String(date || "").slice(0, 10);
+function outlogDate(s){ s = String(s || "").trim(); if (!s) return "";
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/.exec(s); if (m) return `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+  const d = new Date(s); return isNaN(d) ? "" : iso0(d); }
+async function outlogSheet(){
+  let id = S.company.outreachSheet || "";
+  if (id) { try { const m = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?fields=id,trashed`)).json(); if (m && m.id && !m.trashed) return id; } catch(e) { if (e && (e.code === "needs_reauth" || e.code === "forbidden")) throw e; } id = ""; }
+  const j = await (await gfetch("https://www.googleapis.com/drive/v3/files?" + new URLSearchParams({q:`name='${OUTLOG.NAME}' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false`, fields:"files(id)", spaces:"drive", orderBy:"createdTime"}))).json();
+  id = (j.files && j.files[0] && j.files[0].id) || "";
+  if (!id) { const B = "auboutlog" + Date.now(), meta = JSON.stringify({name:OUTLOG.NAME, mimeType:"application/vnd.google-apps.spreadsheet"});
+    id = (await (await gfetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {method:"POST", headers:{"Content-Type":`multipart/related; boundary=${B}`}, body:`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${B}\r\nContent-Type: text/csv\r\n\r\n${OUTLOG.HEAD.join(",")}\r\n\r\n--${B}--`})).json()).id || ""; }
+  if (!id) throw new Error("couldn't make the outreach log in Google Drive");
+  if (id !== S.company.outreachSheet) await saveCompany({outreachSheet:id});
+  return id; }
+async function pullOutreach(quiet){
+  if (!GAuth.configured() || !GAuth.valid() || UI.outlogBusy) return; UI.outlogBusy = true; UI.outlogMsg = ""; if (!quiet) render();
+  let added = 0, updated = 0, err = "";
+  try {
+    const id = await outlogSheet();
+    const rows = csvRows(await (await gfetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}/export?mimeType=text%2Fcsv`)).text());
+    const head = (rows.shift() || []).map(h => h.trim().toLowerCase()), col = names => head.findIndex(h => names.includes(h));
+    const ix = {date:col(["date sent", "date"]), org:col(["organization", "org", "company", "business"]), contact:col(["contact", "person", "name"]), email:col(["email", "email address"]), subject:col(["subject"]), about:col(["about", "what"]), notes:col(["notes", "note"])};
+    const g = (r, k) => ix[k] >= 0 ? String(r[ix[k]] || "").trim() : "";
+    const done = new Set(S.customers.flatMap(c => (c.outreachLog || []).map(x => x.key)));
+    for (const r of rows) {
+      const email = validEmail(g(r, "email")) ? emailOf(g(r, "email")) : "", org = g(r, "org"), date = outlogDate(g(r, "date"));
+      if (!email && !org) continue;
+      const key = outlogKey(email || org, date); if (done.has(key)) continue; done.add(key);
+      const entry = {key, date, to:email, contact:g(r, "contact"), subject:g(r, "subject"), about:g(r, "about"), notes:g(r, "notes"), loggedAt:new Date().toISOString()};
+      const note = {at:date ? pd(date).toISOString() : new Date().toISOString(), text:"Outreach email sent" + (email ? " to " + (entry.contact ? entry.contact + " <" + email + ">" : email) : "") + (entry.subject ? ": " + entry.subject : "") + (entry.notes ? "\n" + entry.notes : "")};
+      const hit = (email && custForEmail(email)) || (org && S.customers.find(x => (x.name || "").trim().toLowerCase() === org.toLowerCase()));
+      if (hit) { const c = byId("customers", hit.id), contacts = clone(c.contacts || []);
+        if (email && !custForEmail(email)) { if (validEmail(c.email)) contacts.push({name:entry.contact, email, role:"", phone:""}); }
+        await put("customers", {...clone(c), ...(email && !validEmail(c.email) ? {email, contact:c.contact || entry.contact} : {}), contacts, outreachLog:[...(c.outreachLog || []), entry], notes:[...(c.notes || []), note], leadTouched:[c.leadTouched || "", date || todayISO()].sort().pop()});
+        updated++; }
+      else { await put("customers", {name:org || nameFromSender({from:email}).org, contact:entry.contact, email, status:"lead", terms:"Net 30", taxable:true, notes:[note], outreachLog:[entry], leadTouched:date || todayISO()}); added++; } }
+    await saveCompany({outreachPulled:new Date().toISOString()});
+  } catch(e) { err = e && e.code === "needs_reauth" ? "Reconnect Google to check the outreach log." : e && e.code === "forbidden" ? "Google needs your OK to read the outreach log. Tap Connect Google and allow Drive." : "Couldn't read the outreach log: " + ((e && (e.message || e.code)) || "unknown problem"); }
+  UI.outlogBusy = false;
+  UI.outlogMsg = err || (added || updated ? `Logged ${added + updated} outreach email${added + updated === 1 ? "" : "s"}: ${added} new lead${added === 1 ? "" : "s"}${updated ? `, ${updated} added to customers you already had` : ""}.` : "No new outreach to log.");
+  if (!quiet || added || updated || err) toast(UI.outlogMsg); render(); }
+function outlogPanel(c){ const list = (c.outreachLog || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return `<section class="panel" style="margin-top:18px"><h2 style="margin-bottom:6px">Outreach emails</h2><div class="list">${list.map(x => `<div class="item" style="cursor:default"><div><div class="t">${esc(x.subject || "Outreach email")}</div><div class="s">${esc([x.date ? fmtDate(x.date) : "", x.contact, x.to, x.about].filter(Boolean).join(" · "))}</div>${x.notes ? `<div class="small" style="margin-top:4px">${esc(x.notes)}</div>` : ""}</div></div>`).join("")}</div></section>`; }
+function outlogSection(){ if (!GAuth.configured()) return ""; const n = S.customers.reduce((s, c) => s + (c.outreachLog || []).length, 0), id = S.company.outreachSheet || "";
+  return `<section class="panel"><div class="panel-head"><div><h2>Outreach log</h2><p class="small muted" style="margin:2px 0 0">Outreach emails Claude sends for you go into a Google Sheet called <b>${esc(OUTLOG.NAME)}</b> in your Drive. New rows come into Customers as leads (or onto the customer you already have), and Check for replies watches for their answers.${S.company.outreachPulled ? " Last checked " + fmtDate(S.company.outreachPulled.slice(0, 10)) + "." : ""}</p></div>
+    ${GAuth.valid() ? `<button class="btn primary" data-act="pullOutreach" ${UI.outlogBusy ? "disabled" : ""}>${UI.outlogBusy ? "Checking…" : id ? "Bring in new outreach" : "Set up the log"}</button>` : `<button class="btn" data-gsignin>Connect Google</button>`}</div>
+    ${UI.outlogMsg ? `<p class="small" style="margin:0 0 8px">${esc(UI.outlogMsg)}</p>` : ""}
+    <p class="small" style="margin:0">${n} outreach email${n === 1 ? "" : "s"} logged so far.${id ? ` <a href="https://docs.google.com/spreadsheets/d/${esc(id)}/edit" target="_blank" rel="noopener">Open the sheet ↗</a>` : ""}</p></section>`; }
 
 
 /* ---------- inbox sorter: file each email, learn who's who ---------- */
@@ -5074,6 +5132,7 @@ const ACT = {
   budClear(){ UI.bud = {}; render(); },
   dueQuick(el){ const f = el.closest("form"); if (!f) return; const d = +el.dataset.days; f.elements.due.value = addDays(f.elements.date.value || todayISO(), d); const t = d === 0 ? "Due on receipt" : "Net " + d; if (TERMS[t] !== undefined) f.elements.terms.value = t; },
   checkReplies(){ checkReplies(false); },
+  pullOutreach(){ pullOutreach(false); },
   checkMyEmail(){ UI.inboxTab = "sort"; go("inbox"); setTimeout(() => { scanInbox(false); checkReplies(true); }, 50); },
   scanInbox(){ scanInbox(false); },
   inboxTab(el){ UI.inboxTab = el.dataset.tab; render(); },
