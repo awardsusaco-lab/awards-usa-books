@@ -252,7 +252,14 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 .mb-sug{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ebar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;padding:6px 0}
 .ebar .bar{grid-column:1/-1;height:7px;border-radius:99px;background:var(--line);overflow:hidden}.ebar .bar i{display:block;height:100%;background:var(--brass,#a07a2f);border-radius:99px}
-.spend .sp-step{margin-bottom:18px}
+.spend .sp-repeat{background:color-mix(in srgb, var(--primary) 6%, transparent);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:18px}
+.sp-chips,.sp-pastlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.sp-pastlist{margin-top:8px;max-height:340px;overflow:auto}
+.sp-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface,#fff);color:inherit;border-radius:12px;padding:9px 11px;font:inherit;cursor:pointer;min-width:0}
+.sp-chip b{font-size:15px;overflow-wrap:anywhere}.sp-chip span{font-size:13.5px}.sp-chip small{font-size:12px;color:var(--muted)}
+.sp-chip em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--primary)}
+.sp-chip.on{border:2px solid var(--primary)}
+.sp-step{margin-bottom:18px}
 .sp-q{font-weight:700;font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .sp-q span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink,#1c2430);color:var(--surface,#fff);font-size:13px;flex:none}
 .sp-pay{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
@@ -806,7 +813,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "263b31d333";
+const APP_BUILD = "b3ea51c1ff";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -5135,6 +5142,16 @@ const ACT = {
   payBills: el => payBillsForm(el.dataset.vendor), viewBillpay: el => billpayView(byId("billpays", el.dataset.id)),
   newExpense: () => spendForm(), newExpenseAdv: () => expenseForm(), spend: () => spendForm(),
   spendSplit(el){ const f = el.closest("form"), box = f.querySelector("[data-split]"); box.insertAdjacentHTML("beforeend", `<div class="sp-split-row"><select name="scat" aria-label="Category for this part">${catOptions("")}</select><span class="sp-amt sm"><span>$</span><input name="samt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" data-act-input="spendLeft" aria-label="Amount for this part"></span><button type="button" class="x" data-act="spendSplitDel" aria-label="Remove this part">×</button></div>`); spendLeft(f); },
+  spendPastAll(el){ const box = el.parentElement.querySelector("[data-sp-past]"); box.hidden = !box.hidden; if (!box.hidden) { box.querySelector(".sp-pastlist").innerHTML = spendPastList(""); box.querySelector("[data-sp-pastq]").focus(); } },
+  spendRepeat(el){ const e = byId("expenses", el.dataset.eid), f = el.closest("form"); if (!e || !f) return; const lines = e.lines || [], who = e.vendorId ? vendName(e.vendorId) : e.payee;
+    const r = f.querySelector(`[name=fromAcct][value="${e.fromAcct}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change", {bubbles:true})); }
+    f.elements.payee.value = who || ""; f.elements.cat.value = String(lines[0].ref).slice(2); f.elements.amount.value = linesTotal(lines).toFixed(2);
+    f.querySelector("[data-split]").innerHTML = "";
+    lines.slice(1).forEach(l => { ACT.spendSplit(f.querySelector("[data-act=spendSplit]")); const row = [...f.querySelectorAll(".sp-split-row")].pop(); row.querySelector("[name=scat]").value = String(l.ref).slice(2); row.querySelector("[name=samt]").value = r2((+l.qty || 1) * (+l.rate || 0)).toFixed(2); });
+    f.elements.date.value = todayISO(); if (f.elements.ref) f.elements.ref.value = ""; f.elements.note.value = lines[0].memo || "";
+    $$(".sp-chip", f).forEach(c => c.classList.toggle("on", c === el)); spendLast(); spendLeft(f);
+    toast("Filled in from " + fmtDate(e.date) + ". Check the amount and date, then Save.");
+    const amt = f.elements.amount; setTimeout(() => { amt.scrollIntoView({block:"center", behavior:"smooth"}); }, 60); },
   spendSplitDel(el){ const f = el.closest("form"); el.closest(".sp-split-row").remove(); spendLeft(f); },
   scrollMonthly(){ const p = document.getElementById("monthlyPanel"); if (p) p.scrollIntoView({behavior:"smooth", block:"start"}); },
   monthlyNew: () => monthlyForm(), monthlyEdit: el => monthlyForm(clone((S.company.monthly || []).find(x => x.id === el.dataset.id))), monthlyPay: el => monthlyPayForm(el.dataset.id), monthlySug: el => monthlyForm(monthlySuggest()[+el.dataset.i]),
@@ -5774,9 +5791,32 @@ const payWord = a => a.type === "ccard" ? "Credit card" : /cash/i.test(a.name) ?
 function payeeNames(){ const s = new Set(S.vendors.map(v => v.name)); S.expenses.forEach(e => { if (e.payee) s.add(e.payee); }); (S.company.monthly || []).forEach(m => s.add(m.name)); return [...s].filter(Boolean).sort((a, b) => a.localeCompare(b)); }
 function lastForPayee(name){ const n = String(name || "").trim().toLowerCase(); if (!n) return null; const v = S.vendors.find(x => x.name.toLowerCase() === n);
   return S.expenses.filter(e => (v && e.vendorId === v.id) || (e.payee || "").toLowerCase() === n).sort((a, b) => a.date < b.date ? 1 : -1)[0] || null; }
+/* ---------- repeat a past payment (like starting an invoice from a past order) ---------- */
+function pastPays(){ const seen = new Set(), out = [];
+  S.expenses.filter(e => (e.lines || []).length && (e.lines || []).every(l => /^a:/.test(l.ref || "")) && !(typeof isCardPay === "function" && isCardPay(e))).sort((a, b) => (a.date || "") < (b.date || "") ? 1 : -1).forEach(e => {
+    const who = e.vendorId ? vendName(e.vendorId) : e.payee; if (!who) return; const tot = linesTotal(e.lines), k = who.toLowerCase() + "|" + tot.toFixed(2) + "|" + e.lines.map(l => l.ref).join(",");
+    if (seen.has(k)) return; seen.add(k); out.push({e, who, tot}); });
+  return out; }
+function spendPicks(){ const all = pastPays(), ym = todayISO().slice(0, 7), d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); const lm = d.toISOString().slice(0, 7);
+  const paidNow = new Set(S.expenses.filter(e => (e.date || "").slice(0, 7) === ym).map(e => (e.vendorId ? vendName(e.vendorId) : e.payee || "").toLowerCase()));
+  const last = all.filter(p => (p.e.date || "").slice(0, 7) === lm && !paidNow.has(p.who.toLowerCase())).map(p => ({...p, tag:"Paid last month"}));
+  const rest = all.filter(p => !last.includes(p) && !last.some(x => x.who.toLowerCase() === p.who.toLowerCase()));
+  return last.concat(rest).slice(0, 8); }
+const spendChip = p => { const l = p.e.lines[0], a = l && byId("accounts", String(l.ref).slice(2));
+  return `<button type="button" class="sp-chip" data-act="spendRepeat" data-eid="${p.e.id}">${p.tag ? `<em>${p.tag}</em>` : ""}<b>${esc(p.who)}</b><span>${money(p.tot)}${a ? " · " + esc(a.name) : ""}${p.e.lines.length > 1 ? " + split" : ""}</span><small>${fmtDate(p.e.date)}</small></button>`; };
+function spendRepeatHTML(){ const picks = spendPicks(); if (!picks.length) return "";
+  return `<div class="sp-repeat"><div class="sp-q">Repeat a past payment</div><p class="small muted" style="margin:-4px 0 8px">Tap one and it fills in everything below. Then check the amount and date and press Save.</p>
+  <div class="sp-chips">${picks.map(spendChip).join("")}</div>
+  <button type="button" class="linkbtn small" data-act="spendPastAll" style="margin-top:6px">See all past payments…</button>
+  <div data-sp-past hidden style="margin-top:8px"><input type="search" class="search" placeholder="Search past payments: who, amount, category" data-sp-pastq aria-label="Search past payments"><div class="sp-pastlist"></div></div></div>`; }
+function spendPastList(q){ const words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = pastPays().filter(p => { const l = p.e.lines[0], a = l && byId("accounts", String(l.ref).slice(2)); const h = [p.who, money(p.tot), p.tot.toFixed(2), a ? a.name : "", fmtDate(p.e.date), (p.e.lines || []).map(x => x.memo || "").join(" ")].join(" ").toLowerCase(); return words.every(w => h.includes(w)); }).slice(0, 60);
+  return rows.map(spendChip).join("") || `<p class="small muted">No past payments match.</p>`; }
+document.addEventListener("input", e => { const t = e.target; if (t && t.matches && t.matches("[data-sp-pastq]")) { const box = t.parentElement.querySelector(".sp-pastlist"); if (box) box.innerHTML = spendPastList(t.value); } });
 function spendForm(pre){ pre = pre || {}; const accts = payAccts(); if (!accts.length) { toast("Add your bank account under Chart of accounts first."); return; }
   const from = pre.fromAcct || UI.lastPayFrom || SYS.CHK, fa = byId("accounts", from);
   openSheet("I paid for something", `<form data-form="spend"><div class="spend">
+   ${pre.payee || pre.amount ? "" : spendRepeatHTML()}
    <div class="sp-step"><div class="sp-q"><span>1</span> How did you pay?</div><div class="sp-pay">${accts.map(a => `<label class="sp-opt"><input type="radio" name="fromAcct" value="${a.id}" ${a.id === from ? "checked" : ""} data-act-change="spendFrom"><span><b>${esc(payWord(a))}</b><small>${esc(a.name)}</small></span></label>`).join("")}</div></div>
    <div class="sp-step"><div class="sp-q"><span>2</span> Who did you pay?</div><label class="f full"><input name="payee" list="payeeList" required placeholder="e.g. Shell, Amazon, Home Depot" value="${esc(pre.payee || "")}" data-act-input="spendPayee" autocomplete="off"><datalist id="payeeList">${payeeNames().map(n => `<option value="${esc(n)}">`).join("")}</datalist></label></div>
    <div class="sp-step"><div class="sp-q"><span>3</span> What was it for?</div><label class="f full"><select name="cat" required aria-label="Category" data-act-change="spendLeftC">${catOptions(pre.cat || "")}</select></label><div class="small muted" data-sp-last style="margin-top:4px"></div></div>
