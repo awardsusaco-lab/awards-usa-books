@@ -883,7 +883,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "0178f622dc";
+const APP_BUILD = "469383639b";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1935,7 +1935,8 @@ VIEWS.expenses = () => { const t = todayISO(), ym = t.slice(0, 7), owe = S.bills
     ["newBill","mail","I got a bill to pay later","A supplier sent a bill with a due date"],
     ["payBills","cash","Pay a bill I owe", owe.length ? `${owe.length} unpaid · ${money(oweAmt)}` : "Nothing owed right now"],
     ["cardPay","bank","Pay the credit card & itemize it", "Type what you paid, then the charges, all in one place"],
-    ["newTrip","car","Log a business trip","Miles you drove for work (a tax write-off)"]];
+    ["newTrip","car","Log a business trip","Miles you drove for work (a tax write-off)"],
+    ["printChecks","printer","Print checks", chkWaiting() ? `${chkWaiting()} waiting to print` : "Print on check paper from your checking account"]];
   const ms = monthly(), sug = monthlySuggest(), paidN = ms.filter(m => monthlyPaid(m)).length;
   const mrow = m => { const p = monthlyPaid(m), due = monthlyDue(m), late = !p && due < t, soon = !p && !late && daysBetween(t, due) <= 5, sd = d => fmtDate(d).replace(/, \d{4}$/, "");
     return `<div class="mb-row ${p ? "paid" : ""}"><div class="mb-main"><b>${esc(m.name)}</b><span class="small muted">${esc(catName(m.cat))} · due the ${dayTh(m.day)}</span></div><div class="mb-amt num">${p ? money(linesTotal(p.lines)) : m.amount !== "" && m.amount != null ? money(m.amount) : '<span class="muted small">varies</span>'}</div><div class="mb-act">${p ? `<span class="badge good">✓ Paid ${sd(p.date)}</span><button class="linkbtn small" data-act="editExpense" data-id="${p.id}">View</button>` : `${late ? '<span class="badge bad">Past due</span>' : soon ? `<span class="badge warn">Due ${sd(due)}</span>` : ""}<button class="btn small ${late || soon ? "primary" : ""}" data-act="monthlyPay" data-id="${m.id}">Mark paid</button>`}<button class="linkbtn small" data-act="monthlyEdit" data-id="${m.id}" aria-label="Edit ${esc(m.name)}">Edit</button></div></div>`; };
@@ -1968,10 +1969,10 @@ function expHead(active){
 }
 VIEWS.checks = () => {
   const rows = [
-    ...S.expenses.map(e => ({date:e.date, kind:byId("accounts", e.fromAcct)?.type === "ccard" ? "Card charge" : isCardPay(e) ? "Card payment" : "Check", payee:e.vendorId ? vendName(e.vendorId) : e.payee, ref:e.ref, acct:e.fromAcct, amt:linesTotal(e.lines), act:"editExpense", id:e.id})),
+    ...S.expenses.map(e => ({date:e.date, kind:byId("accounts", e.fromAcct)?.type === "ccard" ? "Card charge" : isCardPay(e) ? "Card payment" : "Check", payee:e.vendorId ? vendName(e.vendorId) : e.payee, ref:e.toPrint ? "To print" : e.ref, acct:e.fromAcct, amt:linesTotal(e.lines), act:"editExpense", id:e.id})),
     ...S.billpays.map(bp => ({date:bp.date, kind:"Bill payment", payee:vendName(bp.vendorId), ref:bp.ref, acct:bp.fromAcct, amt:(bp.applied || []).reduce((s, a) => s + (+a.amount || 0), 0), act:"viewBillpay", id:bp.id}))
   ].sort((a, b) => a.date < b.date ? 1 : -1);
-  return expHead("checks") + `<div class="panel"><div class="tbl"><table><thead><tr><th>Date</th><th>Type</th><th>Payee</th><th>No.</th><th>Paid from</th><th class="num">Amount</th></tr></thead><tbody>
+  return expHead("checks") + `<div class="actions" style="margin:0 0 10px"><button class="btn${chkWaiting() ? " primary" : ""}" data-act="printChecks">🖨 Print checks${chkWaiting() ? ` (${chkWaiting()} waiting)` : ""}</button></div><div class="panel"><div class="tbl"><table><thead><tr><th>Date</th><th>Type</th><th>Payee</th><th>No.</th><th>Paid from</th><th class="num">Amount</th></tr></thead><tbody>
   ${capRows("chk", rows).map(r => `<tr class="click" data-act="${r.act}" data-id="${r.id}"><td>${fmtDate(r.date)}</td><td>${r.kind}</td><td>${esc(r.payee || "")}</td><td>${esc(r.ref || "")}</td><td>${esc(acctName(r.acct))}</td><td class="num">${money(r.amt)}</td></tr>`).join("") || `<tr><td colspan="6">${empty("Record things you pay for right away, like supplies bought with a card.")}</td></tr>`}${capMore("chk", rows.length, 6)}
   </tbody></table></div></div>`;
 };
@@ -4881,7 +4882,8 @@ function payBillsForm(vendorId){
   openSheet("Pay bills", `<form data-form="paybills"><div class="fields">
   <label class="f">Pay from<select name="fromAcct">${acctOpts(SYS.CHK, a => ["bank","ccard"].includes(a.type))}</select></label>
   <label class="f">Payment date<input name="date" type="date" required value="${todayISO()}"></label>
-  <label class="f">Check / ref no.<input name="ref"></label></div>
+  <label class="f">Check / ref no.<input name="ref"></label>
+  <label class="check full"><input type="checkbox" name="toPrint"> 🖨 Print checks for these (one check per supplier)</label></div>
   <div class="tbl" style="margin-top:14px"><table><thead><tr><th></th><th>Vendor</th><th>Ref</th><th>Due</th><th class="num">Open</th><th class="num">Pay</th></tr></thead><tbody>
   ${open.map(b => { const bb = billBalance(b), on = vendorId && b.vendorId === vendorId; return `<tr><td><input type="checkbox" data-act-change="applyCheck" data-open="${bb}" ${on ? "checked" : ""} aria-label="Pay this bill"></td><td>${esc(vendName(b.vendorId))}</td><td>${esc(b.ref || "")}</td><td>${fmtDate(b.due)}</td><td class="num">${money(bb)}</td><td class="num"><input type="number" step="0.01" min="0" data-bill="${b.id}" value="${on ? bb : ""}" style="width:110px;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)" aria-label="Amount to pay"></td></tr>`; }).join("")}
   </tbody></table></div>${foot(null, "Pay selected bills")}</form>`); }
@@ -4968,6 +4970,15 @@ const FORMS = {
     for (const line of lines) { const o = parseLeadLine(line); if (!o || !o.name) continue; if (seen.has(o.name.toLowerCase())) { skipped.push(o.name); continue; } seen.add(o.name.toLowerCase());
       await put("customers", {name:o.name, contact:o.contact || "", email:o.email || "", phone:o.phone || "", type, status:"lead", stage:"new", source:src, terms:"Net 30", taxable:true, createdAt:todayISO(), notes:[{at:new Date().toISOString(), kind:"note", text:"Added as a lead from " + src + (o.note ? ". " + o.note : "")}]}); added++; }
     UI.crmTab = "pipe"; UI.pipeStage = "new"; go("customers"); toast(`Added ${added} lead${added === 1 ? "" : "s"}` + (skipped.length ? `. Skipped ${skipped.length} you already had.` : "")); },
+  async printChecks(f){ const acct = val(f, "acct"), start = parseInt(val(f, "start"), 10), ids = $$("[name=pick]:checked", f).map(i => i.value);
+    if (!ids.length) return formErr(f, "Tick at least one check to print."); if (!(start > 0)) return formErr(f, "Type the number of the first check in your printer.");
+    await chkSaveAdj(f);
+    const list = ids.map(id => byId("expenses", id) ? {kind:"exp", r:byId("expenses", id)} : byId("billpays", id) ? {kind:"bp", r:byId("billpays", id)} : null).filter(Boolean);
+    saveFile(`Checks-${start}${list.length > 1 ? "-" + (start + list.length - 1) : ""}.pdf`, checksPDF(list, start, {}));
+    UI.chkJob = {acct, start, ids:list.map(x => x.r.id)};
+    openSheet("Did the checks print right?", `<p>${list.length} check${list.length === 1 ? "" : "s"}, numbers <b>${start}${list.length > 1 ? "–" + (start + list.length - 1) : ""}</b>. Print the PDF at <b>100% / Actual size</b>.</p>
+      <div class="move-list"><button class="move-btn" data-act="chkDone"><b>✓ Yes, they all printed right</b><span>Saves the check numbers to your books</span></button>
+      <button class="move-btn" data-act="chkRedo"><b>Something went wrong</b><span>Nothing is saved. Go back, fix the number or alignment, and print again</span></button></div>`, true); return "keep"; },
   async spend(f){ const fromAcct = (f.querySelector("[name=fromAcct]:checked") || {}).value, payee = val(f, "payee"), cat = f.elements.cat.value, total = r2(+f.elements.amount.value || 0);
     if (!fromAcct) return formErr(f, "Pick how you paid (step 1)."); if (!payee) return formErr(f, "Type who you paid (step 2)."); if (!cat) return formErr(f, "Pick what it was for (step 3)."); if (!(total > 0)) return formErr(f, "Type how much it was (step 4).");
     const extra = $$(".sp-split-row", f).map(r => ({cat:r.querySelector("[name=scat]").value, amt:r2(+r.querySelector("[name=samt]").value || 0)})).filter(x => x.amt > 0);
@@ -4975,8 +4986,10 @@ const FORMS = {
     const main = r2(total - extra.reduce((s2, x) => s2 + x.amt, 0)); if (main < -0.004) return formErr(f, "The split parts add up to more than the total.");
     const note = val(f, "note"), v = S.vendors.find(x => x.name.toLowerCase() === payee.toLowerCase());
     const lines = (main > 0.004 ? [{ref:"a:" + cat, qty:1, rate:main, memo:note}] : []).concat(extra.map(x => ({ref:"a:" + x.cat, qty:1, rate:x.amt, memo:note})));
-    const eid = await put("expenses", {fromAcct, date:val(f, "date") || todayISO(), vendorId:v ? v.id : "", payee:v ? "" : payee, ref:f.elements.ref ? val(f, "ref") : "", lines});
-    if (note) await setCardNote(eid, {note}); UI.lastPayFrom = fromAcct; toast(`Saved: ${money(total)} to ${payee}`); },
+    const tp = !!(f.elements.toPrint && f.elements.toPrint.checked && byId("accounts", fromAcct)?.type === "bank");
+    const eid = await put("expenses", {fromAcct, date:val(f, "date") || todayISO(), vendorId:v ? v.id : "", payee:v ? "" : payee, ref:tp ? "" : f.elements.ref ? val(f, "ref") : "", lines, ...(tp ? {toPrint:true} : {})});
+    if (note) await setCardNote(eid, {note}); UI.lastPayFrom = fromAcct; toast(`Saved: ${money(total)} to ${payee}`);
+    if (tp) { printChecksForm([eid], fromAcct); return "keep"; } },
   async monthly(f){ const id = f.dataset.id || "m" + Date.now().toString(36), list = (S.company.monthly || []).filter(x => x.id !== id), amt = f.elements.amount.value === "" ? "" : r2(+f.elements.amount.value);
     if (!val(f, "name")) return formErr(f, "Type what the bill is."); if (!f.elements.cat.value) return formErr(f, "Pick a category.");
     list.push({id, name:val(f, "name"), amount:amt, day:+f.elements.day.value || 1, cat:f.elements.cat.value, fromAcct:f.elements.fromAcct.value}); await saveCompany({monthly:list}); toast("Monthly bill saved"); },
@@ -5064,8 +5077,10 @@ const FORMS = {
     if (!picks.length) return formErr(f, "Enter an amount on at least one bill.");
     for (const a of picks) { const b = byId("bills", a.billId); if (a.amount - billBalance(b) > 0.004) return formErr(f, "One payment is more than the bill's open balance."); }
     const byV = {}; picks.forEach(a => { const v = byId("bills", a.billId).vendorId; (byV[v] = byV[v] || []).push(a); });
-    for (const [v, applied] of Object.entries(byV)) await put("billpays", {vendorId:v, date:val(f, "date"), fromAcct:val(f, "fromAcct"), ref:val(f, "ref"), applied});
-    toast("Paid " + picks.length + " bill" + (picks.length > 1 ? "s" : "")); },
+    const tp = !!(f.elements.toPrint && f.elements.toPrint.checked && byId("accounts", val(f, "fromAcct"))?.type === "bank"), ids = [];
+    for (const [v, applied] of Object.entries(byV)) ids.push(await put("billpays", {vendorId:v, date:val(f, "date"), fromAcct:val(f, "fromAcct"), ref:tp ? "" : val(f, "ref"), applied, ...(tp ? {toPrint:true} : {})}));
+    toast("Paid " + picks.length + " bill" + (picks.length > 1 ? "s" : ""));
+    if (tp) { printChecksForm(ids, val(f, "fromAcct")); return "keep"; } },
   async stock(f){ const it = byId("items", f.dataset.id); if (!it) return; const bq0 = boxQty(it);
     const bqNew = Math.round(+f.elements.boxQty.value || 0), loc = val(f, "location"), reorder = val(f, "reorder");
     const changed = bqNew !== (+it.boxQty || 0) && !(bqNew === bq0 && !(+it.boxQty) && false) || loc !== (it.location || "") || String(reorder) !== String(it.reorder ?? "");
@@ -5487,6 +5502,12 @@ const ACT = {
   async crmStage(el){ const id = el.dataset.id, st = el.dataset.stage; const inSheet = !!el.closest("#sheetBody"); await setStage(id, st, el.dataset.why); if (inSheet) closeSheet(); toast(st === "won" ? "🎉 Moved to Won. They're a customer now." : st === "lost" ? "Marked as lost" : "Moved to " + stageName(st)); },
   async crmTouch(el){ const href = el.getAttribute("href") || "", tel = href.startsWith("tel:"); if (tel) location.href = href; else window.open(href, "_blank", "noopener");
     const c = byId("customers", el.dataset.id); if (c) { await put("customers", {...clone(c), leadTouched:todayISO()}); setTimeout(() => crmLogForm(c.id, "", tel ? "call" : "email"), tel ? 1500 : 800); } },
+  printChecks(){ printChecksForm(); },
+  async chkDone(){ const j = UI.chkJob; if (!j) { closeSheet(); return; }
+    for (let k = 0; k < j.ids.length; k++) { const id = j.ids[k], col = byId("expenses", id) ? "expenses" : "billpays", r = byId(col, id); if (!r) continue; const x = clone(r); delete x.toPrint; await put(col, {...x, ref:String(j.start + k), printedAt:todayISO()}); }
+    await saveCompany({nextCheck:{...(S.company.nextCheck || {}), [j.acct]:j.start + j.ids.length}}); toast(`Saved check${j.ids.length === 1 ? "" : "s"} #${j.start}${j.ids.length > 1 ? "–" + (j.start + j.ids.length - 1) : ""}`); UI.chkJob = null; closeSheet(); },
+  chkRedo(){ const j = UI.chkJob; UI.chkJob = null; printChecksForm(j ? j.ids : null, j ? j.acct : null); },
+  async chkTest(el){ const f = el.closest("form"); await chkSaveAdj(f); saveFile("Check-alignment-test.pdf", checksPDF([{kind:"exp", r:{}}], 0, {test:true})); toast("Test saved. Print it on plain paper at 100%."); },
   spendPastAll(el){ const box = el.parentElement.querySelector("[data-sp-past]"); box.hidden = !box.hidden; if (!box.hidden) { box.querySelector(".sp-pastlist").innerHTML = spendPastList(""); box.querySelector("[data-sp-pastq]").focus(); } },
   spendRepeat(el){ const e = byId("expenses", el.dataset.eid), f = el.closest("form"); if (!e || !f) return; const lines = e.lines || [], who = e.vendorId ? vendName(e.vendorId) : e.payee;
     const r = f.querySelector(`[name=fromAcct][value="${e.fromAcct}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change", {bubbles:true})); }
@@ -5838,6 +5859,9 @@ document.addEventListener("change", async e => {
     return; }
   const t = e.target, f = t.closest("form");
   if (t.dataset.actChange === "custSort") { UI.filter.csort = t.value; render(); return; }
+  if (t.dataset.actChange === "chkToggle") { const no = t.closest("[data-chk]").querySelector("[data-chkno]"); if (no) no.style.display = t.checked ? "none" : ""; return; }
+  if (t.dataset.actChange === "chkAcct") { printChecksForm(null, t.value); return; }
+  if (t.dataset.actChange === "chkReprint") { if (!t.value) return; const f = t.closest("form"), ids = $$("[name=pick]:checked", f).map(i => i.value).concat(t.value), col = byId("expenses", t.value) ? "expenses" : "billpays", r = byId(col, t.value); if (r) await put(col, {...clone(r), toPrint:true}); printChecksForm(ids, f.dataset.acct); toast("Added to the list. It keeps its old number until you print."); return; }
   if (["pipeSort", "pipeOnly", "pipeSrc", "pipeType"].includes(t.dataset.actChange)) { UI[t.dataset.actChange] = t.value; render(); return; }
   if (t.dataset.actChange === "invYear") { UI.filter.invy = t.value; render(); return; }
   if (!f) return;
@@ -6159,6 +6183,58 @@ function spendPastList(q){ const words = String(q || "").toLowerCase().split(/\s
   const rows = pastPays().filter(p => { const l = p.e.lines[0], a = l && byId("accounts", String(l.ref).slice(2)); const h = [p.who, money(p.tot), p.tot.toFixed(2), a ? a.name : "", fmtDate(p.e.date), (p.e.lines || []).map(x => x.memo || "").join(" ")].join(" ").toLowerCase(); return words.every(w => h.includes(w)); }).slice(0, 60);
   return rows.map(spendChip).join("") || `<p class="small muted">No past payments match.</p>`; }
 document.addEventListener("input", e => { const t = e.target; if (t && t.matches && t.matches("[data-sp-pastq]")) { const box = t.parentElement.querySelector(".sp-pastlist"); if (box) box.innerHTML = spendPastList(t.value); } });
+/* ---------- Print checks on pre-printed voucher check paper (check on top, 2 stubs) ---------- */
+function amtWords(n){ n = r2(+n || 0); const d = Math.floor(n + 1e-9), c = Math.round((n - d) * 100);
+  const ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"], tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  const w3 = x => { let s = ""; if (x >= 100) { s += ones[Math.floor(x / 100)] + " Hundred"; x %= 100; if (x) s += " "; } if (x >= 20) { s += tens[Math.floor(x / 10)]; if (x % 10) s += "-" + ones[x % 10]; } else if (x) s += ones[x]; return s; };
+  const out = []; let r = d; for (const [v, l] of [[1e9, "Billion"], [1e6, "Million"], [1e3, "Thousand"], [1, ""]]) { const q = Math.floor(r / v); r %= v; if (q) out.push(w3(q) + (l ? " " + l : "")); }
+  return (out.join(" ") || "Zero") + " and " + String(c).padStart(2, "0") + "/100"; }
+const chkAmt = x => x.kind === "bp" ? r2((x.r.applied || []).reduce((s, a) => s + (+a.amount || 0), 0)) : linesTotal(x.r.lines);
+const chkPayee = x => x.r.vendorId ? vendName(x.r.vendorId) : x.r.payee || "";
+const chkAddr = x => { const v = x.r.vendorId ? byId("vendors", x.r.vendorId) : S.vendors.find(v => v.name.toLowerCase() === String(x.r.payee || "").toLowerCase()); return v && v.address ? String(v.address).split("\n").map(s => s.trim()).filter(Boolean).slice(0, 3) : []; };
+const chkMemo = x => x.r.checkMemo || (x.kind === "bp" ? (x.r.applied || []).map(a => (byId("bills", a.billId) || {}).ref).filter(Boolean).map(r => "Inv " + r).join(", ") : ((x.r.lines || [])[0] || {}).memo || "");
+function chkQueue(acct){ return S.expenses.filter(e => e.toPrint && e.fromAcct === acct).map(r => ({kind:"exp", r})).concat(S.billpays.filter(b => b.toPrint && b.fromAcct === acct).map(r => ({kind:"bp", r}))).sort((a, b) => (a.r.date || "") < (b.r.date || "") ? -1 : 1); }
+const chkWaiting = () => S.expenses.filter(e => e.toPrint).length + S.billpays.filter(b => b.toPrint).length;
+function nextCheckNo(acct){ let m = +((S.company.nextCheck || {})[acct]) || 0; S.expenses.concat(S.billpays).filter(r => r.fromAcct === acct && /^\d{1,7}$/.test(String(r.ref || ""))).forEach(r => { if (+r.ref + 1 > m) m = +r.ref + 1; }); return m || 1001; }
+function checksPDF(list, start, opt){ PDF_FONT = "H"; const P = new MiniPDF(), I = 72, adj = S.company.checkAdj || {x:0, y:0}, ox = (+adj.x || 0) * 4.5, oy = (+adj.y || 0) * 4.5, co = S.company, ink = [0, 0, 0], gray = [0.3, 0.3, 0.3];
+  const T = (xIn, yIn, s, o) => P.text(xIn * I + ox, yIn * I + oy, s, {color:ink, ...(o || {})});
+  list.forEach((x, k) => { if (k) P.add(); const no = opt.test ? "TEST" : String(start + k), amt = opt.test ? 1234.56 : chkAmt(x), payee = opt.test ? "Sample Payee Name" : chkPayee(x), date = opt.test ? todayISO() : x.r.date, memo = opt.test ? "Alignment test" : chkMemo(x), addr = opt.test ? ["123 Any Street", "Lakewood, CO 80226"] : chkAddr(x);
+    if (opt.test) { P.text(306, 18, "TEST PRINT ON PLAIN PAPER: hold it behind a blank check and look through toward a light", {size:8, color:[0.7, 0.1, 0.1], align:"center"}); }
+    if (co.checkPrintCo) { T(0.45, 0.45, co.name || "", {size:11, bold:true}); shownAddr().split("\n").filter(Boolean).slice(0, 2).forEach((l, i) => T(0.45, 0.62 + i * 0.15, l, {size:8.5})); }
+    const [yy, mm, dd] = String(date || todayISO()).split("-"); T(6.95, 0.95, `${mm}/${dd}/${yy}`, {size:11});
+    T(1.0, 1.42, payee, {size:11});
+    const amtTxt = "**" + Number(amt).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); T(7.95, 1.42, amtTxt, {size:11, align:"right"});
+    let words = amtWords(amt); const ww = tw(winAnsi(words), 10, false), avail = 6.55 * I, star = tw("*", 10, false); if (ww < avail) words += "*".repeat(Math.max(0, Math.floor((avail - ww) / star))); T(0.55, 1.80, words, {size:10});
+    [payee].concat(addr).forEach((l, i) => T(1.0, 2.18 + i * 0.16, l, {size:10}));
+    if (memo) T(0.70, 2.95, memo.slice(0, 60), {size:9.5});
+    if (opt.test) { P.line(0, 3.5 * I, 612, 3.5 * I, 0.5, [0.75, 0.75, 0.75]); P.line(0, 7 * I, 612, 7 * I, 0.5, [0.75, 0.75, 0.75]); }
+    [3.75, 7.25].forEach(top => { T(0.5, top + 0.1, payee, {size:10.5, bold:true}); T(7.95, top + 0.1, (opt.test ? "" : "Check #" + no + "   ") + fmtDate(date), {size:9.5, align:"right"});
+      let y = top + 0.4; P.line(0.5 * I + ox, y * I + oy - 10, 7.95 * I + ox, y * I + oy - 10, 0.5, [0.7, 0.7, 0.7]);
+      const rows = opt.test ? [["Example line", 1234.56]] : x.kind === "bp" ? (x.r.applied || []).map(a => { const b = byId("bills", a.billId) || {}; return [`Bill ${b.ref ? "#" + b.ref + " " : ""}${b.date ? "dated " + fmtDate(b.date) : ""}`, +a.amount || 0]; }) : (x.r.lines || []).map(l => [(acctName(String(l.ref || "").slice(2)) || "Expense") + (l.memo ? " · " + l.memo : ""), r2((+l.qty || 1) * (+l.rate || 0))]);
+      rows.slice(0, 9).forEach(([d, a]) => { T(0.5, y, String(d).slice(0, 80), {size:9.5}); T(7.95, y, money(a), {size:9.5, align:"right"}); y += 0.2; });
+      if (rows.length > 9) { T(0.5, y, `…and ${rows.length - 9} more`, {size:9, color:gray}); y += 0.2; }
+      T(0.5, top + 2.95, opt.test ? "Checking" : acctName(x.r.fromAcct), {size:9, color:gray}); T(7.95, top + 2.95, money(amt), {size:10.5, bold:true, align:"right"}); }); });
+  return P.bytes(); }
+function printChecksForm(preIds, acctId){ const banks = sortedAccts(a => a.type === "bank"); if (!banks.length) { toast("Add your checking account under Banking first."); return; }
+  const acct = acctId || (preIds && preIds.length && (byId("expenses", preIds[0]) || byId("billpays", preIds[0]) || {}).fromAcct) || (banks.find(a => a.id === SYS.CHK) || banks[0]).id;
+  const q = chkQueue(acct), pre = new Set(preIds || q.map(x => x.r.id)), adj = S.company.checkAdj || {x:0, y:0};
+  const recent = S.expenses.filter(e => e.fromAcct === acct && !e.toPrint).map(r => ({kind:"exp", r})).concat(S.billpays.filter(b => b.fromAcct === acct && !b.toPrint).map(r => ({kind:"bp", r}))).sort((a, b) => (a.r.date || "") < (b.r.date || "") ? 1 : -1).slice(0, 40);
+  const nud = n => opts(Array.from({length:17}, (_, i) => i - 8).map(v => [String(v), v === 0 ? "0" : (v > 0 ? "+" : "") + v + "/16 in"]), String(n || 0));
+  openSheet("Print checks", `<form data-form="printChecks" data-acct="${acct}"><div class="fields">
+    <label class="f">Checking account<select name="acct" data-act-change="chkAcct">${opts(banks.map(a => [a.id, a.name]), acct)}</select></label>
+    <label class="f">First check number in the printer<input name="start" inputmode="numeric" required value="${nextCheckNo(acct)}"></label></div>
+    <h3 style="margin:14px 0 6px">Checks to print</h3>
+    <div class="list">${q.map(x => `<label class="item" style="cursor:pointer"><div style="display:flex;gap:10px;align-items:center;min-width:0"><input type="checkbox" name="pick" value="${x.r.id}" ${pre.has(x.r.id) ? "checked" : ""}><div style="min-width:0"><div class="t">${esc(chkPayee(x) || "No payee")}</div><div class="s">${fmtDate(x.r.date)}${chkMemo(x) ? " · " + esc(chkMemo(x)) : ""}${x.r.ref ? " · was #" + esc(x.r.ref) : ""}</div></div></div><div class="r num"><b>${money(chkAmt(x))}</b></div></label>`).join("") || `<p class="muted" style="margin:6px 0">No checks waiting. When you pay someone from checking, tick <b>Print this check</b>.</p>`}</div>
+    ${recent.length ? `<label class="f full" style="margin-top:10px">Reprint an older check<select data-act-change="chkReprint"><option value="">Pick one to add it to the list…</option>${recent.map(x => `<option value="${x.r.id}">${esc(fmtDate(x.r.date) + " · " + (chkPayee(x) || "No payee") + " · " + money(chkAmt(x)) + (x.r.ref ? " · #" + x.r.ref : ""))}</option>`).join("")}</select></label>` : ""}
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Check paper & lining it up</summary>
+      <p class="small">Use <b>QuickBooks-compatible voucher checks</b> (check on top, two stubs below) that already have your bank's numbers printed on them. Order them from your bank, Costco, Deluxe or any "QuickBooks voucher checks" seller. The app never prints bank account numbers.</p>
+      <label class="check"><input type="checkbox" name="printCo" ${S.company.checkPrintCo ? "checked" : ""}> Print my business name on the check (only if your check paper doesn't already have it)</label>
+      <div class="fields" style="margin-top:8px"><label class="f">Move everything right/left<select name="adjX">${nud(adj.x)}</select></label><label class="f">Move everything down/up<select name="adjY">${nud(adj.y)}</select></label></div>
+      <button type="button" class="btn small" data-act="chkTest" style="margin-top:8px">Print a test on plain paper</button>
+      <p class="small muted">Print the test, hold it behind a blank check toward a light, and nudge until the date, name and amount sit on the lines. Always print at <b>100% / Actual size</b>, not "Fit to page".</p></details>
+    ${foot(null, "Print checks")}</form>`, true); }
+async function chkSaveAdj(f){ const x = +f.elements.adjX.value || 0, y = +f.elements.adjY.value || 0, pc = f.elements.printCo.checked, a = S.company.checkAdj || {};
+  if (a.x !== x || a.y !== y || !!S.company.checkPrintCo !== pc) await saveCompany({checkAdj:{x, y}, checkPrintCo:pc}); }
 function spendForm(pre){ pre = pre || {}; const accts = payAccts(); if (!accts.length) { toast("Add your bank account under Chart of accounts first."); return; }
   const from = pre.fromAcct || UI.lastPayFrom || SYS.CHK, fa = byId("accounts", from);
   openSheet("I paid for something", `<form data-form="spend"><div class="spend">
@@ -6168,7 +6244,7 @@ function spendForm(pre){ pre = pre || {}; const accts = payAccts(); if (!accts.l
    <div class="sp-step"><div class="sp-q"><span>3</span> What was it for?</div><label class="f full"><select name="cat" required aria-label="Category" data-act-change="spendLeftC">${catOptions(pre.cat || "")}</select></label><div class="small muted" data-sp-last style="margin-top:4px"></div></div>
    <div class="sp-step"><div class="sp-q"><span>4</span> How much was it?</div><div class="sp-amt"><span>$</span><input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required placeholder="0.00" value="${esc(pre.amount || "")}" data-act-input="spendLeft" aria-label="Total amount"></div></div>
    <div class="sp-more"><div data-split></div><div class="small" data-split-left></div><button type="button" class="linkbtn" data-act="spendSplit">+ Part of it was for something else (split it)</button></div>
-   <div class="sp-row2" style="margin-top:14px"><label class="f">Date<input name="date" type="date" required value="${esc(pre.date || todayISO())}"></label><label class="f" data-chk ${fa && fa.type === "bank" ? "" : "hidden"}>Check number <span class="small muted">(only if you wrote a check)</span><input name="ref" inputmode="numeric"></label></div>
+   <div class="sp-row2" style="margin-top:14px"><label class="f">Date<input name="date" type="date" required value="${esc(pre.date || todayISO())}"></label><div data-chk ${fa && fa.type === "bank" ? "" : "hidden"}><label class="check" style="margin:0 0 6px"><input type="checkbox" name="toPrint" data-act-change="chkToggle"> 🖨 Print this check</label><label class="f" data-chkno>Check number <span class="small muted">(only if you hand-wrote a check)</span><input name="ref" inputmode="numeric"></label></div></div>
    <label class="f full" style="margin-top:12px">Note <span class="small muted">(optional)</span><input name="note" placeholder="What was it? e.g. Gas for a delivery"></label>
   </div><p class="small muted" style="margin:10px 0 0">Bought inventory items to track, or need lots of lines? <button type="button" class="linkbtn small" data-act="newExpenseAdv">Use the detailed form</button></p>${foot(null, "Save")}</form>`, true);
   spendLast(); }
