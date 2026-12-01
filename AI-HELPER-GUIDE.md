@@ -32,3 +32,21 @@ Business name, Contact person, Email, Phone, Type, Notes, Source.
 The app pulls new rows into Customers → Pipeline → New lead.
 Type is one of: School, Business, Club / league, Nonprofit, Government, Individual.
 Outreach emails go to a named person, never "Dear team".
+
+## Duet's customer list (read it before prospecting)
+Google Sheet **"Awards USA – Customer list (for Duet)"** in Parker's Drive. The app rewrites it when it
+opens and about 15 seconds after customers, estimates, invoices or payments change. Don't edit
+these tabs, because your edits get overwritten:
+- **Customers**: App ID, Name, Status (`lead`/`active`/`past`/`inactive`), Stage, Type, Source, contact
+  info, invoice dates and totals, Open balance, Last touched, Latest note.
+  **Skip anyone already in this list when prospecting.**
+- **Estimates**, **Invoices**: one row each. **About**: last refresh time and app build.
+
+To send changes back, add rows to the **Updates from Duet** tab and leave **Applied** blank:
+| App ID | Customer name | Field | New value | Date | Applied |
+- Field `stage`: `new`, `contacted`, `interested` or `quoted` (never `won`; an invoice sets that).
+- Field `status`: `lead` or `inactive` only.
+- Field `note`: free text. Start it with "Emailed …" to log it as an email.
+- Use the App ID when you have it; otherwise the exact customer name.
+The app fills in **Applied** with `yes <date>` or `skipped: <reason>`. It never changes money,
+invoices, estimates or payments from this tab, and never deletes anything.

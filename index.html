@@ -791,7 +791,7 @@ const GSync = {
         else r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id,version`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body});
         const j = await r.json(); this.fileId = j.id; this.ver = String(j.version); this.dirty = false; }
       this.last = Date.now();
-      this.dailyCopy().catch(() => {}); BK.run().catch(() => {}); DUET.check().catch(() => {});
+      this.dailyCopy().catch(() => {}); BK.run().catch(() => {}); DUET.check().catch(() => {}); DCL.onOpen().catch(() => {});
     } catch(e) { this.err = e && e.code === "needs_reauth" ? "" : ((e && (e.message || e.code)) || "sync failed"); }
     this.busy = false; this.keep(); this.status(); },
   // dated safety copies: one per day (kept 45 days) and the last one of every month (kept for good)
@@ -860,6 +860,7 @@ function syncText(){ if (!GAuth.configured()) return "Saved on this device"; if 
   return "Synced to Google Drive" + (GSync.last ? " · " + new Date(GSync.last).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}) : ""); }
 function gbarHTML(){ if (!GAuth.configured()) return "";
   if (GAuth.valid()) { if (BK.need()) return `<div class="notice gnote"><b>Turn on Drive backups.</b> Google needs your OK to save backups to an "Awards USA Backups" folder. <button class="btn small primary" data-act="bkAllow">Allow backups</button></div>`;
+    if (DCL.id() && DCL.sheetsOff()) return `<div class="notice gnote"><b>Duet's customer list is paused.</b> Google Sheets needs turning on for this app. <a class="btn small primary" href="${esc(DCL.sheetsOff())}" target="_blank" rel="noopener noreferrer">Turn it on</a></div>`;
     const st = BK.stale(); if (st) return `<div class="notice gnote"><b>⚠️ Your books haven't been backed up in ${st} days.</b> <button class="btn small primary" data-act="bkNow">Back up now</button></div>`; return ""; }
   if (GAuth.email && IS_IOS_APP) return `<div class="notice gnote"><b>Google needs a quick tap.</b> Sync, Gmail and backups are paused. Your work is safe on this phone. <button class="btn small primary" data-gsignin>Reconnect (2 seconds)</button></div>`;
   return `<div class="notice gnote"><b>${GAuth.email ? "Reconnect Google" : "Connect your Google account"}</b> to back up and sync your books to Google Drive and send email from ${GAuth.email ? esc(GAuth.email) : "Gmail"}. Your work is saved on this device in the meantime. <button class="btn small primary" data-gsignin>${GAuth.email ? "Reconnect" : "Connect Google"}</button></div>`; }
@@ -882,7 +883,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "4859c59121";
+const APP_BUILD = "0178f622dc";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -982,6 +983,7 @@ function bump(){ version++; scheduleRender(); }
 
 async function put(col, obj){
   try { BK.soon(); } catch(e) {}
+  try { if (["customers", "estimates", "invoices", "payments"].includes(col)) DCL.soon(); } catch(e) {}
   const id = obj.id || uid();
   const body = clone(obj); delete body.id; body.updatedAt = obj._seed ? 1 : Date.now(); delete body._seed;
   const i = S[col].findIndex(x => x.id === id);
@@ -997,6 +999,7 @@ async function put(col, obj){
 }
 async function remove(col, id){
   try { BK.soon(); } catch(e) {}
+  try { if (["customers", "estimates", "invoices", "payments"].includes(col)) DCL.soon(); } catch(e) {}
   S[col] = S[col].filter(x => x.id !== id); (S._del = S._del || {})[col + "/" + id] = Date.now(); bump();
   if (DB) { try { await DB.collection(col).doc(id).delete(); } catch(e) { handleDbError(e); throw e; } }
   else localSave();
@@ -1674,6 +1677,76 @@ const DUET = { NAME:"Awards USA – Leads inbox (for Duet)", HEAD:["Business nam
       await saveCompany({duetSeen:[...seen], duetChecked:Date.now(), duetLastAdded:added});
       if (added && !force) toast(`${added} new lead${added === 1 ? "" : "s"} from your Leads inbox`); return added; }
     catch(e) { if (e && e.code === "forbidden") return -1; return null; } finally { this.busy = false; } } };
+/* ---------- Duet customer list: a Google Sheet copy of customers, estimates and invoices, plus an "Updates from Duet" tab ---------- */
+const DCL = { NAME:"Awards USA – Customer list (for Duet)", TABS:["Customers","Estimates","Invoices","About","Updates from Duet"], UPD:"Updates from Duet", busy:false, t:null, opened:false,
+  SH:"https://sheets.googleapis.com/v4/spreadsheets/",
+  id(){ return S.company.duetCustSheet || ""; },
+  url(){ return this.id() ? "https://docs.google.com/spreadsheets/d/" + this.id() + "/edit" : ""; },
+  q(tab){ return "'" + tab.replace(/'/g, "''") + "'"; },
+  err(e){ const m = String((e && e.message) || ""); try {
+      if (e && e.code === "forbidden" && /has not been used|is disabled|SERVICE_DISABLED|accessNotConfigured/i.test(m)) { localStorage.setItem("aub-sheetsoff", (m.match(/https:\/\/console\.developers\.google\.com\/[^\s"]+/) || ["https://console.cloud.google.com/apis/library/sheets.googleapis.com"])[0]); }
+      else if (e && e.code === "forbidden") localStorage.setItem("aub-bkneed", "1"); } catch(x) {}
+    try { GSync.status(); } catch(x) {} },
+  sheetsOff(){ try { return localStorage.getItem("aub-sheetsoff") || ""; } catch(e) { return ""; } },
+  async api(path, method, body){ const r = await gfetch(this.SH + this.id() + path, method ? {method, headers:{"Content-Type":"application/json"}, body:JSON.stringify(body || {})} : {}); try { localStorage.removeItem("aub-sheetsoff"); } catch(e) {} return r.json(); },
+  async create(){ const j = await (await gfetch("https://www.googleapis.com/drive/v3/files?fields=id", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name:this.NAME, mimeType:"application/vnd.google-apps.spreadsheet"})})).json();
+    if (!j.id) throw new Error("no sheet"); await saveCompany({duetCustSheet:j.id, duetCustAt:0});
+    await this.tabs(true); await this.api("/values:batchUpdate", "POST", {valueInputOption:"RAW", data:[{range:this.q(this.UPD) + "!A1", values:[["App ID","Customer name","Field","New value","Date","Applied"]]}]}); return j.id; },
+  async tabs(first){ const meta = await this.api("?fields=sheets.properties(sheetId,title)"); const have = (meta.sheets || []).map(x => x.properties); const reqs = [];
+    if (first && have.length && !have.some(p => p.title === "Customers")) { reqs.push({updateSheetProperties:{properties:{sheetId:have[0].sheetId, title:"Customers"}, fields:"title"}}); have[0] = {...have[0], title:"Customers"}; }
+    this.TABS.forEach(t => { if (!have.some(p => p.title === t)) reqs.push({addSheet:{properties:{title:t}}}); });
+    if (reqs.length) await this.api(":batchUpdate", "POST", {requests:reqs});
+    if (!first && !have.some(p => p.title === this.UPD)) await this.api("/values:batchUpdate", "POST", {valueInputOption:"RAW", data:[{range:this.q(this.UPD) + "!A1", values:[["App ID","Customer name","Field","New value","Date","Applied"]]}]}); },
+  rows(){ const inv = new Map(); S.invoices.forEach(i => { const a = inv.get(i.customerId) || []; a.push(i); inv.set(i.customerId, a); });
+    const city = c => { if (c.city) return c.city; const lines = String(c.address || c.billingAddress || "").split("\n").map(x => x.trim()).filter(Boolean), l = lines[lines.length - 1] || ""; const m = l.match(/^([^,]+),\s*[A-Za-z]{2}\b/); return m ? m[1].trim() : ""; };
+    const others = c => { const main = emLow(c.email), out = []; const add = e => { e = String(e || "").trim(); if (e && validEmail(e) && emLow(e) !== main && !out.some(x => emLow(x) === emLow(e))) out.push(e); };
+      ccList(c.billingCc || "").forEach(add); (c.contacts || []).forEach(x => add(x.email)); return out.join(", "); };
+    const latest = c => { const n = (c.notes || []).slice().sort((a, b) => String(a.at || "") < String(b.at || "") ? 1 : -1)[0]; return n ? String(n.text || "").slice(0, 200) : ""; };
+    const cust = [["App ID","Name","Status","Stage","Type","Source","Contact person","Email","Other emails","Phone","City","First invoice date","Last invoice date","Number of invoices","Total invoiced","Open balance","Last touched","Latest note"]]
+      .concat(S.customers.slice().sort(byName).map(c => { const l = (inv.get(c.id) || []).slice().sort((a, b) => (a.date || "") < (b.date || "") ? -1 : 1);
+        return [c.id, c.name || "", c.status || "", c.stage || "", c.type || "", c.source || "", c.contact || "", c.email || "", others(c), c.phone || "", city(c), l.length ? l[0].date || "" : "", l.length ? l[l.length - 1].date || "" : "", l.length, r2(l.reduce((s, i) => s + invTotals(i).total, 0)), r2(l.reduce((s, i) => s + invBalance(i), 0)), custLastTouch(c) || "", latest(c)]; }));
+    const est = [["Number","App ID of customer","Customer name","Date","Status","Total"]].concat(S.estimates.slice().sort((a, b) => (a.date || "") < (b.date || "") ? 1 : -1).map(e => [e.num || "", e.customerId || "", custName(e.customerId) || "", e.date || "", e.status || "open", r2(invTotals(e).total)]));
+    const invs = [["Number","App ID of customer","Customer name","Date","Due date","Total","Balance","Status"]].concat(S.invoices.slice().sort((a, b) => (a.date || "") < (b.date || "") ? 1 : -1).map(i => [i.num || "", i.customerId || "", custName(i.customerId) || "", i.date || "", i.due || "", r2(invTotals(i).total), invBalance(i), invStatus(i)]));
+    return {cust, est, invs}; },
+  soon(){ if (!this.id()) return; clearTimeout(this.t); this.t = setTimeout(() => this.refresh().catch(() => {}), 15000); },
+  async refresh(){ if (!this.id() || !GAuth.valid() || this.busy) return false; this.busy = true; clearTimeout(this.t);
+    try { await this.tabs(false); const {cust, est, invs} = this.rows(), now = new Date().toISOString();
+      await this.api("/values:batchClear", "POST", {ranges:["Customers","Estimates","Invoices","About"].map(t => this.q(t))});
+      await this.api("/values:batchUpdate", "POST", {valueInputOption:"RAW", data:[{range:"Customers!A1", values:cust}, {range:"Estimates!A1", values:est}, {range:"Invoices!A1", values:invs}, {range:"About!A1", values:[["Last updated", now], ["App build", APP_BUILD]]}]});
+      try { localStorage.setItem("aub-dclAt", now); localStorage.removeItem("aub-dclErr"); } catch(e) {} return true; }
+    catch(e) { this.err(e); try { localStorage.setItem("aub-dclErr", e && e.code === "forbidden" ? "forbidden" : "failed"); } catch(x) {} return false; }
+    finally { this.busy = false; if ($("#main [data-dclpanel]")) render(); } },
+  lastAt(){ try { return localStorage.getItem("aub-dclAt") || ""; } catch(e) { return ""; } },
+  /* read "Updates from Duet" and apply the allowed changes */
+  async applyUpdates(){ if (!this.id() || !GAuth.valid()) return null;
+    try { const j = await this.api("/values/" + encodeURIComponent(this.q(this.UPD) + "!A2:F"));
+      const rows = j.values || [], marks = [], today = todayISO(); let applied = 0, skipped = 0;
+      const stageKey = v => { v = String(v || "").trim().toLowerCase(); const s = STAGES.find(x => x[0] === v || x[1].toLowerCase() === v); return s ? s[0] : ""; };
+      for (let k = 0; k < rows.length; k++) { const r = rows[k] || [], [aid, nm, fld, val, dt, done] = [0, 1, 2, 3, 4, 5].map(i => String(r[i] == null ? "" : r[i]).trim());
+        if (done || !(aid || nm || fld || val)) continue;
+        const row = k + 2, field = fld.toLowerCase(); let res = "";
+        const c = (aid && byId("customers", aid)) || (nm && S.customers.find(x => String(x.name || "").trim().toLowerCase() === nm.toLowerCase()));
+        if (!c) res = "skipped: no customer with that App ID or name";
+        else if (!val) res = "skipped: New value is empty";
+        else if (field === "stage") { const sk = stageKey(val); if (!sk) res = "skipped: stage must be one of " + STAGES.filter(x => x[0] !== "won").map(x => x[0]).join(", "); else if (sk === "won") res = "skipped: won is set by the app when an invoice is made"; else if ((c.stage || "new") === sk) res = "skipped: already at that stage"; else { await setStage(c.id, sk); res = "yes"; } }
+        else if (field === "status") { const v = val.toLowerCase(); if (v !== "lead" && v !== "inactive") res = "skipped: status must be lead or inactive"; else if (c.status === v) res = "skipped: already " + v; else { const cur = byId("customers", c.id); await put("customers", {...clone(cur), status:v, notes:[...(cur.notes || []), {at:new Date().toISOString(), kind:"stage", text:"Status set to " + v + " (from Duet)"}]}); res = "yes"; } }
+        else if (field === "note") { const cur = byId("customers", c.id), at = /^\d{4}-\d{2}-\d{2}/.test(dt) && !isNaN(Date.parse(dt)) ? new Date(dt.length <= 10 ? dt + "T12:00:00" : dt).toISOString() : new Date().toISOString(), kind = /^(e-?mail(ed)?|sent (an )?e-?mail)\b/i.test(val) ? "email" : "note";
+          await put("customers", {...clone(cur), notes:[...(cur.notes || []), {at, kind, text:val}]}); res = "yes"; }
+        else res = "skipped: Field must be stage, status or note";
+        if (res === "yes") { res = "yes " + today; applied++; } else skipped++;
+        marks.push({range:this.q(this.UPD) + "!F" + row, values:[[res]]}); }
+      if (marks.length) await this.api("/values:batchUpdate", "POST", {valueInputOption:"RAW", data:marks});
+      return {applied, skipped}; }
+    catch(e) { this.err(e); return null; } },
+  async onOpen(){ if (this.opened || !this.id() || !GAuth.valid()) return; this.opened = true; await this.applyUpdates(); await this.refresh(); } };
+function duetSettingsPanel(){ if (!GAuth.configured()) return ""; const on = GAuth.valid(), last = DCL.lastAt(), off = DCL.sheetsOff(), bad = (() => { try { return localStorage.getItem("aub-dclErr") || ""; } catch(e) { return ""; } })();
+  return `<section class="panel" data-dclpanel style="margin-bottom:18px"><h2 style="margin-bottom:8px">Duet (your AI assistant)</h2>
+  <p style="margin-top:0">Duet can only see Google Sheets in your normal Google Drive. These two sheets are how it works with the app. Nothing here goes into the public app code.</p>
+  ${off ? `<div class="notice" style="margin:8px 0">Google Sheets isn't turned on for this app yet. <a href="${esc(off)}" target="_blank" rel="noopener noreferrer"><b>Open Google Cloud and press Enable</b></a>, wait a minute, then tap <b>Refresh now</b>.</div>` : ""}
+  <div class="duet-box"><div><b>Leads inbox</b><p class="small muted" style="margin:2px 0 0">${DUET.id() ? "Duet adds new leads here. They show up in Customers → Pipeline." : "A sheet Duet fills with new leads."}</p></div><div class="actions" style="margin:0">${DUET.id() ? `<a class="btn small" href="${esc(DUET.url())}" target="_blank" rel="noopener noreferrer">Open sheet ↗</a><button class="btn small" data-act="duetCheck">Check for new leads</button>` : `<button class="btn small primary" data-act="duetSetup">Set up the Leads inbox</button>`}</div></div>
+  <div class="duet-box"><div><b>Customer list</b><p class="small muted" style="margin:2px 0 0">${DCL.id() ? `A copy of your customers, estimates and invoices that Duet can read, refreshed when the app opens and about 15 seconds after changes. ${last ? "Last refresh: <b>" + esc(new Date(last).toLocaleString("en-US", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})) + "</b>." : "Not refreshed yet."}${bad && !off ? ' <span class="neg">The last refresh didn\'t finish.</span>' : ""} Duet can send back stage, status and note changes in its <b>Updates from Duet</b> tab.` : "Lets Duet see who's already a customer so it doesn't pitch them, and log what it did."}</p></div>
+    <div class="actions" style="margin:0">${DCL.id() ? `<a class="btn small" href="${esc(DCL.url())}" target="_blank" rel="noopener noreferrer">Open sheet ↗</a><button class="btn small primary" data-act="dclRefresh">Refresh now</button>` : `<button class="btn small primary" data-act="dclSetup">Set up Duet's customer list</button>`}</div></div>
+  ${!on ? `<p class="small muted">Connect Google (top of the screen) to use these.</p>` : ""}</section>`; }
 function parseCSV(t){ const rows = [], s = String(t || ""); let row = [], f = "", q = false;
   for (let i = 0; i < s.length; i++) { const ch = s[i];
     if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
@@ -2510,7 +2583,7 @@ VIEWS.settings = () => { const c = S.company; const counts = COLS.reduce((s, k) 
     <label class="f full">Subject<input name="subject" value="${esc((mailTpl() || {}).subject || "Invoice {invoice} from {company}")}"></label>
     <label class="f full">Message<textarea name="body" style="min-height:200px">${esc((mailTpl() || {}).body || "Hi {first},\n\nAttached is invoice {invoice} for {amount}, due {due}.\n\nThank you for your business!\n\nParker\n{company}\n{phone}")}</textarea></label>
   </div><div class="formfoot"><span class="small muted">${mailTpl() ? "Using your own wording" + (mailTpl().savedAt ? " (saved " + fmtDate(mailTpl().savedAt.slice(0, 10)) + ")" : "") : "Using the standard wording"}</span><div class="right">${mailTpl() ? '<button type="button" class="btn" data-act="mailTplReset">Back to standard</button>' : ""}<button class="btn primary">Save message</button></div></div></form></section>
-  ${bkPanel()}<section class="panel" style="margin-bottom:18px"><h2 style="margin-bottom:8px">Records for taxes or an IRS audit</h2>
+  ${bkPanel()}${duetSettingsPanel()}<section class="panel" style="margin-bottom:18px"><h2 style="margin-bottom:8px">Records for taxes or an IRS audit</h2>
   <p style="margin-top:0">${typeof GSync !== "undefined" && GAuth.configured() ? (GAuth.valid() ? `Your books save to your Google Drive every time you make a change. On top of that, the app keeps a <b>dated copy every day</b> (the last 45 days) and <b>one for every month, kept for good</b>, so nothing can be lost by a mistake or a bad sync.` : `Connect Google (top of the page) so your books and the automatic daily copies save to your Google Drive.`) : "Your books are saved on this device. Download your records below and keep them somewhere safe."}</p>
   <div data-snaps class="small muted" style="margin-bottom:10px"></div>
   <div class="actions" style="align-items:center"><label class="small" style="display:flex;gap:8px;align-items:center">Year <select data-rec-year style="width:auto;padding:5px 8px">${recordYears().map(y => `<option>${y}</option>`).join("")}</select></label><button class="btn primary" data-act="recordsPack">Download my records</button></div>
@@ -5390,8 +5463,17 @@ const ACT = {
   payBills: el => payBillsForm(el.dataset.vendor), viewBillpay: el => billpayView(byId("billpays", el.dataset.id)),
   newExpense: () => spendForm(), newExpenseAdv: () => expenseForm(), spend: () => spendForm(),
   spendSplit(el){ const f = el.closest("form"), box = f.querySelector("[data-split]"); box.insertAdjacentHTML("beforeend", `<div class="sp-split-row"><select name="scat" aria-label="Category for this part">${catOptions("")}</select><span class="sp-amt sm"><span>$</span><input name="samt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" data-act-input="spendLeft" aria-label="Amount for this part"></span><button type="button" class="x" data-act="spendSplitDel" aria-label="Remove this part">×</button></div>`); spendLeft(f); },
+  async dclSetup(){ if (!GAuth.valid()) { toast("Connect Google first (top of the screen), then tap this again."); return; } toast("Making Duet's customer list…");
+    try { await DCL.create(); const ok = await DCL.refresh(); toast(ok ? "Duet's customer list is ready in your Google Drive" : DCL.sheetsOff() ? "Sheet made, but Google Sheets needs turning on. See Settings." : "Sheet made, but the first refresh didn't finish. Tap Refresh now."); }
+    catch(e) { DCL.err(e); toast(e && e.code === "forbidden" ? (DCL.sheetsOff() ? "Google Sheets needs turning on first. See Settings." : "Google needs your OK first. Tap Allow backups.") : "Couldn't make the sheet. Check your connection and try again."); }
+    render(); },
+  async dclRefresh(){ if (!GAuth.valid()) { toast("Connect Google first."); return; } toast("Refreshing Duet's customer list…"); const u = await DCL.applyUpdates(), ok = await DCL.refresh();
+    toast(ok ? "Customer list refreshed" + (u && u.applied ? ` (${u.applied} update${u.applied === 1 ? "" : "s"} from Duet applied)` : "") : DCL.sheetsOff() ? "Google Sheets needs turning on. See the note in Settings." : "Refresh didn't finish. Try again."); render(); },
   async duetSetup(){ if (!GAuth.valid()) { toast("Connect Google first (Settings), then tap this again."); return; } toast("Making your Leads inbox sheet…"); try { await DUET.create(); toast("Leads inbox is ready in your Google Drive"); render(); } catch(e) { toast(e && e.code === "forbidden" ? "Google needs your OK for Drive files first. Tap Allow backups in Settings." : "Couldn't make the sheet. Check your connection and try again."); } },
-  async duetCheck(){ if (!GAuth.valid()) { toast("Connect Google first (Settings)."); return; } toast("Checking your Leads inbox…"); const n = await DUET.check(true); toast(n === null ? "Couldn't reach the sheet. Try again." : n === -1 ? "Google needs your OK first. Tap Allow backups in Settings." : n ? `Added ${n} new lead${n === 1 ? "" : "s"}` : "No new leads in the sheet"); UI.crmTab = "pipe"; UI.pipeStage = "new"; render(); },
+  async duetCheck(){ if (!GAuth.valid()) { toast("Connect Google first (Settings)."); return; } toast("Checking your Leads inbox…"); const n = DUET.id() ? await DUET.check(true) : 0, u = DCL.id() ? await DCL.applyUpdates() : null;
+    const parts = [n === null ? "Couldn't reach the Leads inbox" : n === -1 ? "Google needs your OK first (Settings → Allow backups)" : n ? `Added ${n} new lead${n === 1 ? "" : "s"}` : "No new leads"];
+    if (u && (u.applied || u.skipped)) parts.push(`${u.applied} update${u.applied === 1 ? "" : "s"} from Duet applied` + (u.skipped ? `, ${u.skipped} skipped (see the sheet)` : ""));
+    toast(parts.join(". ")); if (u && u.applied) DCL.soon(); UI.crmTab = "pipe"; UI.pipeStage = "new"; render(); },
   pipeClear(){ UI.pipeSrc = UI.pipeType = UI.pipeOnly = ""; UI.q.pipe = ""; render(); },
   pipeAll(el){ UI.pipeAll = {...(UI.pipeAll || {}), [el.dataset.val]:true}; render(); },
   pipeStageGo(el){ UI.crmTab = "pipe"; UI.pipeStage = el.dataset.val; UI.pipeAll = {...(UI.pipeAll || {}), [el.dataset.val]:true}; render(); },
