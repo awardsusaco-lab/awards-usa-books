@@ -259,6 +259,16 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 .sp-chip b{font-size:15px;overflow-wrap:anywhere}.sp-chip span{font-size:13.5px}.sp-chip small{font-size:12px;color:var(--muted)}
 .sp-chip em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--primary)}
 .sp-chip.on{border:2px solid var(--primary)}
+.fx{padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}.fx:last-child{border-bottom:0;margin-bottom:0}
+.fx h3{margin:4px 0 0;font-size:17px}.fx-why{margin:2px 0 6px}
+.fx-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.fx-btns .btn{padding:5px 10px;font-size:13px}
+.fx-src,.fx-val{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb, var(--line) 60%, transparent);margin-left:4px;vertical-align:middle}.fx-val{background:#daf3e3;color:#1d6b3d}
+.fx-more{margin-top:6px}
+.fx-clear{text-align:center;padding:24px 10px}
+.pipe-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}.pipe-tools label{display:flex;align-items:center;gap:6px}.pipe-tools .search{flex:1 1 200px;min-width:0}
+@media(max-width:860px){.pipe-tools label{flex:1 1 45%}.pipe-tools select{flex:1;min-width:0}}
+.pipe-more{margin:4px 2px 0}
+@media(max-width:860px){.fx .item{flex-wrap:wrap}.fx-btns{justify-content:flex-start;width:100%;margin-top:6px}}
 .duet-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .crm-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .crm-tile{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit;border-top:4px solid var(--rbc,#999)}
@@ -683,13 +693,15 @@ const GAuth = {
   async got(access_token, expires_in){ this.tok = {access_token, exp:Date.now() + (+expires_in || 3600) * 1000, email:this.email}; this.save();
     if (!this.email) { try { const r = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {headers:{Authorization:"Bearer " + access_token}}); const j = await r.json(); if (j.email) { this.email = j.email; this.tok.email = j.email; this.save(); } } catch(e) {} }
     this.changed(); },
-  fromRedirect(){ const h = location.hash; if (!/access_token=/.test(h)) return;
+  fromRedirect(){ const h = location.hash;
+    if (/[#&]error=/.test(h) && /state=/.test(h)) { const back = localStorage.getItem("aub-return") || "#/home"; history.replaceState(null, "", location.pathname + location.search + back); try { localStorage.setItem("aub-silentfail", String(Date.now())); } catch(e) {} return; }
+    if (!/access_token=/.test(h)) return;
     const p = new URLSearchParams(h.slice(1)); const st = p.get("state") || "", want = sessionStorage.getItem("aub-state") || localStorage.getItem("aub-state") || "";
     const back = localStorage.getItem("aub-return") || "#/home";
     history.replaceState(null, "", location.pathname + location.search + back);
     if (st && want && st === want) this.got(p.get("access_token"), p.get("expires_in")); },
-  redirect(){ const st = Math.random().toString(36).slice(2); try { sessionStorage.setItem("aub-state", st); localStorage.setItem("aub-state", st); localStorage.setItem("aub-return", location.hash || "#/home"); } catch(e) {}
-    const q = new URLSearchParams({client_id:GCONF.clientId, redirect_uri:location.origin + location.pathname, response_type:"token", scope:GSCOPES, include_granted_scopes:"true", state:st, prompt:this.email ? "" : "consent"});
+  redirect(silent){ const st = Math.random().toString(36).slice(2); try { sessionStorage.setItem("aub-state", st); localStorage.setItem("aub-state", st); localStorage.setItem("aub-return", location.hash || "#/home"); if (silent === true) localStorage.setItem("aub-silenttry", String(Date.now())); } catch(e) {}
+    const q = new URLSearchParams({client_id:GCONF.clientId, redirect_uri:location.origin + location.pathname, response_type:"token", scope:GSCOPES, include_granted_scopes:"true", state:st, prompt:silent === true ? "none" : this.email ? "" : "consent"});
     if (this.email) q.set("login_hint", this.email); location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + q; },
   client:null,
   signIn(opts = {}){ if (!this.configured()) { toast("Google sign-in isn't set up yet."); return; }
@@ -729,10 +741,11 @@ const GTOOLS = {
   async send_message(a){ const r = await gfetch(GM + "messages/send", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({raw:b64url(mime(a))})}); return {payload:await r.json()}; },
   async create_draft(a){ const r = await gfetch(GM + "drafts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message:{raw:b64url(mime(a))}})}); return {payload:await r.json()}; },
   async search_threads(a){ const r = await gfetch(GM + "threads?" + new URLSearchParams({q:a.query || "", maxResults:String(a.pageSize || 20)})); const j = await r.json();
-    const threads = [];
-    for (const t of (j.threads || [])) { const d = await (await gfetch(GM + "threads/" + t.id + "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date")).json();
-      threads.push({id:t.id, viewUrl:"https://mail.google.com/mail/#all/" + t.id, messages:(d.messages || []).map(m => msgOut(m, t.id))}); }
-    return {payload:{threads}}; },
+    const list = j.threads || [], threads = new Array(list.length); let next = 0;
+    const worker = async () => { while (next < list.length) { const k = next++, t = list[k]; try { const d = await (await gfetch(GM + "threads/" + t.id + "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date")).json();
+      threads[k] = {id:t.id, viewUrl:"https://mail.google.com/mail/#all/" + t.id, messages:(d.messages || []).map(m => msgOut(m, t.id))}; } catch(e) { if (e && e.code === "needs_reauth") throw e; } } };
+    await Promise.all(Array.from({length:Math.min(8, list.length)}, worker));
+    return {payload:{threads:threads.filter(Boolean)}}; },
   async list_attachments(a){ const d = await (await gfetch(GM + "messages/" + a.messageId + "?format=full")).json(); const out = [];
     (function walk(p){ if (!p) return; if (p.filename && p.body && p.body.attachmentId) out.push({filename:p.filename, mimeType:p.mimeType || "", size:p.body.size || 0, attachmentId:p.body.attachmentId, messageId:a.messageId}); (p.parts || []).forEach(walk); })(d.payload);
     return {payload:{attachments:out}}; },
@@ -848,9 +861,18 @@ function syncText(){ if (!GAuth.configured()) return "Saved on this device"; if 
 function gbarHTML(){ if (!GAuth.configured()) return "";
   if (GAuth.valid()) { if (BK.need()) return `<div class="notice gnote"><b>Turn on Drive backups.</b> Google needs your OK to save backups to an "Awards USA Backups" folder. <button class="btn small primary" data-act="bkAllow">Allow backups</button></div>`;
     const st = BK.stale(); if (st) return `<div class="notice gnote"><b>⚠️ Your books haven't been backed up in ${st} days.</b> <button class="btn small primary" data-act="bkNow">Back up now</button></div>`; return ""; }
+  if (GAuth.email && IS_IOS_APP) return `<div class="notice gnote"><b>Google needs a quick tap.</b> Sync, Gmail and backups are paused. Your work is safe on this phone. <button class="btn small primary" data-gsignin>Reconnect (2 seconds)</button></div>`;
   return `<div class="notice gnote"><b>${GAuth.email ? "Reconnect Google" : "Connect your Google account"}</b> to back up and sync your books to Google Drive and send email from ${GAuth.email ? esc(GAuth.email) : "Gmail"}. Your work is saved on this device in the meantime. <button class="btn small primary" data-gsignin>${GAuth.email ? "Reconnect" : "Connect Google"}</button></div>`; }
 window.claude = { use(name){ if (name === "mcp") return Promise.resolve(GMCP); return Promise.reject({code:"unavailable"}); } };
 GAuth.load(); GAuth.fromRedirect(); GSync.init();
+function iosRenew(){ try {
+  if (!IS_IOS_APP || !GAuth.configured() || !GAuth.email || (GAuth.valid() && !GAuth.soon()) || navigator.onLine === false) return false;
+  if (document.querySelector("#sheetBody form")) return false;
+  const lastTry = +localStorage.getItem("aub-silenttry") || 0, lastFail = +localStorage.getItem("aub-silentfail") || 0;
+  if (Date.now() - lastTry < 3 * 60e3 || Date.now() - lastFail < 30 * 60e3) return false;
+  GAuth.redirect(true); return true; } catch(e) { return false; } }
+setTimeout(iosRenew, 400);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(iosRenew, 300); });
 GAuth.listeners.push(() => { GSync.status(); if (GAuth.valid()) GSync.run(); if (typeof bump === "function") bump(); });
 document.addEventListener("click", e => { if (e.target.closest("[data-gsignin]")) { e.preventDefault(); GAuth.signIn(); return; }
   if (e.target.closest("[data-gsignout]")) { e.preventDefault(); GAuth.signOut(); return; }
@@ -860,7 +882,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "f3a91c7d20";
+const APP_BUILD = "4859c59121";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1537,7 +1559,7 @@ function custRel(c, x){
   return ["active", "Active"]; }
 const relBadge = r => `<span class="rb rb-${r[0]}">${r[1]}</span>`;
 const custNextFu = id => S.followups.filter(f => f.customerId === id && !f.done).sort((a, b) => a.due < b.due ? -1 : 1)[0] || null;
-const custLastTouch = c => { let t = c.leadTouched || ""; (c.notes || []).forEach(n => { const d = String(n.at || "").slice(0, 10); if (d > t) t = d; }); const x = custStats().get(c.id); if (x && x.last > t) t = x.last; return t; };
+const custLastTouch = c => { let t = c.leadTouched || ""; (c.notes || []).forEach(n => { if (n.kind === "note" || n.kind === "stage") return; const d = String(n.at || "").slice(0, 10); if (d > t) t = d; }); const x = custStats().get(c.id); if (x && x.last > t) t = x.last; return t; };
 const custPipeValue = id => S.estimates.filter(e => e.customerId === id && ["open", "accepted", undefined, ""].includes(e.status)).reduce((s, e) => s + invTotals(e).total, 0);
 function crmCard(c){ const fu = custNextFu(c.id), lt = custLastTouch(c), val = custPipeValue(c.id), od = fu && fu.due < todayISO();
   return `<div class="crm-card" draggable="true" data-cid="${c.id}"><a class="crm-main" href="#/customer/${c.id}" draggable="false"><b>${esc(c.name)}</b>${c.contact ? `<span>${esc(c.contact)}</span>` : ""}
@@ -1545,14 +1567,46 @@ function crmCard(c){ const fu = custNextFu(c.id), lt = custLastTouch(c), val = c
     ${fu ? `<span class="crm-fu${od ? " od" : fu.due === todayISO() ? " today" : ""}">${od ? "Overdue: " : fu.due === todayISO() ? "Today: " : fmtDate(fu.due) + ": "}${esc(fu.text)}</span>` : `<span class="crm-fu none">No follow-up set</span>`}
     <span class="crm-lt">${lt ? "Last contact " + daysAgo(lt) : "Not contacted yet"}</span></a>
     <div class="crm-btns"><button type="button" class="btn small" data-act="crmLog" data-id="${c.id}">Log</button>${c.email ? `<a class="btn small" href="${esc(gmailCompose(c.email, "", ""))}" target="_blank" rel="noopener" data-act="crmTouch" data-id="${c.id}">Email</a>` : ""}${c.phone ? `<a class="btn small" href="tel:${esc(c.phone)}" data-act="crmTouch" data-id="${c.id}">Call</a>` : ""}<button type="button" class="btn small primary" data-act="crmMove" data-id="${c.id}">Move ›</button></div></div>`; }
-function crmPipeline(){ const leads = S.customers.filter(c => c.status === "lead" && c.stage !== "lost"), wonRecent = S.customers.filter(c => c.stage === "won" && c.wonAt && c.wonAt >= addDays(todayISO(), -45)), lost = S.customers.filter(c => c.status === "lead" && c.stage === "lost");
+function pipeFilterOK(c){ const t = todayISO(), q = String(UI.q.pipe || "").toLowerCase().split(/\s+/).filter(Boolean), src = UI.pipeSrc || "", typ = UI.pipeType || "", only = UI.pipeOnly || "";
+  if (src && (c.source || "") !== src) return false; if (typ && (c.type || "") !== typ) return false;
+  if (only === "never" && custLastTouch(c)) return false; if (only === "nofu" && custNextFu(c.id)) return false;
+  if (only === "overdue") { const f = custNextFu(c.id); if (!f || f.due >= t) return false; }
+  if (only === "stale" && (custLastTouch(c) || "") > addDays(t, -14)) return false;
+  if (q.length) { const h = [c.name, c.contact, c.email, c.phone, c.type, c.source, (c.notes || []).map(n => n.text).join(" ")].join(" ").toLowerCase(); if (!q.every(w => h.includes(w))) return false; }
+  return true; }
+const PIPE_SORTS = {fu:["Next follow-up first", null], stale:["Haven't reached the longest", (a, b) => (custLastTouch(a) || "") < (custLastTouch(b) || "") ? -1 : (custLastTouch(a) || "") > (custLastTouch(b) || "") ? 1 : byName(a, b)], newest:["Newest leads first", (a, b) => (b.createdAt || "") < (a.createdAt || "") ? -1 : (b.createdAt || "") > (a.createdAt || "") ? 1 : byName(a, b)], value:["Biggest quote first", (a, b) => custPipeValue(b.id) - custPipeValue(a.id) || byName(a, b)], name:["Name (A–Z)", byName]};
+function pipeToolbar(){ const leads = S.customers.filter(c => c.status === "lead"), srcs = [...new Set(leads.map(c => c.source).filter(Boolean))].sort(), types = [...new Set(leads.map(c => c.type).filter(Boolean))].sort(), sel = (act, val, list, all) => `<select data-act-change="${act}" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);max-width:100%">${opts(list, val, all)}</select>`;
+  const active = !!(UI.pipeSrc || UI.pipeType || UI.pipeOnly || UI.q.pipe);
+  return `<div class="pipe-tools"><input class="search" type="search" id="searchPipe" placeholder="Search leads" value="${esc(UI.q.pipe || "")}" data-q="pipe" aria-label="Search leads">
+    <label class="small muted">Sort ${sel("pipeSort", UI.pipeSort || "fu", Object.entries(PIPE_SORTS).map(([k, v]) => [k, v[0]]))}</label>
+    <label class="small muted">Show ${sel("pipeOnly", UI.pipeOnly || "", [["never", "Never contacted"], ["stale", "No contact in 2+ weeks"], ["nofu", "No follow-up set"], ["overdue", "Follow-up overdue"]], "Everyone")}</label>
+    ${srcs.length ? `<label class="small muted">From ${sel("pipeSrc", UI.pipeSrc || "", srcs.map(x => [x, x]), "Any source")}</label>` : ""}
+    ${types.length ? `<label class="small muted">Type ${sel("pipeType", UI.pipeType || "", types.map(x => [x, x]), "Any type")}</label>` : ""}
+    ${active ? `<button class="linkbtn small" data-act="pipeClear">Clear filters</button>` : ""}</div>`; }
+function crmPipeline(){ const leads = S.customers.filter(c => c.status === "lead" && c.stage !== "lost" && pipeFilterOK(c)), wonRecent = S.customers.filter(c => c.stage === "won" && c.wonAt && c.wonAt >= addDays(todayISO(), -45) && pipeFilterOK(c)), lost = S.customers.filter(c => c.status === "lead" && c.stage === "lost");
   const col = k => k === "won" ? wonRecent : leads.filter(c => (c.stage || "new") === k);
   const sel = UI.pipeStage || "new";
-  const sortCol = arr => arr.slice().sort((a, b) => { const fa = custNextFu(a.id), fb = custNextFu(b.id); return (fa ? fa.due : "9") < (fb ? fb.due : "9") ? -1 : (fa ? fa.due : "9") > (fb ? fb.due : "9") ? 1 : byName(a, b); });
-  return `<div class="pipe-tabs">${STAGES.map(([k, l]) => `<button class="chip" data-act="pipeStage" data-val="${k}" aria-pressed="${sel === k}">${l} <b>${col(k).length}</b></button>`).join("")}</div>
-  <div class="pipe">${STAGES.map(([k, l, hint]) => `<section class="pipe-col${sel === k ? " sel" : ""}" data-stage="${k}"><header><b>${l}</b> <span class="muted">${col(k).length}</span><small>${k === "won" ? "Last 45 days" : hint}</small></header><div class="pipe-cards">${sortCol(col(k)).map(crmCard).join("") || `<p class="pipe-empty">${k === "new" ? `Nobody here yet. <button class="linkbtn" data-act="newLead">Add a lead</button>` : "Drag a card here or tap Move."}</p>`}</div></section>`).join("")}</div>
+  const sortCol = arr => PIPE_SORTS[UI.pipeSort] && PIPE_SORTS[UI.pipeSort][1] ? arr.slice().sort(PIPE_SORTS[UI.pipeSort][1]) : arr.slice().sort((a, b) => { const fa = custNextFu(a.id), fb = custNextFu(b.id); return (fa ? fa.due : "9") < (fb ? fb.due : "9") ? -1 : (fa ? fa.due : "9") > (fb ? fb.due : "9") ? 1 : byName(a, b); });
+  return pipeToolbar() + `<div class="pipe-tabs">${STAGES.map(([k, l]) => `<button class="chip" data-act="pipeStage" data-val="${k}" aria-pressed="${sel === k}">${l} <b>${col(k).length}</b></button>`).join("")}</div>
+  <div class="pipe">${STAGES.map(([k, l, hint]) => `<section class="pipe-col${sel === k ? " sel" : ""}" data-stage="${k}"><header><b>${l}</b> <span class="muted">${col(k).length}</span><small>${k === "won" ? "Last 45 days" : hint}</small></header><div class="pipe-cards">${sortCol(col(k)).slice(0, (UI.pipeAll || {})[k] ? 999 : 6).map(crmCard).join("") || `<p class="pipe-empty">${k === "new" ? `Nobody here yet. <button class="linkbtn" data-act="newLead">Add a lead</button>` : "Drag a card here or tap Move."}</p>`}</div>${col(k).length > 6 && !(UI.pipeAll || {})[k] ? `<button class="linkbtn small pipe-more" data-act="pipeAll" data-val="${k}">Show all ${col(k).length}</button>` : ""}</section>`).join("")}</div>
   ${lost.length ? `<details class="pipe-lost"><summary>Lost leads (${lost.length})</summary><div class="list">${lost.map(c => `<a class="item" href="#/customer/${c.id}"><div><div class="t">${esc(c.name)}</div><div class="s">${esc(c.lostReason || "")}${c.lostAt ? " · " + fmtDate(c.lostAt) : ""}</div></div><div class="r"><button class="btn small" data-act="crmStage" data-id="${c.id}" data-stage="contacted">Try again</button></div></a>`).join("")}</div></details>` : ""}
   <p class="small muted pipe-help">On a computer, drag cards between columns. On a phone, tap <b>Move ›</b>. When you send a lead an estimate they move to <b>Quote sent</b>, and their first invoice makes them a customer.</p>`; }
+/* ---------- CRM Focus: only the few people worth your time today ---------- */
+function crmFocus(){ const t = todayISO(), st = custStats(), MAX = 5;
+  const fus = S.followups.filter(f => !f.done && f.due <= t).sort((a, b) => a.due < b.due ? -1 : 1);
+  const fresh = S.customers.filter(c => c.status === "lead" && (c.stage || "new") === "new" && !S.followups.some(f => f.customerId === c.id && !f.done && f.due <= t)).sort((a, b) => (b.createdAt || "") < (a.createdAt || "") ? -1 : 1);
+  const quoted = S.customers.filter(c => c.status === "lead" && c.stage === "quoted" && (custLastTouch(c) || "") <= addDays(t, -5)).sort((a, b) => custPipeValue(b.id) - custPipeValue(a.id));
+  const quiet = S.customers.filter(c => custRel(c, st.get(c.id))[0] === "quiet" && !custNextFu(c.id) && (custLastTouch(c) || "") <= addDays(t, -60)).sort((a, b) => (st.get(b.id) || {life:0}).life - (st.get(a.id) || {life:0}).life);
+  const btns = c => `${c.phone ? `<a class="btn small" href="tel:${esc(c.phone)}" data-act="crmTouch" data-id="${c.id}">Call</a>` : ""}${c.email ? `<a class="btn small" href="${esc(gmailCompose(c.email, "", ""))}" data-act="crmTouch" data-id="${c.id}">Email</a>` : ""}<button class="btn small" data-act="crmLog" data-id="${c.id}">Log</button>`;
+  const more = (n, act, val, l) => n > MAX ? `<button class="linkbtn small fx-more" data-act="${act}" data-val="${val}">+ ${n - MAX} more ${l}</button>` : "";
+  const sec = (icon, title, why, rows, extra) => rows ? `<section class="fx"><h3>${icon} ${title}</h3><p class="small muted fx-why">${why}</p><div class="list">${rows}</div>${extra || ""}</section>` : "";
+  const html = [
+    sec("⏰", "Do today", "Follow-ups that are due or overdue.", fus.slice(0, MAX).map(f => { const c = byId("customers", f.customerId); return `<div class="item"><div style="min-width:0"><div class="t">${c ? `<a href="#/customer/${c.id}">${esc(c.name)}</a>` : "Follow-up"} ${c ? relBadge(custRel(c, st.get(c.id))) : ""}</div><div class="s ${f.due < t ? "neg" : ""}">${f.due < t ? "Overdue since " + fmtDate(f.due) : "Today"}: ${esc(f.text)}</div></div><div class="r fx-btns">${c ? btns(c) : ""}<button class="btn small primary" data-act="doneFollowup" data-id="${f.id}">Done</button></div></div>`; }).join(""), more(fus.length, "crmTab", "fu", "follow-ups")),
+    sec("✨", "New leads to reach out to", "Fresh leads nobody has contacted yet. Newest first.", fresh.slice(0, MAX).map(c => `<div class="item"><div style="min-width:0"><div class="t"><a href="#/customer/${c.id}">${esc(c.name)}</a>${c.source ? ` <i class="fx-src">${esc(c.source)}</i>` : ""}</div><div class="s">${esc([c.contact, c.type].filter(Boolean).join(" · ") || "No contact name yet")}${(c.notes || [])[0] && (c.notes[0].text || "").includes(". ") ? " · " + esc(c.notes[0].text.split(". ").slice(1).join(". ").slice(0, 80)) : ""}</div></div><div class="r fx-btns">${btns(c)}</div></div>`).join(""), more(fresh.length, "pipeStageGo", "new", "new leads")),
+    sec("💬", "Waiting on a quote answer", "You sent a quote and haven't heard back in 5+ days. A short nudge wins a lot of these.", quoted.slice(0, MAX).map(c => `<div class="item"><div style="min-width:0"><div class="t"><a href="#/customer/${c.id}">${esc(c.name)}</a>${custPipeValue(c.id) ? ` <i class="fx-val">${shortMoney(custPipeValue(c.id))}</i>` : ""}</div><div class="s">Last contact ${daysAgo(custLastTouch(c)) || "never"}</div></div><div class="r fx-btns">${btns(c)}</div></div>`).join(""), more(quoted.length, "pipeStageGo", "quoted", "quotes")),
+    sec("🔁", "Good customers who've gone quiet", "Your biggest past customers with no order in a year. Worth a check-in before their season.", quiet.slice(0, MAX).map(c => { const x = st.get(c.id) || {life:0, last:""}; return `<div class="item"><div style="min-width:0"><div class="t"><a href="#/customer/${c.id}">${esc(c.name)}</a></div><div class="s">${shortMoney(x.life)} all-time · last order ${fmtDate(x.last)}</div></div><div class="r fx-btns">${btns(c)}</div></div>`; }).join(""), more(quiet.length, "crmSeg", "quiet", "quiet customers"))
+  ].join("");
+  return html || `<div class="fx-clear"><b>You're all caught up.</b><p class="muted">No follow-ups due, no new leads waiting, and no quotes hanging. Add a lead or ask Duet to find some.</p><button class="btn primary" data-act="newLead">+ New lead</button></div>`; }
 function crmFollowups(){ const t = todayISO(), list = S.followups.filter(f => !f.done).sort((a, b) => a.due < b.due ? -1 : 1);
   const grp = [["Overdue", list.filter(f => f.due < t)], ["Today", list.filter(f => f.due === t)], ["This week", list.filter(f => f.due > t && f.due <= addDays(t, 7))], ["Later", list.filter(f => f.due > addDays(t, 7))]];
   return grp.filter(g => g[1].length).map(([h, arr]) => `<h3 class="fu-h${h === "Overdue" ? " neg" : ""}">${h} <span class="muted">${arr.length}</span></h3><div class="list">${arr.map(f => { const c = byId("customers", f.customerId); return `<div class="item"><div style="min-width:0"><div class="t">${esc(f.text)}</div><div class="s">${c ? `<a href="#/customer/${c.id}">${esc(c.name)}</a> · ` : ""}${fmtDate(f.due)}${c && c.phone ? ` · <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ""}</div></div><div class="r" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${c ? `<button class="btn small" data-act="crmLog" data-id="${c.id}" data-fu="${f.id}">Log it</button>` : ""}<button class="btn small primary" data-act="doneFollowup" data-id="${f.id}">Done</button></div></div>`; }).join("")}</div>`).join("") || empty("No follow-ups. When you log a call or email you can set the next one.", '<button class="btn" data-act="newFollowup">Add a follow-up</button>'); }
@@ -1601,10 +1655,6 @@ async function crmAuto(col, o){ if (!o || !o.customerId) return; const c = byId(
   if (col === "invoices") await setStage(c.id, "won");
   else if (col === "estimates" && ["new", "contacted", "interested", undefined, ""].includes(c.stage)) await setStage(c.id, "quoted"); }
 /* ---------- Leads inbox: a Google Sheet that Duet (or anyone) fills in; new rows become leads ---------- */
-function sheetDate(s){ s = String(s || "").trim(); if (!s) return "";
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
-  m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/.exec(s); if (m) return `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
-  const d = new Date(s); return isNaN(d) ? "" : iso0(d); }
 const DUET = { NAME:"Awards USA – Leads inbox (for Duet)", HEAD:["Business name","Contact person","Email","Phone","Type","Notes","Source"], busy:false,
   id(){ return S.company.duetSheet || ""; },
   url(){ return this.id() ? "https://docs.google.com/spreadsheets/d/" + this.id() + "/edit" : ""; },
@@ -1617,18 +1667,9 @@ const DUET = { NAME:"Awards USA – Leads inbox (for Duet)", HEAD:["Business nam
       const rows = parseCSV(csv); if (!rows.length) return 0; const head = rows.shift().map(h => h.trim().toLowerCase());
       const col = (r, ...names) => { for (const n of names) { const i = head.findIndex(h => h.includes(n)); if (i >= 0 && r[i] != null) return String(r[i]).trim(); } return ""; };
       const seen = new Set((S.company.duetSeen || []).map(x => String(x).toLowerCase())), have = new Set(S.customers.map(c => c.name.trim().toLowerCase())); let added = 0;
-      for (const r of rows) { const name = col(r, "business", "name"); if (!name) continue; const k = name.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
-        // optional columns for leads already emailed: "Date emailed", "Subject", "Stage"
-        const sent = sheetDate(col(r, "date emailed", "emailed on", "date sent")), subj = col(r, "subject"), stg = col(r, "stage").toLowerCase(), email = col(r, "email"), who = col(r, "contact");
-        const out = sent ? {date:sent, to:validEmail(email) ? emailOf(email) : "", subject:subj} : null;
-        const sentNote = out ? {at:pd(sent).toISOString(), kind:"email", text:"Outreach email" + (who || email ? " to " + (who || email) : "") + (subj ? ": " + subj : "")} : null;
-        if (have.has(k)) { const c = out && S.customers.find(x => x.name.trim().toLowerCase() === k);
-          if (c) await put("customers", {...clone(c), outreachLog:[...(c.outreachLog || []), out], notes:[...(c.notes || []), sentNote], leadTouched:[c.leadTouched || "", sent].sort().pop()});
-          continue; }
-        have.add(k);
-        const stage = (STAGES.find(s => s[0] !== "won" && (s[0] === stg || s[1].toLowerCase() === stg)) || [out ? "contacted" : "new"])[0];
+      for (const r of rows) { const name = col(r, "business", "name"); if (!name) continue; const k = name.toLowerCase(); if (seen.has(k)) continue; seen.add(k); if (have.has(k)) continue; have.add(k);
         const src = col(r, "source") || "Duet", note = col(r, "note"), typ = col(r, "type"), t = CUST_TYPES.find(x => x.toLowerCase() === typ.toLowerCase()) || "";
-        await put("customers", {name, contact:who, email, phone:col(r, "phone"), type:t, status:"lead", stage, source:LEAD_SOURCES.includes(src) ? src : "Duet", terms:"Net 30", taxable:true, createdAt:todayISO(), ...(out ? {outreachLog:[out], leadTouched:sent} : {}), notes:[{at:new Date().toISOString(), kind:"note", text:"Added from the Leads inbox sheet" + (src && src !== "Duet" ? " (" + src + ")" : " (Duet)") + (note ? ". " + note : "")}, ...(sentNote ? [sentNote] : [])]});
+        await put("customers", {name, contact:col(r, "contact"), email:col(r, "email"), phone:col(r, "phone"), type:t, status:"lead", stage:"new", source:LEAD_SOURCES.includes(src) ? src : "Duet", terms:"Net 30", taxable:true, createdAt:todayISO(), notes:[{at:new Date().toISOString(), kind:"note", text:"Added from the Leads inbox sheet" + (src && src !== "Duet" ? " (" + src + ")" : " (Duet)") + (note ? ". " + note : "")}]});
         added++; }
       await saveCompany({duetSeen:[...seen], duetChecked:Date.now(), duetLastAdded:added});
       if (added && !force) toast(`${added} new lead${added === 1 ? "" : "s"} from your Leads inbox`); return added; }
@@ -1650,9 +1691,10 @@ function leadBulkForm(){ openSheet("Add a list of leads", `<form data-form="lead
 function parseLeadLine(line){ const parts = line.split(/\t|\s*[,;|]\s*/).map(x => x.trim()).filter(Boolean); if (!parts.length) return null;
   const o = {name:parts.shift()}; parts.forEach(p => { if (!o.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p)) o.email = p; else if (!o.phone && /^[\d\s().+-]{7,}$/.test(p) && p.replace(/\D/g, "").length >= 7) o.phone = p; else if (!o.contact) o.contact = p; else o.note = (o.note ? o.note + ", " : "") + p; }); return o; }
 VIEWS.customers = () => {
-  const tab = UI.crmTab || "pipe", seg = UI.filter.crmseg || "all", srt = UI.filter.csort || "name", st = custStats(), Z = {life:0, year:0, last:"", first:"", orders:new Set()};
+  const tab = UI.crmTab || "focus", seg = UI.filter.crmseg || "all", srt = UI.filter.csort || "name", st = custStats(), Z = {life:0, year:0, last:"", first:"", orders:new Set()};
   const head = `<div class="pagehead"><div><h1>Customers</h1><p>${S.customers.filter(c => c.status !== "lead").length} customers · ${S.customers.filter(c => c.status === "lead" && c.stage !== "lost").length} potential</p></div><div class="actions"><button class="btn primary" data-act="newLead">+ New lead</button><button class="btn" data-act="newCustomer">+ New customer</button><button class="btn" data-act="leadBulk">Paste a list of leads</button></div></div>`;
-  const views = `<div class="crm-views">${[["pipe", "Pipeline"], ["list", "All customers"], ["fu", "Follow-ups" + (S.followups.filter(f => !f.done && f.due <= todayISO()).length ? " (" + S.followups.filter(f => !f.done && f.due <= todayISO()).length + ")" : "")]].map(([k, l]) => `<button class="seg" data-act="crmTab" data-val="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
+  const views = `<div class="crm-views">${[["focus", "⭐ Focus"], ["pipe", "Pipeline"], ["list", "All customers"], ["fu", "Follow-ups" + (S.followups.filter(f => !f.done && f.due <= todayISO()).length ? " (" + S.followups.filter(f => !f.done && f.due <= todayISO()).length + ")" : "")]].map(([k, l]) => `<button class="seg" data-act="crmTab" data-val="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
+  if (tab === "focus") return head + crmSummary() + views + `<div class="panel">${crmFocus()}</div>`;
   if (tab === "pipe") return head + crmSummary() + views + `<div class="panel">${duetPanel()}${crmPipeline()}</div>`;
   if (tab === "fu") return head + crmSummary() + views + `<div class="panel"><div class="panel-head"><h2>Follow-ups</h2><button class="btn small" data-act="newFollowup">Add follow-up</button></div>${crmFollowups()}</div>`;
   const q = (UI.q.cust || "").toLowerCase().split(/\s+/).filter(Boolean);
@@ -3530,7 +3572,6 @@ const emailOf = x => String(x || "").toLowerCase().replace(/.*</, "").replace(/>
 function emailedPeople(){ // everyone you've emailed from the app: email -> {c, since}
   const m = new Map(), add = (email, c, at) => { email = emailOf(email); if (!validEmail(email) || !c) return; const o = m.get(email); if (!o || (at && at < o.since)) m.set(email, {c, since:at || ""}); };
   for (const c of S.customers) { if (c.outreach && c.outreach.status === "sent") add(c.outreach.sentTo || c.email, c, c.outreach.sentAt);
-    for (const x of (c.outreachLog || [])) if (x.to) add(x.to, c, x.date);
     for (const i of S.invoices) if (i.customerId === c.id && i.emailedAt && i.emailedTo) add(i.emailedTo, c, i.emailedAt); }
   for (const cp of S.campaigns) for (const e of (cp.sentTo || [])) { const c = S.customers.find(x => emailOf(x.email) === emailOf(e)); add(e, c, cp.sentAt); }
   return m; }
@@ -5351,6 +5392,9 @@ const ACT = {
   spendSplit(el){ const f = el.closest("form"), box = f.querySelector("[data-split]"); box.insertAdjacentHTML("beforeend", `<div class="sp-split-row"><select name="scat" aria-label="Category for this part">${catOptions("")}</select><span class="sp-amt sm"><span>$</span><input name="samt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" data-act-input="spendLeft" aria-label="Amount for this part"></span><button type="button" class="x" data-act="spendSplitDel" aria-label="Remove this part">×</button></div>`); spendLeft(f); },
   async duetSetup(){ if (!GAuth.valid()) { toast("Connect Google first (Settings), then tap this again."); return; } toast("Making your Leads inbox sheet…"); try { await DUET.create(); toast("Leads inbox is ready in your Google Drive"); render(); } catch(e) { toast(e && e.code === "forbidden" ? "Google needs your OK for Drive files first. Tap Allow backups in Settings." : "Couldn't make the sheet. Check your connection and try again."); } },
   async duetCheck(){ if (!GAuth.valid()) { toast("Connect Google first (Settings)."); return; } toast("Checking your Leads inbox…"); const n = await DUET.check(true); toast(n === null ? "Couldn't reach the sheet. Try again." : n === -1 ? "Google needs your OK first. Tap Allow backups in Settings." : n ? `Added ${n} new lead${n === 1 ? "" : "s"}` : "No new leads in the sheet"); UI.crmTab = "pipe"; UI.pipeStage = "new"; render(); },
+  pipeClear(){ UI.pipeSrc = UI.pipeType = UI.pipeOnly = ""; UI.q.pipe = ""; render(); },
+  pipeAll(el){ UI.pipeAll = {...(UI.pipeAll || {}), [el.dataset.val]:true}; render(); },
+  pipeStageGo(el){ UI.crmTab = "pipe"; UI.pipeStage = el.dataset.val; UI.pipeAll = {...(UI.pipeAll || {}), [el.dataset.val]:true}; render(); },
   crmTab(el){ UI.crmTab = el.dataset.val; render(); },
   crmSeg(el){ UI.crmTab = "list"; UI.filter.crmseg = el.dataset.val; render(); },
   pipeStage(el){ UI.pipeStage = el.dataset.val; render(); },
@@ -5712,6 +5756,7 @@ document.addEventListener("change", async e => {
     return; }
   const t = e.target, f = t.closest("form");
   if (t.dataset.actChange === "custSort") { UI.filter.csort = t.value; render(); return; }
+  if (["pipeSort", "pipeOnly", "pipeSrc", "pipeType"].includes(t.dataset.actChange)) { UI[t.dataset.actChange] = t.value; render(); return; }
   if (t.dataset.actChange === "invYear") { UI.filter.invy = t.value; render(); return; }
   if (!f) return;
   const act = t.dataset.actChange;
