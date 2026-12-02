@@ -61,3 +61,8 @@ invoices, estimates or payments from this tab, and never deletes anything.
 
 ## iPhone look (CSS under "iPhone: look and feel like a built-in iOS app")
 - Phone styles live in one `@media (max-width:860px)` block at the end of the main `<style>`; the `IOS` object at the end of the script runs the nav bar title, Back button, left-edge swipe back and swipe-down sheets. Keep new phone styling in that block.
+
+## Out-of-state customers (sales tax)
+- Set on the customer, not per product: `customer.outOfState` (true/false) and `customer.oosState` (e.g. "WY").
+- When an invoice or estimate is saved for that customer, it gets `oos:"WY"` and `taxRate:0`; `invTotals()` charges no tax when `oos` is set. Old invoices keep the setting they were saved with.
+- Returns: out-of-state sales go on DR 0100 Schedule A line 2 and the Lakewood "delivered outside Lakewood" deduction. Proof of shipping attaches to the invoice (Drive folder `<year>/Shipping proof`).
