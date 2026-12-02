@@ -651,6 +651,105 @@ main,#main{min-width:0}
   #app{display:block} main{padding:0;max-width:none} body{background:#fff}
   .doc{border:0;padding:0} :root{--surface:#fff;--ink:#000;--line:#ccc;--muted:#444;--bg:#fff}
 }
+/* ===================== iPhone: look and feel like a built-in iOS app ===================== */
+#iosbar{display:none}
+@media (max-width:860px){
+  :root{--ios-fill:rgba(118,118,128,.12);--ios-fill2:rgba(118,118,128,.2);--hair:.5px solid color-mix(in srgb,var(--ink) 18%,transparent);--ios-ease:cubic-bezier(.32,.72,0,1)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:16px;letter-spacing:-.15px;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.ledger b,.brand b,.etile b,.crm-tile b{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+  h1{font-size:32px;font-weight:700;letter-spacing:.2px;line-height:1.12}
+  h2{font-size:20px;font-weight:600;letter-spacing:.1px}
+  h3{font-size:17px;font-weight:600}
+  .pagehead h1 .itile.h1{display:none}
+  .pagehead{margin-bottom:14px}
+  .pagehead p{font-size:15px}
+  /* nav bar: clear at the top, frosted glass once you scroll (like Settings or Mail) */
+  #iosbar{display:flex;align-items:center;position:fixed;left:0;right:0;top:0;z-index:36;height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 60px 0 6px;background:transparent;border-bottom:.5px solid transparent;transition:background-color .2s,border-color .2s;-webkit-user-select:none;user-select:none}
+  body.ios-scrolled #iosbar{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:var(--hair)}
+  #iosbarT{position:absolute;left:70px;right:70px;bottom:0;height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none}
+  body.ios-scrolled #iosbarT{opacity:1;transform:none}
+  .iosback{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 8px 0 2px;border:0;background:none;color:var(--primary);font:inherit;font-size:17px;cursor:pointer;position:relative;z-index:1}
+  .iosback svg{width:13px;height:21px;margin-right:4px}
+  .iosback[hidden]{display:none}
+  .iosback:active{opacity:.4}
+  main{padding-top:48px}
+  body.sheet-open #iosbar,body.sheet-open .fab-search{visibility:hidden}
+  .fab-search{top:calc(env(safe-area-inset-top,0px) + 4px) !important;right:8px !important;width:36px !important;height:36px !important;border:0 !important;background:transparent !important;box-shadow:none !important;color:var(--primary) !important;z-index:37 !important}
+  .fab-search svg{width:22px;height:22px}
+  .fab-search:active{opacity:.4}
+  /* tab bar: frosted glass with a hairline, like the App Store */
+  .tabs{background:color-mix(in srgb,var(--surface) 76%,transparent) !important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:var(--hair) !important;box-shadow:none !important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tabs a{font-size:10px !important;font-weight:500;letter-spacing:.1px;gap:3px;padding-top:7px !important;color:color-mix(in srgb,var(--ink) 48%,transparent)}
+  .tabs a svg{width:25px;height:25px}
+  .tabs a[aria-current="page"]{color:var(--primary)}
+  .tabs a[aria-current="page"] svg{stroke-width:2.1}
+  .tabs a:active{opacity:.45}
+  /* grouped, borderless cards */
+  .panel{border:0;border-radius:12px;padding:16px}
+  .ledger{border:0;border-radius:12px}
+  .ledger div{border-color:color-mix(in srgb,var(--ink) 10%,transparent) !important}
+  .item{border-top:var(--hair);padding:12px 2px;min-height:44px}
+  .item:first-child{border-top:0}
+  .notice{border:0;border-radius:12px}
+  /* buttons: tinted like iOS, filled for the main action */
+  .btn{border:0;border-radius:11px;background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary);font-weight:600;padding:9px 16px}
+  :root[data-theme="dark"] .btn:not(.primary){background:color-mix(in srgb,var(--primary) 18%,transparent)}
+  .btn.primary{background:var(--primary);color:var(--primary-ink)}
+  .btn.danger{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+  .btn.small{border-radius:9px}
+  .btn:hover{border-color:transparent}
+  .btn:active,.chip:active,.qa-list button:active{transform:scale(.97);opacity:.75}
+  .linkbtn{color:var(--primary)}
+  /* filter pills and segmented controls */
+  .chip{border:0;background:var(--ios-fill);font-weight:500}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .chip-r span{border:0;background:var(--ios-fill)}
+  .seg{border:0;border-radius:10px;background:var(--ios-fill);padding:2px;gap:0}
+  .seg a{border:0 !important;border-radius:8px;padding:8px 14px !important;font-size:14px;font-weight:600;color:var(--ink)}
+  .seg a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)}
+  .seg a[aria-current="page"] .segico{color:var(--c)}
+  /* text boxes */
+  label.f{font-size:13px}
+  label.f input,label.f select,label.f textarea,.lines input,.lines select,.lines textarea.descbox,.search{border:var(--hair) !important;border-radius:10px !important;padding:10px 12px}
+  label.f input:focus,label.f select:focus,label.f textarea:focus,.search:focus{outline:none;border-color:var(--primary) !important;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+  select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px !important}
+  /* on/off switches for yes/no settings */
+  label.check > input[type=checkbox]{-webkit-appearance:none;appearance:none;width:51px !important;height:31px !important;min-height:0;border-radius:16px;background:var(--ios-fill2);position:relative;flex:none;cursor:pointer;transition:background-color .25s;margin:0;order:2;margin-left:auto}
+  label.check > input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s var(--ios-ease)}
+  label.check > input[type=checkbox]:checked{background:#34C759}
+  label.check > input[type=checkbox]:checked::after{transform:translateX(20px)}
+  label.check{justify-content:space-between;min-height:44px;font-size:15px}
+  /* sheets slide up from the bottom with a grabber, and you can swipe them down */
+  .sheet{background:rgba(0,0,0,.4) !important;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 0 !important;overflow:hidden !important;align-items:stretch !important}
+  .sheet-card,.sheet-card.narrow{border-radius:12px 12px 0 0 !important;height:100% !important;min-height:0 !important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px !important;animation:iosup .42s var(--ios-ease)}
+  #sheetBody{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  #sheetBody:has(> form > .formfoot:last-child),#sheetBody:has(> .formfoot:last-child){padding-bottom:0}
+  .sheet-card > header{padding:16px 16px 10px !important;background:color-mix(in srgb,var(--surface) 88%,transparent) !important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:var(--hair) !important;touch-action:none;cursor:grab}
+  .sheet-card > header::before{content:"";position:absolute;top:5px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+  .sheet-card > header h2{font-size:17px !important;font-weight:600}
+  .sheet-card > header .btn{background:none;padding:6px 0 6px 10px;min-height:0;font-size:17px;font-weight:600}
+  #sheetBody .formfoot{margin-bottom:0 !important;background:color-mix(in srgb,var(--surface) 88%,transparent) !important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:var(--hair) !important}
+  .sheet-card.ios-drag{animation:none;transition:none}
+  .sheet-card.ios-snap{transition:transform .3s var(--ios-ease)}
+  @keyframes iosup{from{transform:translateY(100%)}to{transform:none}}
+  /* pages slide in like iOS when you go deeper, fade when you switch tabs */
+  #main.fadein{animation:iospush .34s var(--ios-ease)}
+  body.ios-tabnav #main.fadein{animation:iosfade .2s ease-out}
+  body.ios-backnav #main.fadein{animation:iospop .34s var(--ios-ease)}
+  @keyframes iospush{from{opacity:.4;transform:translateX(28%)}to{opacity:1;transform:none}}
+  @keyframes iospop{from{opacity:.4;transform:translateX(-18%)}to{opacity:1;transform:none}}
+  @keyframes iosfade{from{opacity:.5}to{opacity:1}}
+  /* toast: frosted pill */
+  #toast{border-radius:14px;background:color-mix(in srgb,#1c1c1e 86%,transparent);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-weight:600;font-size:15px;padding:12px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);transform:translateX(-50%) translateY(8px);transition:opacity .2s,transform .3s var(--ios-ease)}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  /* no grey flash or text selection when tapping */
+  .btn,.chip,.tabs,.seg,.item,.qa-list button,.morelist a,.iosback{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  a,button{-webkit-tap-highlight-color:transparent}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){
+  .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
+}
+
 </style>
 </head>
 <body>
@@ -670,6 +769,7 @@ main,#main{min-width:0}
     <div id="sheetBody"></div>
   </div>
 </div>
+<div id="iosbar"><button type="button" class="iosback" data-act="iosBack" hidden aria-label="Back"><svg viewBox="0 0 13 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2L2.5 10.5 11 19"/></svg><span>Back</span></button><span id="iosbarT"></span></div>
 <button type="button" class="fab-search" data-act="openSearch" aria-label="Search everything"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="undoBar" hidden role="status" aria-live="polite"><span class="ub-msg" data-ub-msg></span><button type="button" class="ub-undo" data-act="undoSend">Undo</button><button type="button" data-act="sendNow">Send now</button></div>
@@ -791,7 +891,7 @@ const GSync = {
         else r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id,version`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body});
         const j = await r.json(); this.fileId = j.id; this.ver = String(j.version); this.dirty = false; }
       this.last = Date.now();
-      this.dailyCopy().catch(() => {}); BK.run().catch(() => {}); DUET.check().catch(() => {}); DCL.onOpen().catch(() => {});
+      this.dailyCopy().catch(() => {}); BK.run().catch(() => {}); DUET.check().catch(() => {}); DCL.onOpen().catch(() => {}); if (!TAXSUM.opened) { TAXSUM.opened = true; TAXSUM.save().catch(() => {}); } if (!REC.opened && REC.rootId()) { REC.opened = true; setTimeout(() => REC.sync().catch(() => {}), 8000); }
     } catch(e) { this.err = e && e.code === "needs_reauth" ? "" : ((e && (e.message || e.code)) || "sync failed"); }
     this.busy = false; this.keep(); this.status(); },
   // dated safety copies: one per day (kept 45 days) and the last one of every month (kept for good)
@@ -883,7 +983,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "469383639b";
+const APP_BUILD = "87241bafa9";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -981,8 +1081,11 @@ async function localLoad(){ let fromIdb = null, fromLs = null;
 let version = 0;
 function bump(){ version++; scheduleRender(); }
 
+const TAXCOLS = new Set(["invoices", "payments", "expenses", "bills", "billpays", "journal", "trips", "taxfilings", "accounts"]);
 async function put(col, obj){
   try { BK.soon(); } catch(e) {}
+  try { if (col !== "mail" && col !== "history") REC.soon(); } catch(e) {}
+  try { if (TAXCOLS.has(col)) TAXSUM.soon(); } catch(e) {}
   try { if (["customers", "estimates", "invoices", "payments"].includes(col)) DCL.soon(); } catch(e) {}
   const id = obj.id || uid();
   const body = clone(obj); delete body.id; body.updatedAt = obj._seed ? 1 : Date.now(); delete body._seed;
@@ -999,7 +1102,9 @@ async function put(col, obj){
 }
 async function remove(col, id){
   try { BK.soon(); } catch(e) {}
+  try { REC.soon(); } catch(e) {}
   try { if (["customers", "estimates", "invoices", "payments"].includes(col)) DCL.soon(); } catch(e) {}
+  try { if (TAXCOLS.has(col)) TAXSUM.soon(); } catch(e) {}
   S[col] = S[col].filter(x => x.id !== id); (S._del = S._del || {})[col + "/" + id] = Date.now(); bump();
   if (DB) { try { await DB.collection(col).doc(id).delete(); } catch(e) { handleDbError(e); throw e; } }
   else localSave();
@@ -1246,7 +1351,7 @@ const statusBadge = s => s === "paid" ? '<span class="badge good">Paid</span>' :
 function openSheet(title, html, narrow){
   $("#sheetTitle").textContent = title; $("#sheetBody").innerHTML = html;
   $("#sheetCard").classList.toggle("narrow", !!narrow); $("#sheetCard").classList.remove("lk-wide");
-  $("#sheet").hidden = false; document.body.style.overflow = "hidden"; lockScroll(true); $("#sheet").scrollTop = 0; setTimeout(sheetDraftSave, 500);
+  $("#sheet").hidden = false; document.body.style.overflow = "hidden"; lockScroll(true); $("#sheet").scrollTop = 0; $("#sheetCard").scrollTop = 0; setTimeout(sheetDraftSave, 500);
   const f = $("#sheetBody input:not([type=hidden]):not([type=checkbox]), #sheetBody select, #sheetBody textarea");
   if (f && window.matchMedia("(min-width:861px)").matches) f.focus();
 }
@@ -1432,7 +1537,7 @@ function custTax(c){ if (!c) return coRate(); if (c.taxable === false) return 0;
 async function rememberTaxRate(customerId, rate){ const c = byId("customers", customerId); if (!c || isNaN(rate) || Math.abs(custTax(c) - rate) < 0.0005) return;
   const upd = {...clone(c)}; if (rate === 0) { upd.taxable = false; } else { upd.taxable = true; upd.taxRate = Math.abs(rate - coRate()) < 0.0005 ? "" : rate; }
   await put("customers", upd); toast(rate === 0 ? `${c.name} saved as tax exempt` : `Saved ${rate}% as ${c.name}'s sales tax rate`); }
-const MIME = {xml:"application/xml", pdf:"application/pdf", xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", csv:"text/csv", zip:"application/zip"};
+const MIME = {md:"text/markdown", txt:"text/plain", xml:"application/xml", pdf:"application/pdf", xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", csv:"text/csv", zip:"application/zip"};
 async function saveFile(filename, data){
   if (DL) {
     try { await DL.save({filename, data}); toast("Saved " + filename); }
@@ -1739,6 +1844,132 @@ const DCL = { NAME:"Awards USA – Customer list (for Duet)", TABS:["Customers",
       return {applied, skipped}; }
     catch(e) { this.err(e); return null; } },
   async onOpen(){ if (this.opened || !this.id() || !GAuth.valid()) return; this.opened = true; await this.applyUpdates(); await this.refresh(); } };
+/* ======================= Books & Records: many small files, written only when they change ======================= */
+const csvCell = v => { if (v == null) return ""; if (typeof v === "number") return String(v); v = String(v); if (/^[=+@\t\r]/.test(v)) v = " " + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const csvOut = rows => "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+const driveView = id => "https://drive.google.com/file/d/" + id + "/view";
+function recYears(){ const ys = new Set([todayISO().slice(0, 4)]); const add = d => { d = String(d || "").slice(0, 4); if (/^\d{4}$/.test(d) && d > "2000") ys.add(d); };
+  [S.invoices, S.payments, S.expenses, S.bills, S.billpays, S.journals, S.banktx, S.trips, S.estimates, S.pos, S.adjustments, S.payruns].forEach(L => (L || []).forEach(x => add(x.date))); return [...ys].sort(); }
+function recCheckup(){ const t = todayISO(), y = t.slice(0, 4), out = [], add = (ok, title, detail, go) => out.push({ok, title, detail, go});
+  const off = r2(journal().reduce((s, j) => s + j.amt, 0)); add(Math.abs(off) < 0.01, "Books balance (debits equal credits)", Math.abs(off) < 0.01 ? "Every transaction balances." : "The books are off by " + money(off) + ". Ask Claude or your accountant to look at the general ledger.");
+  const noRc = S.expenses.filter(e => String(e.date).slice(0, 4) === y && e.kind !== "draw" && !isCardPay(e) && linesTotal(e.lines) >= 75 && !(e.receipts || []).length), noRcT = noRc.reduce((s, e) => s + linesTotal(e.lines), 0);
+  add(!noRc.length, `Receipts for expenses of $75 or more in ${y}`, noRc.length ? `${noRc.length} expense${noRc.length === 1 ? "" : "s"} (${money(noRcT)}) have no receipt attached. Add them under Expenses → Everything spent (Receipt column). A bank or card statement proves you paid, but not what you bought.` : "Every one has a receipt attached.", "checks");
+  const noBill = S.bills.filter(b => String(b.date).slice(0, 4) === y && !(b.receipts || []).length); add(!noBill.length, `Copies of supplier bills in ${y}`, noBill.length ? `${noBill.length} bill${noBill.length === 1 ? "" : "s"} have no copy attached. Add them under Expenses → Bills to pay (Copy column).` : "Every bill has a copy attached.", "bills");
+  const susp = S.accounts.filter(a => /uncategor|suspense|ask my|discrepanc/i.test(a.name)).map(a => ({a, v:shown(a, balances(y + "-01-01", t)[a.id] || 0)})).filter(x => Math.abs(x.v) > 0.004);
+  add(!susp.length, "Nothing left uncategorized", susp.length ? susp.map(x => `${x.a.name}: ${money(x.v)}`).join("; ") + ". Move these to the right category." : "All spending has a real category.");
+  const stale = bankAccts().filter(a => !a.inactive && (!a.recon || !a.recon.date || a.recon.date < addDays(t, -45)));
+  add(!stale.length, "Bank and card accounts balanced against statements", stale.length ? stale.map(a => `${a.name}: ${a.recon && a.recon.date ? "last balanced " + fmtDate(a.recon.date) : "never balanced"}`).join("; ") + ". Use Banking → Balance the books with your latest statement." : "All balanced within the last 45 days.", "balance");
+  const nb = S.banktx.filter(x => !x.status || x.status === "new"); add(!nb.length, "Imported bank lines reviewed", nb.length ? `${nb.length} imported bank or card line${nb.length === 1 ? "" : "s"} still need a category or match.` : "All reviewed.", "banking");
+  const late = taxDeadlines().filter(x => (x.agency === "dor" || x.agency === "lakewood") && !x.fileOnly && !x.filed && x.due < t && x.period && x.period.from);
+  add(!late.length, "Sales tax returns filed", late.length ? late.map(x => `${x.title} ${x.period.label} (due ${fmtDate(x.due)})`).join("; ") + " aren't marked filed. File them, or mark them filed on the Taxes page if you already did." : "Nothing past due.", "taxes");
+  const ex = S.customers.filter(c => c.taxable === false && !String(c.exemptNo || "").trim() && S.invoices.some(i => i.customerId === c.id));
+  add(!ex.length, "Tax-exempt customers have an exemption number on file", ex.length ? `${ex.length} tax-exempt customer${ex.length === 1 ? "" : "s"} (${ex.slice(0, 5).map(c => c.name).join(", ")}${ex.length > 5 ? "…" : ""}) have no exemption number. Colorado expects you to keep proof for every untaxed sale. Add it on the customer's Edit screen.` : "All on file.", "customers");
+  const w9 = S.vendors.filter(v => v.contractor && paidToVendor(v.id, y) >= NEC_MIN && !v.w9); add(!w9.length, `W-9s from contractors paid ${money(NEC_MIN)} or more`, w9.length ? w9.map(v => v.name).join(", ") + " need a W-9 before you send 1099s in January." : "None missing.", "pay");
+  const tp = S.trips.filter(x => String(x.date).slice(0, 4) === y && !String(x.purpose || "").trim()); add(!tp.length, "Every business trip has a purpose", tp.length ? `${tp.length} trip${tp.length === 1 ? "" : "s"} in the mileage log have no purpose written. The IRS needs date, miles, where and why.` : "Mileage log is complete.", "mileage");
+  const neg = S.items.filter(i => i.type === "inventory" && onHand(i) < 0); add(!neg.length, "No negative stock", neg.length ? neg.slice(0, 6).map(i => i.name).join(", ") + " show less than zero on hand. Count and adjust them." : "Stock counts look right.", "inventory");
+  const bl = typeof BK !== "undefined" ? BK.last() : 0; add(!!bl && Date.now() - bl < 7 * 864e5, "Backed up in the last week", bl ? "Last backup " + new Date(bl).toLocaleDateString("en-US") + "." : "No Drive backup yet. Connect Google.", "settings");
+  return out; }
+function recFiles(){ const F = [], t = todayISO(), c = S.company, A = id => acctName(id) || id, cust = id => custName(id) || "", vend = id => vendName(id) || "";
+  const put_ = (path, rows) => F.push({path, text:csvOut(rows), rows:rows.length - 1});
+  put_("Lists/Customers.csv", [["App ID","Name","Status","Stage","Type","Source","Contact","Email","Other contacts","Phone","Address","Billing address","Charges sales tax","Tax-exempt number","Exemption certificate","Terms","Created"]].concat(S.customers.slice().sort(byName).map(x => [x.id, x.name, x.status, x.stage, x.type, x.source, x.contact, x.email, (x.contacts || []).map(k => [k.name, k.email, k.phone].filter(Boolean).join(" ")).join("; "), x.phone, x.address, x.billingAddress, x.taxable === false ? "no" : "yes", x.exemptNo, (x.receipts || []).map(r => driveView(r.id)).join(" "), x.terms, x.createdAt])));
+  put_("Lists/Suppliers and contractors.csv", [["App ID","Name","Contact","Email","Phone","Address","Account number","Terms","1099 contractor","W-9 on file","Website"]].concat(S.vendors.slice().sort(byName).map(v => [v.id, v.name, v.contact, v.email, v.phone, v.address, v.accountNo, v.terms, v.contractor ? "yes" : "", v.w9 ? "yes" : "", v.website])));
+  put_("Lists/Products and inventory.csv", [["App ID","Name","SKU","Type","Price","Cost","On hand","Inventory value","Location","Box qty"]].concat(S.items.slice().sort(byName).map(i => [i.id, i.name, i.sku, i.type, +i.price || "", +i.cost || "", i.type === "inventory" ? onHand(i) : "", i.type === "inventory" ? r2(onHand(i) * (+i.cost || 0)) : "", i.location, i.boxQty])));
+  put_("Lists/Chart of accounts.csv", [["App ID","Number","Name","Type","Opening balance","Opening date","Inactive"]].concat(S.accounts.slice().sort((a, b) => String(a.number || "").localeCompare(String(b.number || ""))).map(a => [a.id, a.number, a.name, a.type, +a.openBal || "", a.openDate, a.inactive ? "yes" : ""])));
+  put_("Lists/Bank rules.csv", [["Text","Category","Supplier"]].concat(S.bankrules.map(r => [r.text, A(r.acct), vend(r.vendorId)])));
+  put_("Lists/CRM follow-ups.csv", [["Customer","Follow-up","Due","Done"]].concat(S.followups.map(f => [cust(f.customerId), f.text, f.due, f.done ? "yes" : ""])));
+  if (S.holdings.length) put_("Lists/Investments.csv", [["Symbol","Name","Shares","Price","Priced on","Cost"]].concat(S.holdings.map(h => [h.symbol, h.name, h.shares, h.price, h.priced, h.cost])));
+  const J = journal();
+  recYears().forEach(y => { const from = y + "-01-01", to = y === t.slice(0, 4) ? t : y + "-12-31", inY = d => String(d || "").slice(0, 4) === y, P = (n, rows) => put_(`${y}/${n} ${y}.csv`, rows);
+    const months = Array.from({length:12}, (_, m) => [ymd(+y, m + 1, 1), addDays(ymd(m === 11 ? +y + 1 : +y, m === 11 ? 1 : m + 2, 1), -1)]).filter(([a]) => a <= to);
+    const mb = months.map(([a, b]) => balances(a, b > to ? to : b)), yb = balances(from, to), pla = S.accounts.filter(a => PL.has(a.type) && !INV_ACCTS.has(a.id)).sort((a, b) => String(a.number || "").localeCompare(String(b.number || "")));
+    const prow = a => [A(a.id), a.type, ...mb.map(b => r2(shown(a, b[a.id] || 0))), r2(shown(a, yb[a.id] || 0))];
+    P("01 Profit and loss by month", [["Account","Type", ...months.map(([a]) => a.slice(0, 7)), "Year total"]].concat(pla.filter(a => Math.abs(yb[a.id] || 0) > 0.004).map(prow), [["Net profit", "", ...mb.map(b => r2(-pla.reduce((s, a) => s + (b[a.id] || 0), 0))), r2(-pla.reduce((s, a) => s + (yb[a.id] || 0), 0))]]));
+    const eb = balances(null, to), bsa = S.accounts.filter(a => !PL.has(a.type)).sort((a, b) => String(a.number || "").localeCompare(String(b.number || "")));
+    P("02 Balance sheet", [["As of " + to, "Type", "Balance"]].concat(bsa.filter(a => Math.abs(eb[a.id] || 0) > 0.004).map(a => [A(a.id), a.type, r2(shown(a, eb[a.id] || 0))]), [["Net income for " + y + " (not yet closed to equity)", "", r2(-pla.reduce((s, a) => s + (yb[a.id] || 0), 0))]]));
+    P("03 Trial balance", [["As of " + to, "Debit", "Credit"]].concat(S.accounts.filter(a => Math.abs((PL.has(a.type) ? yb : eb)[a.id] || 0) > 0.004).map(a => { const v = (PL.has(a.type) ? yb : eb)[a.id] || 0; return [A(a.id), v > 0 ? r2(v) : "", v < 0 ? r2(-v) : ""]; })));
+    P("04 General ledger (every transaction)", [["Date","Account","Debit","Credit","Source","Source ID","Name","Memo"]].concat(J.filter(j => inY(j.date)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).map(j => [j.date, A(j.acct), j.amt > 0 ? r2(j.amt) : "", j.amt < 0 ? r2(-j.amt) : "", j.src, j.srcId, j.name, j.memo])));
+    const inv = S.invoices.filter(i => inY(i.date)).sort((a, b) => String(a.num).localeCompare(String(b.num)));
+    P("05 Sales - invoices", [["Invoice no.","Date","Due","Customer","Customer PO","Subtotal","Sales tax","Tax rate %","Total","Paid","Balance","Status","Notes"]].concat(inv.map(i => { const T = invTotals(i), b = invBalance(i); return [i.num, i.date, i.due, cust(i.customerId), i.po, T.sub, T.tax, +i.taxRate || 0, T.total, r2(T.total - b), b, invStatus(i), i.memo]; })));
+    P("06 Sales - invoice lines", [["Invoice no.","Date","Customer","Item","Description","Qty","Rate","Amount","Taxable"]].concat(inv.flatMap(i => (i.lines || []).map(l => [i.num, i.date, cust(i.customerId), l.itemId ? (byId("items", l.itemId) || {}).name || "" : "", l.desc, +l.qty || 0, +l.rate || 0, r2((+l.qty || 0) * (+l.rate || 0)), l.taxable ? "yes" : "no"]))));
+    P("07 Payments received", [["Date","Customer","Amount","Method","Reference","Deposited to","Fee","Applied to invoices"]].concat(S.payments.filter(p => inY(p.date)).sort((a, b) => a.date < b.date ? -1 : 1).map(p => [p.date, cust(p.customerId), +p.amount || r2((p.applied || []).reduce((s, a) => s + (+a.amount || 0), 0)), p.method, p.ref, A(p.depositTo), +p.fee || "", (p.applied || []).map(a => "#" + ((byId("invoices", a.invoiceId) || {}).num || "?") + " " + money(a.amount)).join("; ")])));
+    P("08 Estimates", [["Estimate no.","Date","Customer","Status","Total"]].concat(S.estimates.filter(e => inY(e.date)).map(e => [e.num, e.date, cust(e.customerId), e.status || "open", invTotals(e).total])));
+    P("09 Expenses, checks and card charges", [["Date","Paid from","Payee","Check / ref","Category","Memo","Amount","Receipt"]].concat(S.expenses.filter(e => inY(e.date)).sort((a, b) => a.date < b.date ? -1 : 1).flatMap(e => (e.lines || []).map((l, k) => [e.date, A(e.fromAcct), e.vendorId ? vend(e.vendorId) : e.payee, e.ref, String(l.ref || "").startsWith("a:") ? A(l.ref.slice(2)) : String(l.ref || "").startsWith("i:") ? "Inventory: " + ((byId("items", l.ref.slice(2)) || {}).name || "") : "", l.memo, r2((+l.qty || 1) * (+l.rate || 0)), k ? "" : (e.receipts || []).map(r => driveView(r.id)).join(" ")]))));
+    P("10 Bills from suppliers", [["Date","Due","Supplier","Bill no.","Category","Memo","Amount","Open balance","Copy of bill"]].concat(S.bills.filter(b => inY(b.date)).flatMap(b => (b.lines || []).map((l, k) => [b.date, b.due, vend(b.vendorId), b.ref, String(l.ref || "").startsWith("a:") ? A(l.ref.slice(2)) : "Inventory", l.memo, r2((+l.qty || 1) * (+l.rate || 0)), k ? "" : billBalance(b), k ? "" : (b.receipts || []).map(r => driveView(r.id)).join(" ")]))));
+    P("11 Bill payments", [["Date","Supplier","Paid from","Check / ref","Amount","Bills paid"]].concat(S.billpays.filter(b => inY(b.date)).map(bp => [bp.date, vend(bp.vendorId), A(bp.fromAcct), bp.ref, r2((bp.applied || []).reduce((s, a) => s + (+a.amount || 0), 0)), (bp.applied || []).map(a => ((byId("bills", a.billId) || {}).ref || "bill") + " " + money(a.amount)).join("; ")])));
+    P("12 Bank and card statement lines", [["Date","Account","Description","Amount","Status","Matched to"]].concat(S.banktx.filter(x => inY(x.date)).sort((a, b) => a.date < b.date ? -1 : 1).map(x => [x.date, A(x.acct), x.desc, +x.amount || 0, x.status || "new", x.link ? x.link.src || "" : ""])));
+    P("13 Bank reconciliations", [["Account","Statement date","Statement balance","Details"]].concat(S.accounts.flatMap(a => (a.recons || (a.recon ? [a.recon] : [])).filter(r => inY(r.date)).map(r => [A(a.id), r.date, r.bal != null ? +r.bal : r.balance != null ? +r.balance : "", JSON.stringify(Object.fromEntries(Object.entries(r).filter(([k]) => !["date", "bal", "balance"].includes(k))))]))));
+    const st = taxDeadlines().filter(x => (x.agency === "dor" || x.agency === "lakewood") && x.period && String(x.period.from || "").slice(0, 4) === y && x.period.from <= t);
+    P("14 Sales tax returns", [["Period","Return","From","To","Amount","Due","Filed"]].concat(st.map(x => { let a = x.amount || 0; try { a = x.agency === "dor" ? doModel(x).total : lkModel(x).total; } catch(e) {} return [x.period.label, x.agency === "dor" ? "Colorado (DR 0100)" : "Lakewood", x.period.from, x.period.to, r2(a), x.due, x.filed ? "yes" : "no"]; })));
+    P("15 Tax payments and filings", [["Filing","Filed / paid on","Amount","Expense ID"]].concat(S.taxfilings.filter(f => String(f.id).includes(y) || inY(f.filedAt)).map(f => [f.id, String(f.filedAt || "").slice(0, 10), +f.amount || "", f.expenseId])));
+    const ml = S.trips.filter(x => inY(x.date)).sort((a, b) => a.date < b.date ? -1 : 1);
+    P("16 Mileage log", [["Date","Where to","Business purpose","Miles","Round trip","Total miles","IRS rate","Deduction"]].concat(ml.map(x => [x.date, x.to, x.purpose, +x.miles || 0, x.round ? "yes" : "", tripMiles(x), mileRate(x.date), r2(tripMiles(x) * mileRate(x.date))]), [["Total", "", "", "", "", ml.reduce((s, x) => s + tripMiles(x), 0), "", r2(ml.reduce((s, x) => s + tripMiles(x) * mileRate(x.date), 0))]]));
+    P("17 Contractors and 1099s", [["Contractor","Paid in " + y,"1099-NEC needed (over " + money(NEC_MIN) + ")","W-9 on file"]].concat(S.vendors.filter(v => v.contractor).map(v => { const p = paidToVendor(v.id, y); return [v.name, p, p >= NEC_MIN ? "yes" : "no", v.w9 ? "yes" : "no"]; })));
+    P("18 Owner draws and contributions", [["Date","Kind","From / to account","Amount","Memo"]].concat(S.expenses.filter(e => inY(e.date) && (e.kind === "draw" || e.kind === "contrib")).map(e => [e.date, e.kind === "draw" ? "Owner draw (paid yourself)" : "Owner contribution", A(e.fromAcct), linesTotal(e.lines), ((e.lines || [])[0] || {}).memo])));
+    P("19 Journal entries", [["Date","Kind","Entry memo","Account","Debit","Credit","Line memo"]].concat(S.journals.filter(j => inY(j.date)).flatMap(j => (j.lines || []).map(l => [j.date, j.kind, j.memo, A(l.acct), +l.debit || "", +l.credit || "", l.memo]))));
+    P("20 Inventory adjustments", [["Date","Item","Change","Memo"]].concat(S.adjustments.filter(a => inY(a.date)).map(a => [a.date, (byId("items", a.itemId) || {}).name || a.itemId, +a.qty || 0, a.memo])));
+    P("21 Purchase orders", [["PO no.","Date","Supplier","Status","Ship to","Total","Received"]].concat(S.pos.filter(o => inY(o.date)).map(o => [o.poNum, o.date, vend(o.vendorId), o.status, String(o.shipTo || "").replace(/\n/g, ", "), poTotal(o), o.receivedAt])));
+    if (S.payruns.some(p => inY(p.date))) P("22 Payroll", [["Pay date","Employee","Gross","Fed withholding","CO withholding","SS (employee)","Medicare (employee)","Net"]].concat(S.payruns.filter(p => inY(p.date)).map(p => [p.date, p.employee, +p.gross || 0, +p.fedWH || 0, +p.coWH || 0, +p.ssEE || 0, +p.medEE || 0, r2((+p.gross || 0) - ["fedWH","coWH","ssEE","medEE","famliEE"].reduce((s, k) => s + (+p[k] || 0), 0))])));
+  });
+  const ck = recCheckup();
+  F.unshift({path:"00 Records checkup.txt", text:[`RECORDS CHECKUP for ${c.name || "the business"}, ${new Date().toLocaleString("en-US")}`, "", ...ck.map(x => `${x.ok ? "[OK] " : "[FIX]"} ${x.title}\n      ${x.detail}`), "", "Keep these records at least 3 years after you file (4 years for Colorado income tax and any payroll). Keeping them longer does no harm."].join("\r\n")});
+  F.unshift({path:"00 START HERE - README.txt", text:recReadme(F)});
+  return F; }
+function recReadme(F){ const c = S.company, ys = recYears();
+  return [`${c.name || "Business"} - BOOKS AND RECORDS`, `Made by the Awards USA Books app (build ${APP_BUILD}). Last updated ${new Date().toLocaleString("en-US")}.`, "",
+    "This folder holds the business's records as small, separate files, so you only open what you need.", "Spreadsheet files (.csv) open in Excel, Google Sheets, Numbers, or any AI assistant.", "Files only change when the books change. The app updates them automatically.", "",
+    "WHAT'S WHERE", "  00 Records checkup.txt ........ what's complete and what still needs attention", "  Lists/ ........................ customers, suppliers and contractors, products and inventory, chart of accounts, bank rules, follow-ups",
+    ...ys.map(y => `  ${y}/ .......................... everything for ${y}: profit and loss by month, balance sheet, trial balance, general ledger, invoices and invoice lines, payments, estimates, expenses (with receipt links), bills, bill payments, bank lines, reconciliations, sales tax returns, tax payments, mileage log, contractors and 1099s, owner draws, journal entries, inventory adjustments, purchase orders${S.payruns.length ? ", payroll" : ""}`),
+    `  ${ys[ys.length - 1]}/Receipts and Exemption certificates ... photos and PDFs attached in the app`, "",
+    "FOR AN ACCOUNTANT OR AUDITOR", "  Start with 01 Profit and loss and 02 Balance sheet, then 04 General ledger for any detail.", "  Every number on the summaries can be traced to a line in the general ledger, and from there to an invoice, payment, expense or bill.",
+    "  Books are kept on an accrual basis: sales count on the invoice date, expenses on the bill or payment date.", "  Business: single-member LLC filing Schedule C; Colorado and Lakewood sales tax.", "",
+    "FOR AN AI ASSISTANT", "  Read this file first, then open only the files for the year and topic you need. App IDs link rows across files.", "",
+    "RESTORING THE APP", "  These files are for reading. To restore the app itself, use the newest file in the Awards USA Backups folder (Settings > Restore from a backup file).",
+    "", `${F.length} files in this set.`].join("\r\n"); }
+const REC = { ROOT:"Awards USA - Books and Records", busy:false, t:null, opened:false,
+  ids(){ return S.company.recIds || {}; }, rootId(){ return this.ids()[""] || ""; },
+  hashes(){ try { return JSON.parse(localStorage.getItem("aub-rech") || "{}"); } catch(e) { return {}; } },
+  soon(){ clearTimeout(this.t); this.t = setTimeout(() => this.sync().catch(() => {}), 60000); },
+  async folder(path, ids){ if (ids[path]) return ids[path]; const parts = path.split("/"), name = parts.pop(), parent = parts.length ? await this.folder(parts.join("/"), ids) : "";
+    const meta = {name:path ? name : this.ROOT, mimeType:"application/vnd.google-apps.folder", ...(parent ? {parents:[parent]} : {})};
+    const j = await (await gfetch("https://www.googleapis.com/drive/v3/files?fields=id", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(meta)})).json(); if (!j.id) throw new Error("folder"); ids[path] = j.id; return j.id; },
+  async upload(path, body, mime, ids, existing){ const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "", name = path.slice(path.lastIndexOf("/") + 1);
+    if (existing) { const r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${existing}?uploadType=media`, {method:"PATCH", headers:{"Content-Type":mime}, body}).catch(e => { if (e && e.code === "http_404") return null; throw e; }); if (r) return existing; }
+    const parent = await this.folder(dir, ids), B = "aubrec" + Date.now() + Math.random().toString(36).slice(2), head = `--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name, parents:[parent]})}\r\n--${B}\r\nContent-Type: ${mime}\r\n\r\n`;
+    const j = await (await gfetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {method:"POST", headers:{"Content-Type":`multipart/related; boundary=${B}`}, body:new Blob([head, body, `\r\n--${B}--`])})).json(); if (!j.id) throw new Error("upload"); return j.id; },
+  async sync(force){ if (!GAuth.valid() || this.busy) return null; this.busy = true; clearTimeout(this.t); let n = 0;
+    try { const ids = {...this.ids()}, H = this.hashes(), files = recFiles(), fileIds = {...(S.company.recFiles || {})};
+      await this.folder("", ids);
+      for (const f of files) { const h = hashStr(f.text); if (!force && H[f.path] === h && fileIds[f.path]) continue;
+        fileIds[f.path] = await this.upload(f.path, f.text, f.path.endsWith(".csv") ? "text/csv" : "text/plain", ids, fileIds[f.path]); H[f.path] = h; n++; }
+      try { localStorage.setItem("aub-rech", JSON.stringify(H)); localStorage.setItem("aub-recAt", new Date().toISOString()); } catch(e) {}
+      if (JSON.stringify(ids) !== JSON.stringify(S.company.recIds || {}) || JSON.stringify(fileIds) !== JSON.stringify(S.company.recFiles || {})) await saveCompany({recIds:ids, recFiles:fileIds});
+      return n; }
+    catch(e) { if (e && e.code === "forbidden") try { localStorage.setItem("aub-bkneed", "1"); } catch(x) {} return null; }
+    finally { this.busy = false; if ($("#main [data-recpanel]")) render(); } },
+  async zip(){ const files = recFiles(), y = todayISO().slice(0, 4); saveFile(`Awards-USA-books-and-records-${todayISO()}.zip`, makeZip(files.map(f => ({name:"Awards USA Books and Records/" + f.path, data:f.text})))); } };
+/* receipts, bill copies and exemption certificates, saved as small files in the records folder */
+async function shrinkImage(file){ if (!/^image\//.test(file.type) || /gif|svg/.test(file.type)) return {blob:file, ext:(file.name.split(".").pop() || "bin").toLowerCase(), mime:file.type || "application/octet-stream"};
+  const url = URL.createObjectURL(file); try { const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1800 / Math.max(img.width, img.height)), cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.82)); return {blob:blob || file, ext:"jpg", mime:"image/jpeg"}; } catch(e) { return {blob:file, ext:"jpg", mime:file.type || "image/jpeg"}; } finally { URL.revokeObjectURL(url); } }
+async function attachDoc(col, id, file){ const r = byId(col, id); if (!r || !file) return false; if (!GAuth.valid()) { toast("Connect Google first. Receipts are saved to your Google Drive."); return false; }
+  toast("Saving to Google Drive…"); try { const s = await shrinkImage(file), y = String(r.date || todayISO()).slice(0, 4), safe = x => String(x || "").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60);
+    const who = col === "customers" ? r.name : col === "bills" ? vendName(r.vendorId) : (r.vendorId ? vendName(r.vendorId) : r.payee), amt = col === "customers" ? "" : " " + money(col === "bills" ? linesTotal(r.lines) : linesTotal(r.lines)).replace("$", "");
+    const dir = col === "customers" ? "Exemption certificates" : y + "/" + (col === "bills" ? "Bill copies" : "Receipts"), name = `${col === "customers" ? "" : r.date + " "}${safe(who)}${amt}${(r.receipts || []).length ? " (" + ((r.receipts || []).length + 1) + ")" : ""}.${s.ext}`;
+    const ids = {...REC.ids()}; const fid = await REC.upload(dir + "/" + name, s.blob, s.mime, ids);
+    if (JSON.stringify(ids) !== JSON.stringify(S.company.recIds || {})) await saveCompany({recIds:ids});
+    const cur = byId(col, id); await put(col, {...clone(cur), receipts:[...(cur.receipts || []), {id:fid, name, at:todayISO()}]}); toast("📎 Saved to Google Drive"); return true; }
+  catch(e) { toast(e && e.code === "forbidden" ? "Google needs your OK first (Settings → Allow backups)." : "Couldn't save the file. Try again."); return false; } }
+function pickDoc(col, id){ const i = document.createElement("input"); i.type = "file"; i.accept = "image/*,application/pdf"; i.onchange = () => { if (i.files[0]) attachDoc(col, id, i.files[0]).then(() => render()); }; i.click(); }
+const docCell = (col, r) => (r.receipts || []).length ? (r.receipts || []).map(x => `<a data-docopen href="${driveView(x.id)}" target="_blank" rel="noopener noreferrer" title="${esc(x.name)}">📎</a>`).join(" ") : `<button class="linkbtn small" data-act="docAdd" data-col="${col}" data-id="${r.id}">+ Add</button>`;
+function recPanel(){ if (!GAuth.configured()) return ""; const ck = recCheckup(), bad = ck.filter(x => !x.ok), at = (() => { try { return localStorage.getItem("aub-recAt") || ""; } catch(e) { return ""; } })(), root = REC.rootId();
+  return `<section class="panel" data-recpanel style="margin-bottom:18px"><h2 style="margin-bottom:8px">Books & records (for your accountant, the IRS or AI)</h2>
+  <p style="margin-top:0">Your books are also saved as <b>small, separate files</b> in a Google Drive folder called <b>${esc(REC.ROOT)}</b>, one per year and topic (invoices, expenses, mileage, sales tax…), with a "start here" guide. Anyone can open just the file they need. Only files that changed get rewritten, about a minute after you make changes.</p>
+  <p class="small">${at ? "Last updated " + esc(new Date(at).toLocaleString("en-US", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})) + "." : "Not saved to Drive yet."}</p>
+  <div class="actions">${root ? `<a class="btn" href="https://drive.google.com/drive/folders/${esc(root)}" target="_blank" rel="noopener noreferrer">Open records folder ↗</a>` : ""}<button class="btn primary" data-act="recSync">${root ? "Update now" : "Save records to Google Drive"}</button><button class="btn" data-act="recZip">Download all as one .zip</button></div>
+  <h3 style="margin:16px 0 6px">Audit checkup ${bad.length ? `<span class="badge brass">${bad.length} to fix</span>` : '<span class="badge good">All good</span>'}</h3>
+  <div class="list">${ck.map(x => `<div class="item" style="cursor:default"><div style="min-width:0"><div class="t">${x.ok ? "✅" : "⚠️"} ${esc(x.title)}</div><div class="s">${esc(x.detail)}</div></div>${!x.ok && x.go ? `<div class="r"><a class="btn small" href="#/${x.go}">Fix</a></div>` : ""}</div>`).join("")}</div>
+  <p class="small muted">Keep records at least 3 years after filing (4 for Colorado income tax and any payroll). Nothing here is ever deleted by the app.</p></section>`; }
 function duetSettingsPanel(){ if (!GAuth.configured()) return ""; const on = GAuth.valid(), last = DCL.lastAt(), off = DCL.sheetsOff(), bad = (() => { try { return localStorage.getItem("aub-dclErr") || ""; } catch(e) { return ""; } })();
   return `<section class="panel" data-dclpanel style="margin-bottom:18px"><h2 style="margin-bottom:8px">Duet (your AI assistant)</h2>
   <p style="margin-top:0">Duet can only see Google Sheets in your normal Google Drive. These two sheets are how it works with the app. Nothing here goes into the public app code.</p>
@@ -1959,8 +2190,8 @@ VIEWS.bills = () => {
   const f = UI.filter.bill || "open";
   const rows = S.bills.filter(b => f === "all" || (f === "open" ? billBalance(b) > 0.004 : billBalance(b) <= 0.004)).sort((a, b) => (a.due || a.date) < (b.due || b.date) ? -1 : 1);
   return expHead("bills") + `<div class="panel"><div class="toolbar"><div class="chips">${[["open","Unpaid"],["paid","Paid"],["all","All"]].map(([k, l]) => `<button class="chip" data-act="filter" data-key="bill" data-val="${k}" aria-pressed="${f === k}">${l}</button>`).join("")}</div></div>
-  <div class="tbl"><table><thead><tr><th>Vendor</th><th>Ref no.</th><th>Date</th><th>Due</th><th class="num">Amount</th><th class="num">Open balance</th></tr></thead><tbody>
-  ${rows.map(b => { const bb = billBalance(b); return `<tr class="click" data-act="editBill" data-id="${b.id}"><td>${esc(vendName(b.vendorId))}</td><td>${esc(b.ref || "")}</td><td>${fmtDate(b.date)}</td><td>${bb > 0.004 && b.due < todayISO() ? `<span class="neg">${fmtDate(b.due)}</span>` : fmtDate(b.due)}</td><td class="num">${money(linesTotal(b.lines))}</td><td class="num">${money(bb)}</td></tr>`; }).join("") || `<tr><td colspan="6">${empty(S.bills.length ? "No bills match." : "Enter bills from suppliers here, then pay them when they're due.")}</td></tr>`}
+  <div class="tbl"><table><thead><tr><th>Vendor</th><th>Ref no.</th><th>Date</th><th>Due</th><th class="num">Amount</th><th class="num">Open balance</th><th>Copy</th></tr></thead><tbody>
+  ${rows.map(b => { const bb = billBalance(b); return `<tr class="click" data-act="editBill" data-id="${b.id}"><td>${esc(vendName(b.vendorId))}</td><td>${esc(b.ref || "")}</td><td>${fmtDate(b.date)}</td><td>${bb > 0.004 && b.due < todayISO() ? `<span class="neg">${fmtDate(b.due)}</span>` : fmtDate(b.due)}</td><td class="num">${money(linesTotal(b.lines))}</td><td class="num">${money(bb)}</td><td>${docCell("bills", b)}</td></tr>`; }).join("") || `<tr><td colspan="7">${empty(S.bills.length ? "No bills match." : "Enter bills from suppliers here, then pay them when they're due.")}</td></tr>`}
   </tbody></table></div></div>`;
 };
 function expHead(active){
@@ -1972,8 +2203,8 @@ VIEWS.checks = () => {
     ...S.expenses.map(e => ({date:e.date, kind:byId("accounts", e.fromAcct)?.type === "ccard" ? "Card charge" : isCardPay(e) ? "Card payment" : "Check", payee:e.vendorId ? vendName(e.vendorId) : e.payee, ref:e.toPrint ? "To print" : e.ref, acct:e.fromAcct, amt:linesTotal(e.lines), act:"editExpense", id:e.id})),
     ...S.billpays.map(bp => ({date:bp.date, kind:"Bill payment", payee:vendName(bp.vendorId), ref:bp.ref, acct:bp.fromAcct, amt:(bp.applied || []).reduce((s, a) => s + (+a.amount || 0), 0), act:"viewBillpay", id:bp.id}))
   ].sort((a, b) => a.date < b.date ? 1 : -1);
-  return expHead("checks") + `<div class="actions" style="margin:0 0 10px"><button class="btn${chkWaiting() ? " primary" : ""}" data-act="printChecks">🖨 Print checks${chkWaiting() ? ` (${chkWaiting()} waiting)` : ""}</button></div><div class="panel"><div class="tbl"><table><thead><tr><th>Date</th><th>Type</th><th>Payee</th><th>No.</th><th>Paid from</th><th class="num">Amount</th></tr></thead><tbody>
-  ${capRows("chk", rows).map(r => `<tr class="click" data-act="${r.act}" data-id="${r.id}"><td>${fmtDate(r.date)}</td><td>${r.kind}</td><td>${esc(r.payee || "")}</td><td>${esc(r.ref || "")}</td><td>${esc(acctName(r.acct))}</td><td class="num">${money(r.amt)}</td></tr>`).join("") || `<tr><td colspan="6">${empty("Record things you pay for right away, like supplies bought with a card.")}</td></tr>`}${capMore("chk", rows.length, 6)}
+  return expHead("checks") + `<div class="actions" style="margin:0 0 10px"><button class="btn${chkWaiting() ? " primary" : ""}" data-act="printChecks">🖨 Print checks${chkWaiting() ? ` (${chkWaiting()} waiting)` : ""}</button></div><div class="panel"><div class="tbl"><table><thead><tr><th>Date</th><th>Type</th><th>Payee</th><th>No.</th><th>Paid from</th><th class="num">Amount</th><th>Receipt</th></tr></thead><tbody>
+  ${capRows("chk", rows).map(r => `<tr class="click" data-act="${r.act}" data-id="${r.id}"><td>${fmtDate(r.date)}</td><td>${r.kind}</td><td>${esc(r.payee || "")}</td><td>${esc(r.ref || "")}</td><td>${esc(acctName(r.acct))}</td><td class="num">${money(r.amt)}</td><td>${r.act === "editExpense" ? docCell("expenses", byId("expenses", r.id)) : ""}</td></tr>`).join("") || `<tr><td colspan="7">${empty("Record things you pay for right away, like supplies bought with a card.")}</td></tr>`}${capMore("chk", rows.length, 6)}
   </tbody></table></div></div>`;
 };
 const cardAccts = () => S.accounts.filter(a => a.type === "ccard" && !a.inactive).sort((a, b) => String(a.number || "").localeCompare(String(b.number || "")));
@@ -2584,7 +2815,7 @@ VIEWS.settings = () => { const c = S.company; const counts = COLS.reduce((s, k) 
     <label class="f full">Subject<input name="subject" value="${esc((mailTpl() || {}).subject || "Invoice {invoice} from {company}")}"></label>
     <label class="f full">Message<textarea name="body" style="min-height:200px">${esc((mailTpl() || {}).body || "Hi {first},\n\nAttached is invoice {invoice} for {amount}, due {due}.\n\nThank you for your business!\n\nParker\n{company}\n{phone}")}</textarea></label>
   </div><div class="formfoot"><span class="small muted">${mailTpl() ? "Using your own wording" + (mailTpl().savedAt ? " (saved " + fmtDate(mailTpl().savedAt.slice(0, 10)) + ")" : "") : "Using the standard wording"}</span><div class="right">${mailTpl() ? '<button type="button" class="btn" data-act="mailTplReset">Back to standard</button>' : ""}<button class="btn primary">Save message</button></div></div></form></section>
-  ${bkPanel()}${duetSettingsPanel()}<section class="panel" style="margin-bottom:18px"><h2 style="margin-bottom:8px">Records for taxes or an IRS audit</h2>
+  ${bkPanel()}${recPanel()}${duetSettingsPanel()}<section class="panel" style="margin-bottom:18px"><h2 style="margin-bottom:8px">Records for taxes or an IRS audit</h2>
   <p style="margin-top:0">${typeof GSync !== "undefined" && GAuth.configured() ? (GAuth.valid() ? `Your books save to your Google Drive every time you make a change. On top of that, the app keeps a <b>dated copy every day</b> (the last 45 days) and <b>one for every month, kept for good</b>, so nothing can be lost by a mistake or a bad sync.` : `Connect Google (top of the page) so your books and the automatic daily copies save to your Google Drive.`) : "Your books are saved on this device. Download your records below and keep them somewhere safe."}</p>
   <div data-snaps class="small muted" style="margin-bottom:10px"></div>
   <div class="actions" style="align-items:center"><label class="small" style="display:flex;gap:8px;align-items:center">Year <select data-rec-year style="width:auto;padding:5px 8px">${recordYears().map(y => `<option>${y}</option>`).join("")}</select></label><button class="btn primary" data-act="recordsPack">Download my records</button></div>
@@ -3291,6 +3522,7 @@ VIEWS.taxes = () => {
   const yb = balances(t.slice(0,4) + "-01-01", t); const ytd = -S.accounts.filter(a => PL.has(a.type)).reduce((s, a) => s + (yb[a.id] || 0), 0);
   return `<div class="pagehead"><div><h1>Taxes</h1><p>Every filing deadline, with a link straight to where you file and pay.</p></div><div class="actions"><button class="btn primary" data-act="taxExport">Download tax report (PDF / Excel)</button><button class="btn" data-act="coSetup">Tax account numbers</button><a class="btn" href="#/settings">Filing settings</a></div></div>
   <div class="ledger"><div><span>Sales tax owed to Colorado</span><b>${money(owed("a2100"))}</b></div><div><span>Sales tax owed to Lakewood</span><b>${money(owed("a2110"))}</b></div><div><span>Profit so far this year</span><b>${money(ytd)}</b></div><div><span>Sales tax filing</span><b style="font-size:20px">${esc({monthly:"Monthly",quarterly:"Quarterly",annual:"Yearly"}[c.salesTaxFreq || "monthly"])}</b></div></div>
+  ${qtrPanel()}
   ${taxIdsPanel()}
   <section class="panel"><div class="panel-head"><h2>Coming up</h2></div><div class="list">${open.map(taxCard).join("") || empty("Nothing due in the next couple of months.")}</div></section>
   ${later.length ? `<section class="panel"><h2>Later</h2><div class="list">${later.map(x => `<div class="item" style="cursor:default"><div><div class="t">${esc(x.title)} · ${esc(x.period.label)}</div><div class="s">${fmtDate(x.due)}</div></div><div class="r">${x.link ? `<a class="small" href="${x.link.url}" target="_blank" rel="noopener noreferrer">${esc(x.link.label)} ↗</a>` : ""}</div></div>`).join("")}</div></section>` : ""}
@@ -3919,6 +4151,64 @@ function taxOn(P){ const c = S.company, st = FED26[c.filingStatus] || FED26.sing
   const agi = P - se / 2 + (+c.otherIncome || 0), ti = Math.max(0, agi - st.std), qbi = 0.2 * Math.max(0, Math.min(P - se / 2, ti)), ti2 = Math.max(0, ti - qbi);
   const fedIncome = Math.max(0, bracketTax(ti2, st.br) - (+c.otherWithholding || 0)), co = ti2 * CO_RATE;
   return {se:r2(se), fedIncome:r2(fedIncome), fed:r2(se + fedIncome), co:r2(co), total:r2(se + fedIncome + co), taxable:r2(ti2)}; }
+/* ---------- Tax summary: a small separate save Claude can read, plus this quarter's "what you'll owe" ---------- */
+function qtrOf(d){ const y = +d.slice(0, 4), q = Math.floor((+d.slice(5, 7) - 1) / 3) + 1; return {y, q, from:ymd(y, (q - 1) * 3 + 1, 1), to:addDays(ymd(q === 4 ? y + 1 : y, q === 4 ? 1 : q * 3 + 1, 1), -1), label:"Q" + q + " " + y}; }
+function plFor(from, to){ const b = balances(from, to), rows = S.accounts.filter(a => PL.has(a.type) && !INV_ACCTS.has(a.id)).map(a => ({a, v:r2(shown(a, b[a.id]) || 0), raw:b[a.id] || 0}));
+  const profit = r2(-rows.reduce((s, r) => s + r.raw, 0)); return {rows, profit}; }
+function qtrTax(d){ const Q = qtrOf(d || todayISO()), t = todayISO(), to = t < Q.to ? t : Q.to, pl = plFor(Q.from, to), e = estPlan(), dl = taxDeadlines();
+  const sales = dl.filter(x => (x.agency === "dor" || x.agency === "lakewood") && x.period && x.period.from && x.period.from >= Q.from && x.period.to <= Q.to).map(x => { let amt = x.amount || 0; try { amt = x.agency === "dor" ? doModel(x).total : lkModel(x).total; } catch(err) {} return {title:x.title, label:x.period.label, due:x.due, amount:r2(amt), filed:!!x.filed}; });
+  const est = dl.filter(x => (x.key || "").startsWith("fed-" + Q.y + "Q" + Q.q) || (x.key || "").startsWith("coe-" + Q.y + "Q" + Q.q)).map(x => ({title:x.title, due:x.due, amount:r2(x.amount || 0), filed:!!x.filed}));
+  const fed = est.find(x => /Federal/.test(x.title)), co = est.find(x => /Colorado/.test(x.title));
+  const share = e.proj > 0 ? Math.min(1, Math.max(0, pl.profit / e.proj)) : 0;
+  return {Q, to, profit:pl.profit, sales, salesTotal:r2(sales.reduce((s, x) => s + (x.filed ? 0 : x.amount), 0)), fed, co, e, qShare:{fed:r2(e.year.fed * share), co:r2(e.year.co * share)},
+    total:r2(sales.reduce((s, x) => s + (x.filed ? 0 : x.amount), 0) + (fed && !fed.filed ? fed.amount : 0) + (co && !co.filed ? co.amount : 0))}; }
+function qtrPanel(){ const r = qtrTax(), Q = r.Q, row = (l, v, s) => `<span>${l}</span><div><b>${money(v)}</b>${s ? ` <span class="small muted">${s}</span>` : ""}</div>`;
+  return `<section class="panel" style="margin-bottom:18px"><div class="panel-head"><h2>${Q.label}: what you'll owe</h2><div class="actions" style="margin:0"><button class="btn small primary" data-act="taxSumDl">Save tax summary for Claude</button>${TAXSUM.id() ? `<a class="btn small" href="${esc(TAXSUM.url())}" target="_blank" rel="noopener noreferrer">Open in Google Drive ↗</a>` : ""}</div></div>
+  <div class="contact">${row("Business profit " + fmtDate(Q.from) + " – " + fmtDate(r.to), r.profit)}
+    ${r.sales.map(x => row(esc(x.title) + " · " + esc(x.label), x.amount, x.filed ? "✓ filed" : "due " + fmtDate(x.due) + (r.to < Q.to ? " · so far" : ""))).join("")}
+    ${r.fed ? row("Federal estimated tax (" + Q.label + " payment)", r.fed.amount, r.fed.filed ? "✓ paid" : "due " + fmtDate(r.fed.due)) : ""}
+    ${r.co ? row("Colorado estimated tax (" + Q.label + " payment)", r.co.amount, r.co.filed ? "✓ paid" : "due " + fmtDate(r.co.due)) : ""}
+    <span><b>Set aside for these</b></span><div><b style="font-size:1.25em">${money(r.total)}</b></div></div>
+  <p class="small muted">The estimated payments cover what's left of your whole ${Q.y} income tax (IRS ${money(r.e.year.fed)}, Colorado ${money(r.e.year.co)}) minus what you've paid (IRS ${money(r.e.paidFed)}, Colorado ${money(r.e.paidCO)}). Tax on ${Q.label}'s profit by itself is about IRS ${money(r.qShare.fed)} and Colorado ${money(r.qShare.co)}. Sales tax shows what's collected so far for periods still open. Change household details and payments already made on the <a href="#/pay">Pay page</a>. This is an estimate for planning; your CPA can confirm.</p></section>`; }
+function taxSummaryText(){ const t = todayISO(), y = t.slice(0, 4), c = S.company, e = estPlan(), r = qtrTax(t), quarters = [1, 2, 3, 4].map(q => { const Q = qtrOf(ymd(+y, (q - 1) * 3 + 1, 1)); return {...Q, to:t < Q.to ? t : Q.to, open:t < Q.to, future:t < Q.from}; });
+  const pls = quarters.map(Q => Q.future ? null : plFor(Q.from, Q.to)), ytd = plFor(y + "-01-01", t), m = v => v == null ? "–" : money(v), L = [];
+  const fs = {single:"Single", mfj:"Married filing jointly"}[c.filingStatus || "single"] || c.filingStatus;
+  L.push(`# ${c.name || "Business"}: tax summary ${y}`, ``, `Updated ${new Date().toLocaleString("en-US", {dateStyle:"medium", timeStyle:"short"})} from the Awards USA Books app (build ${APP_BUILD}). Numbers are from the books through ${fmtDate(t)}.`, ``,
+    `## Basics`, `- Business: single-member LLC taxed as a sole proprietorship (Schedule C)${c.entity === "scorp" ? " — NOTE: app is set to S-corp" : ""}, based in Lakewood, Colorado`, `- Filing status used for estimates: ${fs}`, `- Other household income entered: ${money(+c.otherIncome || 0)}; federal tax withheld on it: ${money(+c.otherWithholding || 0)}`, `- Books are on an accrual basis: sales count on the invoice date, bills on the bill date`, `- Sales tax filing frequency: ${({monthly:"monthly", quarterly:"quarterly", annual:"yearly"})[c.salesTaxFreq || "monthly"]}`, ``);
+  L.push(`## Profit and loss by quarter`, ``, `| Account | ${quarters.map(Q => "Q" + Q.q + (Q.open && !Q.future ? " (to date)" : "")).join(" | ")} | Year to date |`, `|---|${quarters.map(() => "---:").join("|")}|---:|`);
+  const typeName = {income:"Income", oincome:"Other income", cogs:"Cost of goods sold", expense:"Expenses", oexpense:"Other expenses"};
+  ["income", "oincome", "cogs", "expense", "oexpense"].forEach(tp => { const accts = ytd.rows.filter(x => x.a.type === tp && Math.abs(x.v) > 0.004); if (!accts.length) return; L.push(`| **${typeName[tp]}** | ${quarters.map(() => "").join(" | ")} | |`);
+    accts.forEach(x => L.push(`| ${acctName(x.a.id)} | ${pls.map(p => p ? m((p.rows.find(z => z.a.id === x.a.id) || {}).v || 0) : "–").join(" | ")} | ${m(x.v)} |`)); });
+  L.push(`| **Net profit** | ${pls.map(p => p ? "**" + money(p.profit) + "**" : "–").join(" | ")} | **${money(ytd.profit)}** |`, ``);
+  L.push(`## Mileage`, `- ${Math.round(e.mil.miles)} business miles logged in ${y} = ${money(e.mil.amount)} at IRS standard rates${e.useMil ? ` (the estimate uses this instead of the ${money(e.veh)} of vehicle expenses in the books)` : " (not used in the estimate)"}`, ``);
+  L.push(`## Estimated income tax for ${y}`, `- Profit so far for tax purposes: ${money(e.profit)}; projected for the full year: ${money(e.proj)}`, `- Self-employment tax: ${money(e.year.se)}`, `- Federal income tax: ${money(e.year.fedIncome)} (2026 brackets, standard deduction, 20% QBI deduction)`, `- Colorado income tax (4.4%): ${money(e.year.co)}`, `- Total for the year: ${money(e.year.total)}`,
+    `- Estimated payments made so far: IRS ${money(e.paidFed)}, Colorado ${money(e.paidCO)}`, ``);
+  L.push(`## ${r.Q.label}: what's owed`, `- Business profit ${fmtDate(r.Q.from)} – ${fmtDate(r.to)}: ${money(r.profit)}`);
+  r.sales.forEach(x => L.push(`- ${x.title} (${x.label}): ${money(x.amount)}${x.filed ? " (filed)" : `, due ${fmtDate(x.due)}`}`));
+  if (r.fed) L.push(`- Federal estimated tax payment: ${money(r.fed.amount)}${r.fed.filed ? " (paid)" : `, due ${fmtDate(r.fed.due)}`}`);
+  if (r.co) L.push(`- Colorado estimated tax payment: ${money(r.co.amount)}${r.co.filed ? " (paid)" : `, due ${fmtDate(r.co.due)}`}`);
+  L.push(`- Tax on this quarter's profit by itself: about IRS ${money(r.qShare.fed)}, Colorado ${money(r.qShare.co)}`, `- **Total to set aside: ${money(r.total)}**`, ``);
+  const st = taxDeadlines().filter(x => (x.agency === "dor" || x.agency === "lakewood") && x.period && String(x.period.from || "").startsWith(y) && x.period.from <= t);
+  if (st.length) { L.push(`## Sales tax returns in ${y}`, ``, `| Period | Return | Amount | Due | Filed |`, `|---|---|---:|---|---|`);
+    st.forEach(x => { let a = x.amount || 0; try { a = x.agency === "dor" ? doModel(x).total : lkModel(x).total; } catch(err) {} L.push(`| ${x.period.label} | ${x.agency === "dor" ? "Colorado" : "Lakewood"} | ${money(a)} | ${fmtDate(x.due)} | ${x.filed ? "yes" : "no"} |`); }); L.push(``); }
+  const draws = S.expenses.filter(x => x.kind === "draw" && x.date.slice(0, 4) === y).reduce((s, x) => s + linesTotal(x.lines), 0);
+  L.push(`## Other`, `- Owner draws (pay to yourself) in ${y}: ${money(draws)} (not a business expense)`, `- Not included: deductions or credits the app doesn't track (health insurance, retirement contributions, home office, depreciation of equipment beyond what's in the books)`, ``, `_Estimate for planning only. A CPA should confirm before filing._`);
+  return L.join("\n"); }
+const TAXSUM = { t:null, busy:false, id(){ return S.company.taxDoc || ""; }, url(){ return this.id() ? "https://docs.google.com/document/d/" + this.id() + "/edit" : ""; },
+  name(){ return (S.company.name || "Awards USA") + " – Tax summary " + todayISO().slice(0, 4); },
+  soon(){ clearTimeout(this.t); this.t = setTimeout(() => this.save().catch(() => {}), 20000); },
+  async save(force){ if (!GAuth.valid() || this.busy) return false; const txt = taxSummaryText(), sig = hashStr(txt.split("\n").filter(l => !/^Updated /.test(l)).join("\n"));
+    if (!force && this.id() && localStorage.getItem("aub-taxsig") === sig) return true; this.busy = true;
+    try { let id = this.id(); const year = todayISO().slice(0, 4);
+      if (id && S.company.taxDocYear !== year) id = "";
+      if (id) { const r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, {method:"PATCH", headers:{"Content-Type":"text/plain; charset=UTF-8"}, body:txt}).catch(e => { if (e && e.code === "http_404") return null; throw e; }); if (!r) id = ""; }
+      if (!id) { const B = "aubtax" + Date.now(), meta = JSON.stringify({name:this.name(), mimeType:"application/vnd.google-apps.document"});
+        const j = await (await gfetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {method:"POST", headers:{"Content-Type":`multipart/related; boundary=${B}`}, body:`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${B}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${txt}\r\n--${B}--`})).json();
+        if (!j.id) throw new Error("no doc"); await saveCompany({taxDoc:j.id, taxDocYear:year}); }
+      try { localStorage.setItem("aub-taxsig", sig); localStorage.setItem("aub-taxAt", new Date().toISOString()); } catch(e) {} return true; }
+    catch(e) { if (e && e.code === "forbidden") try { localStorage.setItem("aub-bkneed", "1"); } catch(x) {} return false; }
+    finally { this.busy = false; } } };
+function hashStr(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h >>> 0); }
 function estPlan(asOf){
   const c = S.company, t = asOf || todayISO(), y = t.slice(0, 4), b = balances(y + "-01-01", t);
   let profit = -S.accounts.filter(a => PL.has(a.type) && !INV_ACCTS.has(a.id)).reduce((s, a) => s + (b[a.id] || 0), 0);
@@ -4579,6 +4869,7 @@ function customerForm(c){ c = c || {status:"active", terms:"Net 30", taxable:tru
   <label class="f">Status<select name="status">${opts([["active","Active customer"],["lead","Lead"],["past","Past customer"],["inactive","Inactive"]], c.status)}</select></label>
   <label class="f">Payment terms<select name="terms">${opts(Object.keys(TERMS).map(t => [t, t]), c.terms)}</select></label>
   <label class="check full"><input type="checkbox" name="taxable" ${c.taxable === false ? "" : "checked"}> Charge sales tax (uncheck for tax-exempt schools and nonprofits)</label>
+  <label class="f">Tax-exempt number <span class="small muted">(Colorado exemption no. for schools and nonprofits)</span><input name="exemptNo" value="${esc(c.exemptNo || "")}" autocapitalize="characters"></label>
   <label class="f">Sales tax rate (%)<input name="custTaxRate" type="number" step="0.001" min="0" inputmode="decimal" value="${hasOwnRate(c) ? esc(c.taxRate) : ""}" placeholder="${esc(coRate())} (Lakewood default)"></label>
   <p class="small muted full" style="margin:0">Leave blank to use your default rate. Only change it for customers whose orders are delivered outside Lakewood (Colorado taxes by delivery address). Invoices fill this in automatically.</p>
   <label class="check full"><input type="checkbox" name="noEmail" ${c.noEmail ? "checked" : ""}> Don't send this customer group emails (they unsubscribed)</label>
@@ -4904,7 +5195,7 @@ function billpayView(bp){
 /* form submission */
 const FORMS = {
   async customer(f){ const id = f.dataset.id, old = id ? byId("customers", id) : {};
-    await put("customers", {...clone(old || {}), id:id || undefined, name:val(f, "name"), contact:val(f, "contact"), type:val(f, "type"), source:f.elements.source ? val(f, "source") : (old || {}).source || "", email:val(f, "email"), phone:val(f, "phone"), address:val(f, "address"), status:val(f, "status"), terms:val(f, "terms"), taxable:f.elements.taxable.checked, taxRate:(v => v === "" || isNaN(+v) || Math.abs(+v - coRate()) < 0.0005 ? "" : +v)(f.elements.custTaxRate.value.trim()), noEmail:f.elements.noEmail.checked, billingCc:ccList(f.elements.billingCc.value).join(", "), notes:old?.notes || [], contacts:$$("[data-ctlist] .ctrow", f).map(r => ({name:r.querySelector("[data-cn]").value.trim(), email:r.querySelector("[data-ce]").value.trim(), role:r.querySelector("[data-cr]").value.trim(), phone:r.querySelector("[data-cp]").value.trim()})).filter(x => x.name || x.email)}).then(nid => { if (!id) go("customer/" + nid); });
+    await put("customers", {...clone(old || {}), id:id || undefined, name:val(f, "name"), contact:val(f, "contact"), type:val(f, "type"), source:f.elements.source ? val(f, "source") : (old || {}).source || "", exemptNo:f.elements.exemptNo ? val(f, "exemptNo") : (old || {}).exemptNo || "", email:val(f, "email"), phone:val(f, "phone"), address:val(f, "address"), status:val(f, "status"), terms:val(f, "terms"), taxable:f.elements.taxable.checked, taxRate:(v => v === "" || isNaN(+v) || Math.abs(+v - coRate()) < 0.0005 ? "" : +v)(f.elements.custTaxRate.value.trim()), noEmail:f.elements.noEmail.checked, billingCc:ccList(f.elements.billingCc.value).join(", "), notes:old?.notes || [], contacts:$$("[data-ctlist] .ctrow", f).map(r => ({name:r.querySelector("[data-cn]").value.trim(), email:r.querySelector("[data-ce]").value.trim(), role:r.querySelector("[data-cr]").value.trim(), phone:r.querySelector("[data-cp]").value.trim()})).filter(x => x.name || x.email)}).then(nid => { if (!id) go("customer/" + nid); });
     toast(id ? "Customer saved" : "Customer added"); },
   async vendor(f){ const id = f.dataset.id; await put("vendors", {...clone(byId("vendors", id) || {}), id:id || undefined, name:val(f, "name"), contact:val(f, "contact"), phone:val(f, "phone"), email:val(f, "email"), terms:val(f, "terms"), defaultAcct:val(f, "defaultAcct") || (f.elements.contractor.checked ? "a6060" : ""), address:val(f, "address"), website:normUrl(val(f, "website")), contractor:f.elements.contractor.checked, w9:f.elements.w9.checked, accountNo:val(f, "accountNo"), login:val(f, "login"), memo:f.elements.memo.value, ...(f.elements.memo.value !== ((byId("vendors", id) || {}).memo || "") ? {memoAt:Date.now()} : {}), contacts:$$("[data-ctlist] .ctrow", f).map(r => ({name:r.querySelector("[data-cn]").value.trim(), email:r.querySelector("[data-ce]").value.trim(), role:r.querySelector("[data-cr]").value.trim(), phone:r.querySelector("[data-cp]").value.trim()})).filter(x => x.name || x.email)}); toast("Saved"); },
   async item(f){ const id = f.dataset.id, type = val(f, "type");
@@ -4989,6 +5280,7 @@ const FORMS = {
     const tp = !!(f.elements.toPrint && f.elements.toPrint.checked && byId("accounts", fromAcct)?.type === "bank");
     const eid = await put("expenses", {fromAcct, date:val(f, "date") || todayISO(), vendorId:v ? v.id : "", payee:v ? "" : payee, ref:tp ? "" : f.elements.ref ? val(f, "ref") : "", lines, ...(tp ? {toPrint:true} : {})});
     if (note) await setCardNote(eid, {note}); UI.lastPayFrom = fromAcct; toast(`Saved: ${money(total)} to ${payee}`);
+    { const rf = f.elements.receipt && f.elements.receipt.files && f.elements.receipt.files[0]; if (rf) attachDoc("expenses", eid, rf); }
     if (tp) { printChecksForm([eid], fromAcct); return "keep"; } },
   async monthly(f){ const id = f.dataset.id || "m" + Date.now().toString(36), list = (S.company.monthly || []).filter(x => x.id !== id), amt = f.elements.amount.value === "" ? "" : r2(+f.elements.amount.value);
     if (!val(f, "name")) return formErr(f, "Type what the bill is."); if (!f.elements.cat.value) return formErr(f, "Pick a category.");
@@ -5478,6 +5770,11 @@ const ACT = {
   payBills: el => payBillsForm(el.dataset.vendor), viewBillpay: el => billpayView(byId("billpays", el.dataset.id)),
   newExpense: () => spendForm(), newExpenseAdv: () => expenseForm(), spend: () => spendForm(),
   spendSplit(el){ const f = el.closest("form"), box = f.querySelector("[data-split]"); box.insertAdjacentHTML("beforeend", `<div class="sp-split-row"><select name="scat" aria-label="Category for this part">${catOptions("")}</select><span class="sp-amt sm"><span>$</span><input name="samt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" data-act-input="spendLeft" aria-label="Amount for this part"></span><button type="button" class="x" data-act="spendSplitDel" aria-label="Remove this part">×</button></div>`); spendLeft(f); },
+  async recSync(){ if (!GAuth.valid()) { toast("Connect Google first."); return; } toast("Saving your records to Google Drive…"); const n = await REC.sync(); toast(n === null ? "Couldn't save. Check your connection, or tap Allow backups." : n ? `Updated ${n} file${n === 1 ? "" : "s"}` : "Everything was already up to date"); render(); },
+  recZip(){ REC.zip(); },
+  docAdd(el){ pickDoc(el.dataset.col, el.dataset.id); },
+  async taxSumDl(){ const txt = taxSummaryText(), y = todayISO().slice(0, 4); saveFile(`Awards-USA-tax-summary-${y}.md`, new TextEncoder().encode(txt));
+    if (GAuth.valid()) { const ok = await TAXSUM.save(true); toast(ok ? "Saved to your downloads and to Google Drive" : "Saved to your downloads. Google Drive copy didn't update."); render(); } else toast("Saved. Attach it in a chat with Claude."); },
   async dclSetup(){ if (!GAuth.valid()) { toast("Connect Google first (top of the screen), then tap this again."); return; } toast("Making Duet's customer list…");
     try { await DCL.create(); const ok = await DCL.refresh(); toast(ok ? "Duet's customer list is ready in your Google Drive" : DCL.sheetsOff() ? "Sheet made, but Google Sheets needs turning on. See Settings." : "Sheet made, but the first refresh didn't finish. Tap Refresh now."); }
     catch(e) { DCL.err(e); toast(e && e.code === "forbidden" ? (DCL.sheetsOff() ? "Google Sheets needs turning on first. See Settings." : "Google needs your OK first. Tap Allow backups.") : "Couldn't make the sheet. Check your connection and try again."); }
@@ -5771,6 +6068,7 @@ ${text}`, {modelTier:"default"});
 document.addEventListener("click", e => {
   const ms = e.target.closest("[data-manual-sent]"); if (ms) { setTimeout(async () => { for (const id of ms.dataset.manualSent.split(",")) { const inv = byId("invoices", id); if (inv && !inv.emailedAt) await put("invoices", {...clone(inv), emailedAt:new Date().toISOString(), emailedTo:ms.dataset.to, ...(ms.dataset.ask ? {reviewAskedAt:new Date().toISOString()} : {})}); } }, 300); return; }
   const rt = e.target.closest("[data-review-text]"); if (rt) { const inv = byId("invoices", rt.dataset.reviewText); if (inv) setTimeout(() => { put("invoices", {...clone(inv), reviewAskedAt:new Date().toISOString()}); closeSheet(); }, 400); return; }
+  if (e.target.closest("a[data-docopen]")) return;
   const a = e.target.closest("[data-act]");
   if (a && ACT[a.dataset.act] && !(a.tagName === "INPUT" && a.type === "checkbox")) { e.preventDefault(); e.stopPropagation(); ACT[a.dataset.act](a); return; }
   const row = e.target.closest("tr[data-href]"); if (row) { location.hash = row.dataset.href; }
@@ -6246,6 +6544,7 @@ function spendForm(pre){ pre = pre || {}; const accts = payAccts(); if (!accts.l
    <div class="sp-more"><div data-split></div><div class="small" data-split-left></div><button type="button" class="linkbtn" data-act="spendSplit">+ Part of it was for something else (split it)</button></div>
    <div class="sp-row2" style="margin-top:14px"><label class="f">Date<input name="date" type="date" required value="${esc(pre.date || todayISO())}"></label><div data-chk ${fa && fa.type === "bank" ? "" : "hidden"}><label class="check" style="margin:0 0 6px"><input type="checkbox" name="toPrint" data-act-change="chkToggle"> 🖨 Print this check</label><label class="f" data-chkno>Check number <span class="small muted">(only if you hand-wrote a check)</span><input name="ref" inputmode="numeric"></label></div></div>
    <label class="f full" style="margin-top:12px">Note <span class="small muted">(optional)</span><input name="note" placeholder="What was it? e.g. Gas for a delivery"></label>
+   <label class="f full" style="margin-top:12px">📎 Receipt photo <span class="small muted">(optional, saved to your Google Drive)</span><input type="file" name="receipt" accept="image/*,application/pdf"></label>
   </div><p class="small muted" style="margin:10px 0 0">Bought inventory items to track, or need lots of lines? <button type="button" class="linkbtn small" data-act="newExpenseAdv">Use the detailed form</button></p>${foot(null, "Save")}</form>`, true);
   spendLast(); }
 function spendLast(){ const f = $("#sheetBody form[data-form=spend]"); if (!f) return; const box = f.querySelector("[data-sp-last]"), e = lastForPayee(f.elements.payee.value); if (!box) return; if (!e) { box.innerHTML = ""; return; }
@@ -6532,7 +6831,7 @@ function applyTheme(){ const t = (S && S.company && S.company.appTheme) || "navy
   const th = THEMES[t] || THEMES.navy, vars = o => Object.entries(o).map(([a, b]) => `--${a}:${b}`).join(";");
   let el = document.getElementById("userTheme"); if (!el) { el = document.createElement("style"); el.id = "userTheme"; document.head.appendChild(el); }
   el.textContent = `:root{${vars(th.l)}}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${vars(th.d)}}}:root[data-theme="dark"]{${vars(th.d)}}`;
-  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", m === "dark" ? "#10141A" : (th.l.side || "#1D3A5E")); }
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", m === "dark" ? "#10141A" : (window.matchMedia("(max-width:860px)").matches ? (th.l.bg || "#F2F3F5") : (th.l.side || "#1D3A5E"))); }
 function themeForm(){ const cur = S.company.appTheme || "navy", m = getMode();
   openSheet("App theme & colors", `<div class="th">
    <div class="sp-q"><span>1</span> Color theme</div>
@@ -6573,6 +6872,42 @@ $("#restoreFile").addEventListener("change", async e => {
   });
 });
 
+
+/* ===================== iPhone feel: nav bar, back button + edge swipe, swipe-down sheets ===================== */
+const IOS = { roots:new Set(["home","customers","sales","expenses","more"]), depth:0, lastView:null, phone:() => window.matchMedia("(max-width:860px)").matches,
+  parent(v){ const s = SECTION[v]; return s && s !== v ? s : "more"; },
+  update(){ const {view} = route(), b = $("#iosbar .iosback"), h = $("#main .pagehead h1"); if (b) b.hidden = IOS.roots.has(view) && !IOS.depth;
+    const t = $("#iosbarT"); if (t) t.textContent = h ? h.textContent.trim() : ""; IOS.scroll(); },
+  scroll(){ document.body.classList.toggle("ios-scrolled", window.scrollY > 36); },
+  back(){ const {view} = route(); if (IOS.depth > 0) { IOS.goingBack = true; history.back(); } else { IOS.goingBack = true; location.hash = "#/" + (IOS.roots.has(view) ? "home" : IOS.parent(view)); } } };
+ACT.iosBack = () => IOS.back();
+window.addEventListener("scroll", () => IOS.scroll(), {passive:true});
+window.addEventListener("hashchange", () => { const {view} = route(), wasRoot = IOS.roots.has(IOS.lastView || "home"), isRoot = IOS.roots.has(view), B = document.body;
+  B.classList.remove("ios-tabnav", "ios-backnav");
+  if (IOS.goingBack) { B.classList.add("ios-backnav"); IOS.depth = Math.max(0, IOS.depth - 1); IOS.goingBack = false; }
+  else if (isRoot && (wasRoot || IOS.tabTap)) { B.classList.add("ios-tabnav"); IOS.depth = 0; }
+  else IOS.depth++;
+  IOS.tabTap = false; IOS.lastView = view; setTimeout(() => IOS.update(), 0); }, true);
+window.addEventListener("popstate", () => { if (!IOS.goingBack && IOS.depth > 0) { IOS.goingBack = true; } });
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("#tabs a[href^='#/']"); if (!a) return; IOS.tabTap = true;
+  if (a.getAttribute("aria-current") === "page" && location.hash === a.getAttribute("href")) { e.preventDefault(); window.scrollTo({top:0, behavior:"smooth"}); IOS.tabTap = false; } }, true);
+new MutationObserver(() => IOS.update()).observe($("#main"), {childList:true});
+new MutationObserver(() => document.body.classList.toggle("sheet-open", !$("#sheet").hidden)).observe($("#sheet"), {attributes:true, attributeFilter:["hidden"]});
+/* swipe a sheet down by its top bar to close it (same as pressing Close) */
+(() => { const card = $("#sheetCard"), head = card && card.querySelector("header"); if (!head) return; let y0 = null, dy = 0, t0 = 0;
+  head.addEventListener("touchstart", e => { if (!IOS.phone() || e.target.closest("button")) return; y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); card.classList.add("ios-drag"); card.classList.remove("ios-snap"); }, {passive:true});
+  head.addEventListener("touchmove", e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); card.style.transform = `translateY(${dy}px)`; }, {passive:true});
+  const end = () => { if (y0 == null) return; y0 = null; card.classList.remove("ios-drag"); card.classList.add("ios-snap"); const fast = dy > 60 && Date.now() - t0 < 250;
+    if (dy > 140 || fast) { card.style.transform = "translateY(100%)"; setTimeout(() => { card.classList.remove("ios-snap"); card.style.transform = ""; if (ACT.closeSheet) ACT.closeSheet(); else closeSheet(); }, 260); }
+    else { card.style.transform = ""; setTimeout(() => card.classList.remove("ios-snap"), 320); } };
+  head.addEventListener("touchend", end); head.addEventListener("touchcancel", end); })();
+/* swipe in from the left edge to go back, like every iPhone app */
+(() => { let x0 = null, y0 = 0, dx = 0; const M = () => $("#main");
+  document.addEventListener("touchstart", e => { const t = e.touches[0]; if (!IOS.phone() || !$("#sheet").hidden || t.clientX > 22) { x0 = null; return; } const b = $("#iosbar .iosback"); if (!b || b.hidden) { x0 = null; return; } x0 = t.clientX; y0 = t.clientY; dx = 0; }, {passive:true});
+  document.addEventListener("touchmove", e => { if (x0 == null) return; const t = e.touches[0]; dx = t.clientX - x0; if (Math.abs(t.clientY - y0) > Math.max(30, Math.abs(dx))) { x0 = null; M().style.transform = ""; return; } if (dx > 0) { M().style.transition = "none"; M().style.transform = `translateX(${dx * .9}px)`; } }, {passive:true});
+  document.addEventListener("touchend", () => { if (x0 == null) return; x0 = null; const m = M(); m.style.transition = "transform .25s cubic-bezier(.32,.72,0,1)";
+    if (dx > 90) { m.style.transform = "translateX(100%)"; setTimeout(() => { m.style.transition = "none"; m.style.transform = ""; IOS.back(); }, 200); } else { m.style.transform = ""; setTimeout(() => { m.style.transition = ""; }, 260); } }, {passive:true}); })();
+IOS.lastView = route().view; IOS.update();
 render();
 start();
 </script>

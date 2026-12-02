@@ -50,3 +50,14 @@ To send changes back, add rows to the **Updates from Duet** tab and leave **Appl
 - Use the App ID when you have it; otherwise the exact customer name.
 The app fills in **Applied** with `yes <date>` or `skipped: <reason>`. It never changes money,
 invoices, estimates or payments from this tab, and never deletes anything.
+
+## Books & Records folder (read this for accounting, tax or audit questions)
+- The app writes the books as small CSV files into a Google Drive folder named **"Awards USA - Books and Records"** (made by the app, so it is in Parker's normal Drive).
+- Start with `00 START HERE - README.txt`, then `00 Records checkup.txt`. `Lists/` holds customers, suppliers, products, chart of accounts. Each year folder (e.g. `2026/`) holds one file per topic: `01 Profit and loss by month`, `02 Balance sheet`, `03 Trial balance`, `04 General ledger`, invoices, payments, expenses (with receipt links), bills, bank lines, reconciliations, sales tax returns, mileage log, 1099s, owner draws, journal entries, POs.
+- Open only the file you need. App IDs link rows across files.
+- These files are **read-only output**. The app rewrites them (only the ones that changed) about a minute after any save. Never edit them to change the books, and never put customer data from them into the GitHub repo.
+- Receipts, bill copies and exemption certificates live in `<year>/Receipts`, `<year>/Bill copies` and `Exemption certificates`; records store them as `receipts:[{id,name,at}]` (Drive file IDs).
+- Code: `recFiles()` builds the file list, `REC.sync()` uploads changed files (hashes in localStorage `aub-rech`), `recCheckup()` is the audit checklist, `attachDoc(col, id, file)` attaches a receipt.
+
+## iPhone look (CSS under "iPhone: look and feel like a built-in iOS app")
+- Phone styles live in one `@media (max-width:860px)` block at the end of the main `<style>`; the `IOS` object at the end of the script runs the nav bar title, Back button, left-edge swipe back and swipe-down sheets. Keep new phone styling in that block.
