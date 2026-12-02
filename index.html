@@ -983,7 +983,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "8233d1928f";
+const APP_BUILD = "d1a4fb6646";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1236,7 +1236,7 @@ function journal(){
     }
     for (const part of taxSplit(inv, t.tax)) add(inv.date, TAX_AGENCIES[part.agency]?.acct || SYS.TAX, -part.amt, src, inv.id, nm, "Sales tax – " + part.name);
   }
-  for (const p of S.payments) { const nm = custName(p.customerId), amt = r2((p.applied||[]).reduce((s,a)=>s+(+a.amount||0),0)), fee = r2(Math.min(+p.fee || 0, amt)); add(p.date, p.depositTo || SYS.CHK, r2(amt - fee), "Payment", p.id, nm, p.ref); if (fee > 0) add(p.date, p.feeAcct && byId("accounts", p.feeAcct) ? p.feeAcct : feeAcct(), fee, "Payment", p.id, nm, (p.method || "Processing") + " fee"); add(p.date, SYS.AR, -amt, "Payment", p.id, nm, p.ref); }
+  for (const p of S.payments) { const nm = custName(p.customerId), amt = r2((p.applied||[]).reduce((s,a)=>s+(+a.amount||0),0)), tip = r2(Math.max(0, +p.tip || 0)), fee = r2(Math.min(+p.fee || 0, amt + tip)); add(p.date, p.depositTo || SYS.CHK, r2(amt + tip - fee), "Payment", p.id, nm, p.ref); if (tip > 0) add(p.date, p.tipAcct && byId("accounts", p.tipAcct) ? p.tipAcct : tipAcct(), -tip, "Payment", p.id, nm, "Tip"); if (fee > 0) add(p.date, p.feeAcct && byId("accounts", p.feeAcct) ? p.feeAcct : feeAcct(), fee, "Payment", p.id, nm, (p.method || "Processing") + " fee"); add(p.date, SYS.AR, -amt, "Payment", p.id, nm, p.ref); }
   for (const b of S.bills) { const nm = vendName(b.vendorId), src = "Bill" + (b.ref ? " " + b.ref : ""); let tot = 0; for (const l of b.lines || []) { const [a, amt] = buyPost(l); tot += amt; add(b.date, a, amt, src, b.id, nm, l.memo); } add(b.date, SYS.AP, -tot, src, b.id, nm); }
   for (const bp of S.billpays) { const nm = vendName(bp.vendorId), amt = r2((bp.applied||[]).reduce((s,a)=>s+(+a.amount||0),0)); add(bp.date, SYS.AP, amt, "Bill payment", bp.id, nm, bp.ref); add(bp.date, bp.fromAcct || SYS.CHK, -amt, "Bill payment", bp.id, nm, bp.ref); }
   for (const e of S.expenses) { const nm = e.vendorId ? vendName(e.vendorId) : (e.payee || ""); let tot = 0; for (const l of e.lines || []) { const [a, amt] = buyPost(l); tot += amt; add(e.date, a, amt, byId("accounts", e.fromAcct)?.type === "ccard" ? "Card charge" : "Check", e.id, nm, l.memo); } add(e.date, e.fromAcct || SYS.CHK, -tot, byId("accounts", e.fromAcct)?.type === "ccard" ? "Card charge" : "Check", e.id, nm, e.ref); }
@@ -1894,7 +1894,7 @@ function recFiles(){ const F = [], t = todayISO(), c = S.company, A = id => acct
     const inv = S.invoices.filter(i => inY(i.date)).sort((a, b) => String(a.num).localeCompare(String(b.num)));
     P("05 Sales - invoices", [["Invoice no.","Date","Due","Customer","Customer PO","Subtotal","Sales tax","Tax rate %","Total","Paid","Balance","Status","Out of state","Shipping proof","Notes"]].concat(inv.map(i => { const T = invTotals(i), b = invBalance(i); return [i.num, i.date, i.due, cust(i.customerId), i.po, T.sub, T.tax, +i.taxRate || 0, T.total, r2(T.total - b), b, invStatus(i), i.oos || "", (i.receipts || []).map(r => driveView(r.id)).join(" "), i.memo]; })));
     P("06 Sales - invoice lines", [["Invoice no.","Date","Customer","Item","Description","Qty","Rate","Amount","Taxable"]].concat(inv.flatMap(i => (i.lines || []).map(l => [i.num, i.date, cust(i.customerId), l.itemId ? (byId("items", l.itemId) || {}).name || "" : "", l.desc, +l.qty || 0, +l.rate || 0, r2((+l.qty || 0) * (+l.rate || 0)), l.taxable ? "yes" : "no"]))));
-    P("07 Payments received", [["Date","Customer","Amount","Method","Reference","Deposited to","Fee","Applied to invoices"]].concat(S.payments.filter(p => inY(p.date)).sort((a, b) => a.date < b.date ? -1 : 1).map(p => [p.date, cust(p.customerId), +p.amount || r2((p.applied || []).reduce((s, a) => s + (+a.amount || 0), 0)), p.method, p.ref, A(p.depositTo), +p.fee || "", (p.applied || []).map(a => "#" + ((byId("invoices", a.invoiceId) || {}).num || "?") + " " + money(a.amount)).join("; ")])));
+    P("07 Payments received", [["Date","Customer","Amount","Tip","Method","Reference","Deposited to","Fee","To bank","Square payment ID","Applied to invoices"]].concat(S.payments.filter(p => inY(p.date)).sort((a, b) => a.date < b.date ? -1 : 1).map(p => [p.date, cust(p.customerId), +p.amount || r2((p.applied || []).reduce((s, a) => s + (+a.amount || 0), 0)), +p.tip || "", p.method, p.ref, A(p.depositTo), +p.fee || "", r2(payGross(p) - (+p.fee || 0)), p.sqId || "", (p.applied || []).map(a => "#" + ((byId("invoices", a.invoiceId) || {}).num || "?") + " " + money(a.amount)).join("; ")])));
     P("08 Estimates", [["Estimate no.","Date","Customer","Status","Total"]].concat(S.estimates.filter(e => inY(e.date)).map(e => [e.num, e.date, cust(e.customerId), e.status || "open", invTotals(e).total])));
     P("09 Expenses, checks and card charges", [["Date","Paid from","Payee","Check / ref","Category","Memo","Amount","Receipt"]].concat(S.expenses.filter(e => inY(e.date)).sort((a, b) => a.date < b.date ? -1 : 1).flatMap(e => (e.lines || []).map((l, k) => [e.date, A(e.fromAcct), e.vendorId ? vend(e.vendorId) : e.payee, e.ref, String(l.ref || "").startsWith("a:") ? A(l.ref.slice(2)) : String(l.ref || "").startsWith("i:") ? "Inventory: " + ((byId("items", l.ref.slice(2)) || {}).name || "") : "", l.memo, r2((+l.qty || 1) * (+l.rate || 0)), k ? "" : (e.receipts || []).map(r => driveView(r.id)).join(" ")]))));
     P("10 Bills from suppliers", [["Date","Due","Supplier","Bill no.","Category","Memo","Amount","Open balance","Copy of bill"]].concat(S.bills.filter(b => inY(b.date)).flatMap(b => (b.lines || []).map((l, k) => [b.date, b.due, vend(b.vendorId), b.ref, String(l.ref || "").startsWith("a:") ? A(l.ref.slice(2)) : "Inventory", l.memo, r2((+l.qty || 1) * (+l.rate || 0)), k ? "" : billBalance(b), k ? "" : (b.receipts || []).map(r => driveView(r.id)).join(" ")]))));
@@ -1973,6 +1973,72 @@ function recPanel(){ if (!GAuth.configured()) return ""; const ck = recCheckup()
   <h3 style="margin:16px 0 6px">Audit checkup ${bad.length ? `<span class="badge brass">${bad.length} to fix</span>` : '<span class="badge good">All good</span>'}</h3>
   <div class="list">${ck.map(x => `<div class="item" style="cursor:default"><div style="min-width:0"><div class="t">${x.ok ? "✅" : "⚠️"} ${esc(x.title)}</div><div class="s">${esc(x.detail)}</div></div>${!x.ok && x.go ? `<div class="r"><a class="btn small" href="#/${x.go}">Fix</a></div>` : ""}</div>`).join("")}</div>
   <p class="small muted">Keep records at least 3 years after filing (4 for Colorado income tax and any payroll). Nothing here is ever deleted by the app.</p></section>`; }
+/* ======================= Square: tips, fees and the Transactions CSV ======================= */
+const TIP_RX = /\btips?\b|gratuit/i;
+function tipAcct(){ const a = S.accounts.find(x => x.type === "income" && !x.inactive && TIP_RX.test(x.name)); return a ? a.id : "a4095"; }
+async function ensureTipAcct(){ const a = S.accounts.find(x => x.type === "income" && !x.inactive && TIP_RX.test(x.name)); if (a) return a.id; if (!byId("accounts", "a4095")) await put("accounts", {id:"a4095", number:"4095", name:"Tips received", type:"income"}); return "a4095"; }
+const sqMoney = v => { v = String(v == null ? "" : v).trim(); if (!v) return 0; const neg = /^-|^\(|-\$|\)$/.test(v), n = parseFloat(v.replace(/[^0-9.]/g, "")) || 0; return r2(neg ? -n : n); };
+function sqDate(v){ v = String(v || "").trim(); let m; if ((m = v.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[0];
+  if ((m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) return `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`; return ""; }
+function sqParse(text){ const rows = parseCSV(String(text || "").replace(/^﻿/, "")).filter(r => r.some(c => String(c).trim())), hi = rows.findIndex(r => r.some(c => /^total collected$/i.test(String(c).trim())));
+  if (hi < 0) return null; const H = rows[hi].map(h => String(h).trim().toLowerCase()), col = n => H.indexOf(n);
+  const C = {date:col("date"), coll:col("total collected"), tip:col("tip"), fees:col("fees"), net:col("net total"), pid:col("payment id"), tid:col("transaction id"), name:col("customer name"), scid:col("customer id"), tax:col("tax"), desc:col("description"), event:col("event type")};
+  if (C.date < 0) return null;
+  return rows.slice(hi + 1).map(r => { const g = k => C[k] >= 0 ? String(r[C[k]] == null ? "" : r[C[k]]).trim() : ""; const coll = sqMoney(g("coll")), tip = Math.max(0, sqMoney(g("tip"))), fee = Math.abs(sqMoney(g("fees")));
+    return {date:sqDate(g("date")), coll, tip, fee, net:g("net") ? sqMoney(g("net")) : r2(coll - fee), pid:g("pid"), tid:g("tid"), name:g("name"), scid:g("scid"), tax:Math.max(0, sqMoney(g("tax"))), desc:g("desc"), event:g("event")}; })
+    .filter(x => x.date && x.coll > 0 && !/refund/i.test(x.event)); }
+const sqKey = x => x.pid || x.tid || (x.date + "|" + x.coll + "|" + x.name);
+const sqDone = k => S.payments.find(p => p.sqId === k);
+function sqNameHit(c, name){ if (!c || !name || name.length < 4) return false; const n = name.toLowerCase(); return [c.name, c.contact, ...(c.contacts || []).map(k => k.name)].some(v => { v = String(v || "").toLowerCase().trim(); return v.length >= 4 && (v === n || v.includes(n) || n.includes(v)); }); }
+function sqOptions(x){ const amt = r2(x.coll - x.tip), mc = (S.company.sqCust || {})[x.scid];
+  const pays = S.payments.filter(p => !p.sqId && FEE_METHOD_RX.test(p.method || "") && (Math.abs(payGross(p) - x.coll) < 0.011 || Math.abs(payGross(p) - amt) < 0.011) && Math.abs(daysBetween(p.date, x.date)) <= 10);
+  const invs = S.invoices.filter(i => invBalance(i) > 0.004 && invBalance(i) - amt > -0.011 && i.date <= addDays(x.date, 3))
+    .map(i => ({i, exact:Math.abs(invBalance(i) - amt) < 0.011, who:!!((mc && i.customerId === mc) || sqNameHit(byId("customers", i.customerId), x.name))})).filter(o => o.exact || o.who)
+    .sort((a, b) => (b.exact - a.exact) || (b.who - a.who) || (a.i.date < b.i.date ? -1 : 1)).slice(0, 6);
+  return {amt, pays, invs}; }
+function sqGuess(o){ if (o.pays.length === 1) return "match:" + o.pays[0].id; const ex = o.invs.filter(v => v.exact), exw = ex.filter(v => v.who);
+  if (exw.length === 1) return "pay:" + exw[0].i.id; if (ex.length === 1) return "pay:" + ex[0].i.id; return "skip"; }
+function sqPanel(){ const L = UI.sq || [], fresh = L.filter(x => !sqDone(sqKey(x))), T = k => r2(L.reduce((s, x) => s + x[k], 0)), used = new Set();
+  if (!L.length) return '<p class="notice">No card payments found in that file. Make sure it is the <b>Transactions CSV</b> from Square, not the Sales Summary.</p>';
+  return `<p><b>${L.length} Square payment${L.length === 1 ? "" : "s"}</b>, ${money(T("coll"))} collected · ${money(T("tip"))} in tips · ${money(T("fee"))} in Square fees · ${money(T("net"))} paid out to you. ${L.length - fresh.length ? `${L.length - fresh.length} already in your books.` : ""}</p>
+  <p class="small muted">Check what each one goes to, then press Save. "Skip" leaves it out. Nothing changes until you save.</p>
+  <div class="list">${L.map((x, k) => { const done = sqDone(sqKey(x)); if (done) return `<div class="item" style="opacity:.6"><div><div class="t">${fmtDate(x.date)} · ${esc(x.name || "Square")} · ${money(x.coll)}</div><div class="s">✓ Already in your books</div></div></div>`;
+    const o = sqOptions(x); let g = sqGuess(o); if (used.has(g)) g = "skip"; if (g !== "skip") used.add(g);
+    const op = [...o.pays.map(p => [`match:${p.id}`, `Payment I already entered: ${custName(p.customerId)}, ${fmtDate(p.date)}, ${money(payGross(p))} (adds the fee${x.tip ? " and tip" : ""})`]),
+      ...o.invs.map(v => [`pay:${v.i.id}`, `Pays invoice #${v.i.num}, ${custName(v.i.customerId)} (open ${money(invBalance(v.i))})${v.exact ? "" : " · part payment"}`]),
+      ["sale", "A sale with no invoice (makes a paid invoice for it)"], ["skip", "Skip"]];
+    return `<div class="item" style="display:block"><div class="t">${fmtDate(x.date)} · ${esc(x.name || "No name")} · <b>${money(x.coll)}</b></div>
+      <div class="s">${x.tip ? `Tip ${money(x.tip)} · ` : ""}Square fee ${money(x.fee)} · to your bank ${money(x.net)}${x.desc ? " · " + esc(x.desc.slice(0, 60)) : ""}</div>
+      <select data-sqpick="${k}" aria-label="What this payment is for" style="margin-top:6px;width:100%">${opts(op, g)}</select></div>`; }).join("")}</div>
+  ${fresh.length ? `<div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button type="button" class="btn primary" data-act="sqApply">Save to my books</button></div>` : ""}`; }
+function sqImportForm(){ UI.sq = null;
+  openSheet("Bring in Square payments", `<div data-sqbox><p style="margin-top:0">This fills in each card payment's <b>Square fee</b> and <b>tip</b>, and marks the right invoices paid.</p>
+  <ol style="padding-left:20px;margin:0 0 12px"><li>Open <a href="https://squareup.com/dashboard/sales/transactions" target="_blank" rel="noopener noreferrer">Square Dashboard → Transactions</a> (on a phone, open it in Safari).</li><li>Pick the dates (for example, last month).</li><li>Press <b>Export</b>, then <b>Transactions CSV</b>.</li><li>Choose that file here:</li></ol>
+  <label class="f full"><input type="file" accept=".csv,text/csv,text/comma-separated-values" data-act-change="sqFile"></label>
+  <p class="small muted">Already brought in? Running the same file again is safe: anything already in your books is skipped.</p><div data-sqres></div></div>`, true); }
+async function sqLoad(inp){ const file = inp.files && inp.files[0], box = $("#sheetBody [data-sqres]"); if (!file || !box) return;
+  let rows = null; try { rows = sqParse(await file.text()); } catch(e) {}
+  if (!rows) { box.innerHTML = '<p class="notice">That doesn\'t look like Square\'s Transactions CSV. In Square, use Transactions → Export → <b>Transactions CSV</b>.</p>'; return; }
+  UI.sq = rows.sort((a, b) => a.date < b.date ? -1 : 1); box.innerHTML = sqPanel(); }
+async function sqSave(){ const L = UI.sq || [], picks = {}; $$("#sheetBody [data-sqpick]").forEach(s => picks[s.dataset.sqpick] = s.value);
+  const map = {...(S.company.sqCust || {})}; let tipA = "", made = 0, upd = 0, sales = 0, skipped = 0, nextNum = null;
+  for (let k = 0; k < L.length; k++) { const x = L[k], pick = picks[k] || "skip", key = sqKey(x); if (pick === "skip" || sqDone(key)) { if (pick !== "skip") skipped++; continue; }
+    const amt = r2(x.coll - x.tip); if (x.tip > 0 && !tipA) tipA = await ensureTipAcct();
+    const extra = {fee:x.fee, feeAcct:x.fee ? feeAcct() : "", tip:x.tip, tipAcct:x.tip ? tipA : "", sqId:key};
+    if (pick.startsWith("match:")) { const p = byId("payments", pick.slice(6)); if (!p) { skipped++; continue; }
+      const inside = x.tip && !(+p.tip) && Math.abs(payGross(p) - x.coll) < 0.011; await put("payments", {...clone(p), ...extra, tip:inside ? 0 : x.tip, tipAcct:inside ? "" : extra.tipAcct}); upd++; if (x.scid && p.customerId) map[x.scid] = p.customerId; continue; }
+    if (pick.startsWith("pay:")) { const inv = byId("invoices", pick.slice(4)); if (!inv || amt - invBalance(inv) > 0.011) { skipped++; continue; }
+      await put("payments", {customerId:inv.customerId, date:x.date, method:"Square", ref:x.pid ? "Square " + x.pid.slice(0, 8) : "Square", depositTo:SYS.CHK, applied:[{invoiceId:inv.id, amount:Math.min(amt, invBalance(inv))}], ...extra}); made++; if (x.scid) map[x.scid] = inv.customerId; continue; }
+    if (pick === "sale") { let cid = map[x.scid] || (S.customers.find(c => x.name && c.name.toLowerCase() === x.name.toLowerCase()) || {}).id;
+      if (!cid) { const w = S.customers.find(c => c.name === "Square sales (walk-in)"); cid = w ? w.id : await put("customers", {name:"Square sales (walk-in)", status:"active", terms:"Due on receipt", notes:[]}); }
+      const base = r2(amt - x.tax), co = coRate(), rate = !x.tax ? 0 : Math.abs(r2(base * co / 100) - x.tax) < 0.02 ? co : Math.round(x.tax / base * 100000) / 1000;
+      const num = nextNum == null ? nextInvNum() : String(nextNum); nextNum = +num + 1;
+      const inv = {customerId:cid, num, date:x.date, due:x.date, terms:"Due on receipt", taxRate:rate, taxParts:rate && Math.abs(rate - partsRate(S.company.taxParts)) < 0.0005 ? clone(S.company.taxParts || []) : [], lines:[{desc:x.desc || "Square sale", qty:1, rate:base, taxable:!!x.tax}], memo:"Paid by card through Square.", jobStatus:"done", sqId:key};
+      const iid = await put("invoices", inv), tot = invTotals(inv).total;
+      await put("payments", {customerId:cid, date:x.date, method:"Square", ref:x.pid ? "Square " + x.pid.slice(0, 8) : "Square", depositTo:SYS.CHK, applied:[{invoiceId:iid, amount:tot}], ...extra}); sales++; continue; }
+  }
+  const pt = {sqCust:map}; if (nextNum != null && nextNum > +(S.company.nextInvoice || 0)) pt.nextInvoice = nextNum; await saveCompany(pt);
+  closeSheet(); toast([made && `${made} invoice payment${made === 1 ? "" : "s"} recorded`, upd && `${upd} payment${upd === 1 ? "" : "s"} updated with fees`, sales && `${sales} sale${sales === 1 ? "" : "s"} added`, skipped && `${skipped} skipped (already paid or changed)`].filter(Boolean).join(" · ") || "Nothing to save"); render(); }
 function duetSettingsPanel(){ if (!GAuth.configured()) return ""; const on = GAuth.valid(), last = DCL.lastAt(), off = DCL.sheetsOff(), bad = (() => { try { return localStorage.getItem("aub-dclErr") || ""; } catch(e) { return ""; } })();
   return `<section class="panel" data-dclpanel style="margin-bottom:18px"><h2 style="margin-bottom:8px">Duet (your AI assistant)</h2>
   <p style="margin-top:0">Duet can only see Google Sheets in your normal Google Drive. These two sheets are how it works with the app. Nothing here goes into the public app code.</p>
@@ -2106,10 +2172,10 @@ VIEWS.estimate = id => {
 };
 VIEWS.payments = () => {
   const rows = S.payments.slice().sort((a, b) => a.date < b.date ? 1 : -1);
-  return `<div class="pagehead"><div><h1>Sales</h1></div><div class="actions"><button class="btn primary" data-act="receivePayment">Receive payment</button></div></div>
+  return `<div class="pagehead"><div><h1>Sales</h1></div><div class="actions"><button class="btn primary" data-act="receivePayment">Receive payment</button><button class="btn" data-act="sqImport">Bring in Square payments</button></div></div>
   ${salesSeg("payments")}
   <div class="panel"><div class="tbl"><table><thead><tr><th>Date</th><th>Customer</th><th>Method</th><th>Applied to</th><th>Deposited to</th><th class="num">Amount</th></tr></thead><tbody>
-  ${rows.map(p => `<tr class="click" data-act="editPayment" data-id="${p.id}"><td>${fmtDate(p.date)}</td><td>${esc(custName(p.customerId))}</td><td>${esc(p.method || "")}${p.ref ? " #" + esc(p.ref) : ""}</td><td>${(p.applied || []).map(a => "#" + esc(byId("invoices", a.invoiceId)?.num || "?")).join(", ")}</td><td>${esc(acctName(p.depositTo))}</td><td class="num">${money((p.applied || []).reduce((s, a) => s + (+a.amount || 0), 0))}</td></tr>`).join("") || `<tr><td colspan="6">${empty("No payments received yet.")}</td></tr>`}
+  ${rows.map(p => `<tr class="click" data-act="editPayment" data-id="${p.id}"><td>${fmtDate(p.date)}</td><td>${esc(custName(p.customerId))}</td><td>${esc(p.method || "")}${p.ref ? " #" + esc(p.ref) : ""}</td><td>${(p.applied || []).map(a => "#" + esc(byId("invoices", a.invoiceId)?.num || "?")).join(", ")}</td><td>${esc(acctName(p.depositTo))}</td><td class="num">${money((p.applied || []).reduce((s, a) => s + (+a.amount || 0), 0))}${+p.tip ? `<div class="small muted">+ ${money(p.tip)} tip</div>` : ""}${+p.fee ? `<div class="small muted">− ${money(p.fee)} fee</div>` : ""}</td></tr>`).join("") || `<tr><td colspan="6">${empty("No payments received yet.")}</td></tr>`}
   </tbody></table></div></div>`;
 };
 
@@ -2405,6 +2471,7 @@ VIEWS.vendor = id => { const v = byId("vendors", id);
 async function saveVNotes(id, quiet){ const v = byId("vendors", id), ta = document.querySelector(`[data-vnotes="${id}"]`); if (!v || !ta) return; const memo = ta.value; if (memo === (v.memo || "")) { if (!quiet) toast("Notes saved"); return; }
   await put("vendors", {...clone(v), memo, memoAt:Date.now()}); if (!quiet) toast("Notes saved"); }
 document.addEventListener("change", e => { const t = e.target; if (t && t.dataset && t.dataset.vnotes) saveVNotes(t.dataset.vnotes, true); }, true);
+document.addEventListener("change", e => { const t = e.target; if (t && t.dataset && t.dataset.actChange === "sqFile") sqLoad(t); });
 VIEWS.vendors = () => { const q = String(UI.q.vend || "").trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
   const hay = v => [v.name, v.contact, v.email, v.phone, v.accountNo, v.login, v.memo, (v.contacts || []).map(x => x.name + " " + x.email + " " + (x.role || "")).join(" ")].join(" ").toLowerCase();
   const rows = S.vendors.slice().sort(byName).filter(v => words.every(w => hay(v).includes(w)));
@@ -3041,7 +3108,7 @@ const linkedKeys = acct => new Set(S.banktx.filter(t => t.link && (!acct || t.ac
 /* ----- card processor fees (Square etc. keep a cut before paying out) ----- */
 const FEE_METHOD_RX = /square|card|paypal|venmo|stripe/i, PAYOUT_RX = /square|\bsq\s?\*|\bsq\d|paypal|venmo|stripe/i;
 function feeAcct(){ const m = S.accounts.find(a => a.type === "expense" && !a.inactive && /merchant|processing/i.test(a.name)); if (m) return m.id; return byId("accounts", "a6100") ? "a6100" : (S.accounts.find(a => a.type === "expense" && /fee|merchant|processing/i.test(a.name)) || {}).id || SYS.MISC; }
-const payGross = p => r2((p.applied || []).reduce((s2, a) => s2 + (+a.amount || 0), 0));
+const payGross = p => r2((p.applied || []).reduce((s2, a) => s2 + (+a.amount || 0), 0) + (+p.tip || 0));
 function feeOK(gross, net){ const d = r2(gross - net); return net > 0 && d > 0.004 && d <= gross * 0.045 + 0.5; }
 function feeCands(t){ if (!(t.amount > 0) || byId("accounts", t.acct)?.type !== "bank") return {pays:[], invs:[]};
   const used = linkedKeys(t.acct), payout = PAYOUT_RX.test(t.desc || "");
@@ -5157,10 +5224,11 @@ function paymentForm(p, customerId, invoiceId){ const isNew = !p || !p.id;
   <label class="f">Check / ref no.<input name="ref" value="${esc(p.ref)}"></label>
   <label class="f full">Deposit to<select name="depositTo">${acctOpts(p.depositTo, a => ["bank","ocasset"].includes(a.type) && a.id !== SYS.INV)}</select></label>
   </div><h3 style="margin:18px 0 6px">Apply to invoices</h3><div id="applyList"></div><div class="totals" id="payTotal"></div>
+  <div class="fields" style="margin-top:10px"><label class="f">Tip <span class="small muted">(optional, if they added one)</span><input name="tip" type="number" step="0.01" min="0" inputmode="decimal" value="${+p.tip ? esc(p.tip) : ""}" placeholder="0.00" data-act-input="payTip"></label></div>
   <div class="fields" data-feebox ${FEE_METHOD_RX.test(p.method || "") || +p.fee ? "" : "hidden"} style="margin-top:12px">
     <label class="f">Fee they kept<input name="fee" type="number" step="0.01" min="0" inputmode="decimal" value="${+p.fee ? esc(p.fee) : ""}" placeholder="0.00" data-act-input="payFee"></label>
     <label class="f">Amount that reached the bank<input name="net" type="number" step="0.01" min="0" inputmode="decimal" placeholder="From your bank or Square" data-act-input="payNet"></label>
-    <p class="small muted full" style="margin:0">Square, card apps and PayPal take their cut before the money hits your bank. Type either box and the app works out the other. The invoice is still paid in full; the fee goes to ${esc(byId("accounts", feeAcct())?.name || "fees")}. Not sure yet? Leave it blank. When you bring in your bank statement the app spots the payout and fills in the fee for you.</p>
+    <p class="small muted full" style="margin:0">Square, card apps and PayPal take their cut before the money hits your bank. For Square, the easy way is <b>Sales → Payments → Bring in Square payments</b>. Type either box and the app works out the other. The invoice is still paid in full; the fee goes to ${esc(byId("accounts", feeAcct())?.name || "fees")}. Not sure yet? Leave it blank. When you bring in your bank statement the app spots the payout and fills in the fee for you.</p>
   </div>
   ${foot(isNew ? null : {act:"delPayment", id:p.id}, "Save payment")}</form>`);
   payTotal();
@@ -5172,8 +5240,9 @@ function fillApply(p){ const box = $("#applyList"); if (!box) return; const f = 
   box.innerHTML = list.length ? `<div class="tbl"><table><thead><tr><th></th><th>Invoice</th><th>Due</th><th class="num">Open</th><th class="num">Payment</th></tr></thead><tbody>${list.map(i => { const open = invBalance(i, p?.id), a = applied[i.id]; return `<tr><td><input type="checkbox" data-act-change="applyCheck" data-open="${open}" ${a ? "checked" : ""} aria-label="Apply to invoice ${esc(i.num)}"></td><td>#${esc(i.num)}</td><td>${dueStr(i)}</td><td class="num">${money(open)}</td><td class="num"><input type="number" step="0.01" min="0" data-inv="${i.id}" value="${a ? r2(a) : ""}" style="width:110px;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)" aria-label="Payment amount"></td></tr>`; }).join("")}</tbody></table></div>`
     : '<p class="muted">This customer has no unpaid invoices.</p>';
   payTotal(); }
-function payTotal(){ const t = $$("#applyList [data-inv]").reduce((s, i) => s + (+i.value || 0), 0); const b = $("#payTotal"); if (!b) return; b.innerHTML = `<div class="grand"><span>Amount received</span><span>${money(t)}</span></div>`;
-  const f = b.closest("form"), fe = f && f.elements.fee, ne = f && f.elements.net; if (fe && ne && document.activeElement !== ne) ne.value = +fe.value ? r2(t - (+fe.value)).toFixed(2) : ""; }
+function payTotal(){ const inv = $$("#applyList [data-inv]").reduce((s, i) => s + (+i.value || 0), 0); const b = $("#payTotal"); if (!b) return; const f0 = b.closest("form"), tip = f0 && f0.elements.tip ? r2(+f0.elements.tip.value || 0) : 0, t = r2(inv + tip);
+  b.innerHTML = (tip ? `<div><span>Invoices</span><span>${money(inv)}</span></div><div><span>Tip</span><span>${money(tip)}</span></div>` : "") + `<div class="grand"><span>Amount received</span><span>${money(t)}</span></div>`;
+  const f = f0, fe = f && f.elements.fee, ne = f && f.elements.net; if (fe && ne && document.activeElement !== ne) ne.value = +fe.value ? r2(t - (+fe.value)).toFixed(2) : ""; }
 
 function payBillsForm(vendorId){
   const open = S.bills.filter(b => billBalance(b) > 0.004).sort((a, b) => (a.due || a.date) < (b.due || b.date) ? -1 : 1);
@@ -5370,11 +5439,12 @@ const FORMS = {
   async payment(f){ const applied = $$("#applyList [data-inv]", f).map(i => ({invoiceId:i.dataset.inv, amount:r2(+i.value || 0)})).filter(a => a.amount > 0);
     if (!applied.length) return formErr(f, "Enter an amount on at least one invoice.");
     const id = f.dataset.id; for (const a of applied) { const inv = byId("invoices", a.invoiceId); if (a.amount - invBalance(inv, id) > 0.004) return formErr(f, "The payment on #" + inv.num + " is more than its open balance of " + money(invBalance(inv, id)) + "."); }
-    const gross = r2(applied.reduce((s, a) => s + a.amount, 0)), fee = f.elements.fee && !f.querySelector("[data-feebox]").hidden ? r2(+f.elements.fee.value || 0) : 0;
+    const tip = f.elements.tip ? r2(+f.elements.tip.value || 0) : 0, gross = r2(applied.reduce((s, a) => s + a.amount, 0) + tip), fee = f.elements.fee && !f.querySelector("[data-feebox]").hidden ? r2(+f.elements.fee.value || 0) : 0;
+    if (tip < 0) return formErr(f, "The tip can't be less than zero.");
     if (fee < 0 || fee >= gross) return formErr(f, "The fee has to be less than the amount received.");
-    const old = id ? byId("payments", id) : null;
-    await put("payments", {...(old ? clone(old) : {}), id:id || undefined, customerId:val(f, "customerId"), date:val(f, "date"), method:val(f, "method"), ref:val(f, "ref"), depositTo:val(f, "depositTo"), applied, fee, feeAcct:fee ? (old && old.feeAcct || feeAcct()) : ""});
-    toast("Payment of " + money(gross) + " recorded" + (fee ? " · " + money(fee) + " fee, " + money(r2(gross - fee)) + " to the bank" : "")); },
+    const old = id ? byId("payments", id) : null, tipA = tip ? (old && old.tipAcct && byId("accounts", old.tipAcct) ? old.tipAcct : await ensureTipAcct()) : "";
+    await put("payments", {...(old ? clone(old) : {}), id:id || undefined, customerId:val(f, "customerId"), date:val(f, "date"), method:val(f, "method"), ref:val(f, "ref"), depositTo:val(f, "depositTo"), applied, tip, tipAcct:tipA, fee, feeAcct:fee ? (old && old.feeAcct || feeAcct()) : ""});
+    toast("Payment of " + money(gross) + " recorded" + (tip ? " (incl. " + money(tip) + " tip)" : "") + (fee ? " · " + money(fee) + " fee, " + money(r2(gross - fee)) + " to the bank" : "")); },
   async paybills(f){ const picks = $$("[data-bill]", f).map(i => ({billId:i.dataset.bill, amount:r2(+i.value || 0)})).filter(a => a.amount > 0);
     if (!picks.length) return formErr(f, "Enter an amount on at least one bill.");
     for (const a of picks) { const b = byId("bills", a.billId); if (a.amount - billBalance(b) > 0.004) return formErr(f, "One payment is more than the bill's open balance."); }
@@ -5783,6 +5853,8 @@ const ACT = {
   async recSync(){ if (!GAuth.valid()) { toast("Connect Google first."); return; } toast("Saving your records to Google Drive…"); const n = await REC.sync(); toast(n === null ? "Couldn't save. Check your connection, or tap Allow backups." : n ? `Updated ${n} file${n === 1 ? "" : "s"}` : "Everything was already up to date"); render(); },
   recZip(){ REC.zip(); },
   docAdd(el){ pickDoc(el.dataset.col, el.dataset.id); },
+  sqImport(){ sqImportForm(); },
+  async sqApply(){ await sqSave(); },
   async taxSumDl(){ const txt = taxSummaryText(), y = todayISO().slice(0, 4); saveFile(`Awards-USA-tax-summary-${y}.md`, new TextEncoder().encode(txt));
     if (GAuth.valid()) { const ok = await TAXSUM.save(true); toast(ok ? "Saved to your downloads and to Google Drive" : "Saved to your downloads. Google Drive copy didn't update."); render(); } else toast("Saved. Attach it in a chat with Claude."); },
   async dclSetup(){ if (!GAuth.valid()) { toast("Connect Google first (top of the screen), then tap this again."); return; } toast("Making Duet's customer list…");
@@ -6138,7 +6210,8 @@ document.addEventListener("input", e => {
   if (t.dataset && t.dataset.actInput === "spendPayee") { spendLast(); return; }
   if (t.dataset && t.dataset.actInput === "spendLeft") { spendLeft(t.closest("form")); return; }
   if (t.dataset && t.dataset.actInput === "taxPaidAmt") { taxPaidLeft(t.closest("form")); return; }
-  if (t.dataset && (t.dataset.actInput === "payFee" || t.dataset.actInput === "payNet")) { const f = t.closest("form"), gross = $$("#applyList [data-inv]", f).reduce((s2, i) => s2 + (+i.value || 0), 0);
+  if (t.dataset && t.dataset.actInput === "payTip") { payTotal(); return; }
+  if (t.dataset && (t.dataset.actInput === "payFee" || t.dataset.actInput === "payNet")) { const f = t.closest("form"), gross = $$("#applyList [data-inv]", f).reduce((s2, i) => s2 + (+i.value || 0), 0) + (f.elements.tip ? +f.elements.tip.value || 0 : 0);
     if (t.dataset.actInput === "payFee") f.elements.net.value = t.value !== "" ? r2(gross - (+t.value || 0)).toFixed(2) : "";
     else f.elements.fee.value = t.value !== "" && gross ? r2(gross - (+t.value || 0)).toFixed(2) : ""; return; }
   if (t.dataset && t.dataset.kitQty !== undefined) { kitSum(t.closest("form")); return; }

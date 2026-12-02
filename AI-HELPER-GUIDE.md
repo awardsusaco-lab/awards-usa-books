@@ -66,3 +66,9 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - Set on the customer, not per product: `customer.outOfState` (true/false) and `customer.oosState` (e.g. "WY").
 - When an invoice or estimate is saved for that customer, it gets `oos:"WY"` and `taxRate:0`; `invTotals()` charges no tax when `oos` is set. Old invoices keep the setting they were saved with.
 - Returns: out-of-state sales go on DR 0100 Schedule A line 2 and the Lakewood "delivered outside Lakewood" deduction. Proof of shipping attaches to the invoice (Drive folder `<year>/Shipping proof`).
+
+## Square payments, fees and tips
+- A payment can carry `tip` (booked to the "Tips received" income account, id `a4095` unless an income account with "tip" in its name exists) and `fee` (card processing expense). Bank gets invoices + tip − fee.
+- Sales → Payments → "Bring in Square payments" reads Square's **Transactions CSV** (Dashboard → Transactions → Export → Transactions CSV). Each row is matched to an invoice or an already-entered payment, and Parker confirms before saving. Imported payments store `sqId` (Square Payment ID) so re-importing the same file adds nothing.
+- `S.company.sqCust` maps Square customer IDs to app customer IDs. Square sales with no invoice become a paid invoice under "Square sales (walk-in)" (or the matched customer).
+- Don't put Square customer names or emails into the repo.
