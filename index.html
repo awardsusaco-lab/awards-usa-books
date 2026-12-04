@@ -763,6 +763,17 @@ main,#main{min-width:0}
 .cc-stmt>summary{list-style:none;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 2px;cursor:pointer}.cc-stmt>summary::-webkit-details-marker{display:none}
 .cc-st,.cc-amt{display:flex;flex-direction:column}.cc-amt{text-align:right}.cc-lock{font-size:18px;text-align:center}.cc-body{padding:0 2px 12px 38px}
 @media (max-width:860px){.cc-body{padding-left:2px}.cc-owed b{font-size:30px}.cc-btns{width:100%}.cc-btns .btn{flex:1}.cc-row{grid-template-columns:52px 1fr 18px auto;font-size:14px}}
+/* pay checklist + typing */
+.pb-q{display:flex;align-items:center;gap:8px;font-weight:700;margin:4px 0 8px}.pb-q span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--primary);color:var(--primary-ink);font-size:12.5px}
+.pb-row{display:grid;grid-template-columns:28px 1fr 110px;gap:6px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);opacity:.62}.pb-row.on{opacity:1}
+.pb-tick input{width:22px;height:22px}.pb-main{display:flex;flex-direction:column;min-width:0}.pb-main b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb-amt{text-align:right;width:100%}.pb-row>.ss{grid-column:2/-1}.pb-amt.ro{font-weight:600}.pb-cat{grid-column:2/-1;width:100%}.pb-cat.sugg{border-color:var(--brass,#a07a2f) !important}.pb-sg{grid-column:2/-1;color:var(--brass,#a07a2f)}.pb-x{grid-column:3;justify-self:end}
+.pb-newf{display:grid;grid-template-columns:1fr 150px;gap:6px}.pb-add{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pb-bar{position:sticky;bottom:64px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.pb-bar div:first-child{display:flex;flex-direction:column}.pb-bar span{font-size:12.5px;color:var(--muted)}
+.pb-bar.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,var(--surface))}.pb-bar.off .pb-msg{color:var(--bad,#b3261e);font-weight:600}.pb-bar.ok .pb-msg{color:var(--good);font-weight:600}
+.ct-row{display:grid;grid-template-columns:1fr 120px 150px 1.1fr 28px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ct-row input,.ct-row select{width:100%}.ct-dup{grid-column:1/-1;font-size:13px;color:var(--bad,#b3261e)}
+@media (max-width:860px){.ct-row{grid-template-columns:1fr 110px 28px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.ct-row [data-ctf=store]{grid-column:1}.ct-row [data-ctf=amt]{grid-column:2}.ct-row .ct-x{grid-column:3;grid-row:1}.ct-row [data-ctf=date]{grid-column:1/3}.ct-row [data-ctf=cat],.ct-row>.ss{grid-column:1/-1}
+ .pb-row{grid-template-columns:28px 1fr 96px}.pb-newf{grid-template-columns:1fr}.pb-bar{bottom:72px}}
 @media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
 @media (max-width:860px) and (prefers-reduced-motion:reduce){
   .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
@@ -1001,7 +1012,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "7cc66fedf6";
+const APP_BUILD = "7a7be152b7";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -2144,7 +2155,6 @@ function importCheck(parsed, acct){ const existing = new Set(S.banktx.map(t => t
     if (existing.has(t.id)) { skipped.push({t, why:"already imported"}); continue; }
     const same = mine.find(b => Math.abs(b.amount - t.amount) < 0.005 && (b.bal != null && t.bal != null ? Math.abs(b.bal - t.bal) < 0.005 && Math.abs(daysBetween(b.date, t.date)) <= 4 : Math.abs(daysBetween(b.date, t.date)) <= 3 && (t.shot || b.shot) && !(b.bal != null && t.bal != null)));
     if (same) { skipped.push({t, why:`same as the ${fmtDate(same.date)} line already in your books`}); continue; }
-    if (byId("accounts", acct)?.type === "ccard" && !(t.amount > 0)) { const lb = cardBlockFor(acct, t.date); if (lb && lb.locked) { skipped.push({t, why:`part of the statement you paid ${fmtDate(lb.to)}, which is locked`}); continue; } }
     t.flags = [];
     const k = mkey(t.desc), prev = [...mine, ...parsed.tx.filter(x => x !== t)].filter(b => Math.abs(b.amount - t.amount) < 0.005 && k && mkey(b.desc) === k && b.date < t.date && daysBetween(b.date, t.date) >= 20 && daysBetween(b.date, t.date) <= 40).sort((a, b) => a.date < b.date ? 1 : -1)[0];
     const close = k && [...mine, ...parsed.tx.filter(x => x !== t)].filter(b => Math.abs(b.amount - t.amount) < 0.005 && mkey(b.desc) === k && b.date !== t.date && Math.abs(daysBetween(b.date, t.date)) <= 7).sort((a, b) => Math.abs(daysBetween(a.date, t.date)) - Math.abs(daysBetween(b.date, t.date)))[0];
@@ -5539,7 +5549,7 @@ const FORMS = {
     if (!opt.lines && !opt.made && !opt.charges) return formErr(f, "Tick at least one thing to clear.");
     const n = await cardClearRun(acct, after, opt);
     openSheet("Cleared", `<p style="margin-top:0">Removed ${n} item${n === 1 ? "" : "s"} dated after ${after ? esc(fmtDate(after)) : "the start"}. You can bring the statement or screenshots in again, or type the charges again.</p><div class="formfoot"><button type="button" class="btn" data-act="cardClearUndo">Undo</button><button type="button" class="btn primary" data-act="closeSheet">Done</button></div>`); render(); return "keep"; },
-  async cardEntry(f){ if (!CE) return false; { const bad = [...f.querySelectorAll("input[type=date]")].map(i => i.value).filter(Boolean).find(d => { const lb = cardBlockFor(CE.card, d); return lb && lb.locked; }); if (bad) { const lb = cardBlockFor(CE.card, bad); return formErr(f, `${fmtDate(bad)} is in the statement you paid ${fmtDate(lb.to)}, which is locked. Unlock it on the Credit card page first.`); } } const card = CE.card, rows = [];
+  async cardEntry(f){ if (!CE) return false; const card = CE.card, rows = [];
     for (const bk of CE.buckets) for (const r of bk.rows) { const a = ceAmt(r.amt); if (!a) continue; if (!r.date) return formErr(f, "One of the " + ceLabel(bk.acct).split(" · ")[0] + " charges (" + money(a) + ") needs a date."); rows.push({acct:bk.acct, date:r.date, amt:a, where:(r.where || "").trim()}); }
     if (!rows.length) return formErr(f, "Type at least one charge (date and amount).");
     for (const r of rows) { const nm = r.where || ceLabel(r.acct).split(" · ")[0], v = S.vendors.find(x => (x.name || "").toLowerCase() === nm.toLowerCase());
@@ -7170,14 +7180,27 @@ function cardPayments(acct){ const g = new Map();
   S.banktx.filter(t => t.acct === acct && t.amount > 0.004 && t.status === "new").forEach(t => { if (!ps.some(p => Math.abs(p.amt - t.amount) < 0.01 && Math.abs(daysBetween(p.date, t.date)) <= 6)) ps.push({date:t.date, amt:t.amount, pending:true, txId:t.id}); });
   return ps.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); }
 const ccKey = (acct, d) => acct + "|" + d;
-function ccLocked(b){ const m = (S.company.cardLock || {})[ccKey(b.acct, b.to)]; if (m === "open") return false; if (m === "locked") return true; return !!(b.pay && !b.pay.pending && blockCount(b) > 0 && !needsCat(b).length); }
+function ccPayRec(p){ return p && p.src === "Check" ? byId("expenses", p.srcId) : null; }
+function ccPayBal(acct, p){ const t = p.pending ? byId("banktx", p.txId) : S.banktx.find(x => x.acct === acct && x.amount > 0 && x.link && x.link.srcId === p.srcId); return t && t.bal != null ? +t.bal : null; }
+function ccIsCarry(r){ return r.src === "Journal entry" && !!(byId("journals", r.srcId) || {}).ccCarryFor; }
 function cardBlocks(acct){ const pays = cardPayments(acct), payIds = new Set(pays.filter(p => p.srcId).map(p => p.src + ":" + p.srcId));
-  const rows = cardRows(acct).filter(r => !payIds.has(r.src + ":" + r.srcId)), pend = S.banktx.filter(t => t.acct === acct && t.status === "new" && t.amount < 0);
-  const blocks = []; let prev = "";
-  for (const p of pays) { const b = {acct, from:prev, to:p.date, pay:p, rows:rows.filter(r => r.date > prev && r.date <= p.date), pend:pend.filter(t => t.date > prev && t.date <= p.date)}; b.locked = ccLocked(b); blocks.push(b); prev = p.date; }
-  const open = {acct, from:prev, to:"", pay:null, locked:false, rows:rows.filter(r => r.date > prev), pend:pend.filter(t => t.date > prev)};
+  const rows = cardRows(acct).filter(r => !payIds.has(r.src + ":" + r.srcId) && !ccIsCarry(r)), pend = S.banktx.filter(t => t.acct === acct && t.status === "new" && t.amount < 0);
+  const rk = r => r.src + ":" + r.srcId, taken = new Set(), expl = new Map();
+  for (const p of pays) { const e = ccPayRec(p); if (e && Array.isArray(e.ccCovers)) { const L = rows.filter(r => r.src === "Card charge" && e.ccCovers.includes(r.srcId) && !taken.has(rk(r))); L.forEach(r => taken.add(rk(r))); expl.set(p, {rows:L, carry:r2(+e.ccCarry || 0)}); } }
+  const blocks = [];
+  for (const p of pays) { let b;
+    if (expl.has(p)) { const x = expl.get(p); b = {acct, to:p.date, pay:p, rows:x.rows, pend:[], carry:x.carry, explicit:true}; }
+    else { const items = [...rows.filter(r => !taken.has(rk(r)) && r.date <= p.date).map(r => ({k:rk(r), d:r.date, a:r.charge, r})), ...pend.filter(t => !taken.has("t:" + t.id) && t.date <= p.date).map(t => ({k:"t:" + t.id, d:t.date, a:-t.amount, t}))]
+        .sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
+      let keep = items.length; const tot = r2(items.reduce((s, i) => s + i.a, 0)), bal = ccPayBal(acct, p);
+      if (bal != null && bal > 0.004) { let s = 0; for (let n = 1; n <= items.length; n++) { s = r2(s + items[items.length - n].a); if (Math.abs(s - bal) < 0.01) { keep = items.length - n; break; } if (s > bal + 0.01) break; } }
+      else if (Math.abs(tot - p.amt) > 0.009) { let s = tot; for (let n = 1; n <= items.length; n++) { s = r2(s - items[items.length - n].a); if (Math.abs(s - p.amt) < 0.01) { keep = items.length - n; break; } if (s < p.amt - 0.01) break; } }
+      const K = items.slice(0, keep); K.forEach(i => taken.add(i.k)); b = {acct, to:p.date, pay:p, rows:K.filter(i => i.r).map(i => i.r), pend:K.filter(i => i.t).map(i => i.t), carry:0, explicit:false}; }
+    b.from = [...b.rows.map(r => r.date), ...b.pend.map(t => t.date)].sort()[0] || ""; b.locked = !p.pending; blocks.push(b); }
+  const open = {acct, from:"", to:"", pay:null, locked:false, rows:rows.filter(r => !taken.has(rk(r))), pend:pend.filter(t => !taken.has("t:" + t.id)), carry:0};
+  open.from = [...open.rows.map(r => r.date), ...open.pend.map(t => t.date)].sort()[0] || "";
   return {open, paid:blocks.reverse()}; }
-function cardBlockFor(acct, date){ const B = cardBlocks(acct).paid; return B.find(b => date > b.from && date <= b.to) || null; }
+function cardBlockOfExpense(acct, eid){ const B = cardBlocks(acct); return B.paid.find(b => (b.pay && b.pay.srcId === eid) || b.rows.some(r => r.srcId === eid)) || null; }
 function blockCats(b){ const m = new Map(), add = (k, v) => m.set(k, r2((m.get(k) || 0) + v));
   for (const r of b.rows) { const e = r.act === "editExpense" ? byId("expenses", r.srcId) : null;
     if (e && (e.lines || []).length) (e.lines || []).forEach(l => add(l.ref ? refName(l.ref) : "Not sorted yet", r2((+l.qty || 0) * (+l.rate || 0)) * (r.charge < 0 ? -1 : 1)));
@@ -7214,18 +7237,18 @@ function cardHubView(id){ const cards = cardAccts(); const acct = byId("accounts
   return `<div class="pagehead"><div><h1>Credit card</h1><p>${esc(a.name)}: one statement at a time. Paid statements lock so your records stay put.</p></div></div>
   ${cards.length > 1 ? `<nav class="seg" aria-label="Cards">${cards.map(x => `<a href="#/card/${x.id}" ${x.id === acct ? 'aria-current="page"' : ""}>${esc(x.name)}</a>`).join("")}</nav>` : ""}
   <section class="panel cc-top"><div class="cc-owed"><span>You owe${nf ? " (Navy Federal, " + fmtDate(nf.date).replace(/, \d{4}$/, "") + ")" : ""}</span><b>${money(nf ? nf.bal : owed)}</b>${nf && Math.abs(nf.bal - owed) > 0.01 ? `<span class="small muted">Your books show ${money(owed)}${need ? " until the charges below are sorted" : ""}.</span>` : ""}<span class="small muted">${last ? `Last paid ${money(last.pay.amt)} on ${fmtDate(last.to)}${last.pay.pending ? " (Navy Federal shows it; not in your books yet)" : ""}` : "No payment recorded yet"}</span>${(pp => pp ? `<button class="btn small primary" style="margin-top:8px;align-self:flex-start" data-act="ccRecordPay" data-tx="${pp.txId}">Record the ${money(pp.amt)} payment from ${fmtDate(pp.date)}</button>` : "")(B.paid.map(b => b.pay).find(p => p.pending))}</div>
-    <div class="cc-btns"><button class="btn primary" data-act="cardPay" data-id="${acct}">Pay card bill</button><button class="btn" data-act="ccImport" data-id="${acct}">Bring in charges</button></div>
-    <details class="cc-more"><summary>More</summary><div class="actions" style="margin-top:8px"><button class="btn small" data-act="cardEntry" data-id="${acct}">Type in charges by hand</button><button class="btn small" data-act="cardClear" data-id="${acct}">Start over since last payment</button>${lastClear() && lastClear().acct === acct ? `<button class="btn small" data-act="cardClearUndo">Undo the clear</button>` : ""}<a class="btn small" href="#/balance/${acct}">Balance against a statement</a></div></details></section>
-  <section class="panel cc-open"><div class="panel-head"><h2>Current statement</h2><span class="small muted">${o.from ? "Since " + fmtDate(o.from) : "All charges so far"}</span></div>
+    <div class="cc-btns"><button class="btn primary" data-act="cardPay" data-id="${acct}">Pay card bill</button><button class="btn" data-act="ccType" data-id="${acct}">Type in charges</button><button class="btn" data-act="ccImport" data-id="${acct}">Bring in charges</button></div>
+    <details class="cc-more"><summary>More</summary><div class="actions" style="margin-top:8px"><button class="btn small" data-act="cardClear" data-id="${acct}">Start over: clear the current statement</button>${lastClear() && lastClear().acct === acct ? `<button class="btn small" data-act="cardClearUndo">Undo the clear</button>` : ""}<a class="btn small" href="#/balance/${acct}">Balance against a statement</a></div></details></section>
+  <section class="panel cc-open"><div class="panel-head"><h2>Current statement</h2><span class="small muted">${last ? "Not covered by a payment yet" : "All charges so far"}</span></div>
     <div class="cc-stats"><div><b>${oc}</b><span>charge${oc === 1 ? "" : "s"}</span></div><div><b>${money(blockTotal(o))}</b><span>charged</span></div><div class="${need ? "warn" : "ok"}"><b>${need ? need : "✓"}</b><span>${need ? "to sort" : "all sorted"}</span></div></div>
     ${ccNeedsHTML(o)}
     ${o.rows.length ? `<details class="cc-sorted"><summary>See all charges in this statement (${o.rows.length})</summary>${blockCats({...o, pend:[]}).length ? `<div class="cc-tots">${blockCats({...o, pend:[]}).map(([k, v]) => `<div><span>${esc(k)}</span><b>${money(v)}</b></div>`).join("")}</div>` : ""}${ccItemRows(o, true)}</details>` : (oc ? "" : `<p class="small muted" style="margin:6px 0 0">Nothing new since your last payment. Tap <b>Bring in charges</b> when you have screenshots or a statement.</p>`)}
     ${oc ? `<div class="cc-foot"><button class="btn" data-act="ccCsv" data-id="${acct}" data-to="">Download this statement</button><button class="btn primary" data-act="cardPay" data-id="${acct}">Pay this bill</button></div>` : ""}</section>
   <section class="panel"><div class="panel-head"><h2>Paid statements</h2><span class="small muted">Tap one to see everything it paid for</span></div>
-    ${B.paid.length ? `<div class="cc-stmts">${B.paid.map(b => { const n = blockCount(b), cats = blockCats(b), nn = needsCat(b).length; return `<details class="cc-stmt" ${UI.ccOpen === ccKey(acct, b.to) ? "open" : ""} data-cckey="${esc(ccKey(acct, b.to))}"><summary><span class="cc-lock" title="${b.locked ? "Locked" : "Open for editing"}">${b.locked ? "🔒" : "✏️"}</span><span class="cc-st"><b>Paid ${fmtDate(b.to)}</b><span class="small muted">${n} charge${n === 1 ? "" : "s"}${b.from ? " · " + fmtDate(b.from).replace(/, \d{4}$/, "") + "–" + fmtDate(b.to).replace(/, \d{4}$/, "") : ""}${nn ? ` · <span style="color:var(--bad,#b3261e)">${nn} not sorted</span>` : ""}</span></span><span class="cc-amt"><b>${money(b.pay.amt)}</b><span class="small muted">charged ${money(blockTotal(b))}</span></span></summary>
+    ${B.paid.length ? `<div class="cc-stmts">${B.paid.map(b => { const n = blockCount(b), cats = blockCats(b).concat(b.carry ? [["Balance from before tracking", b.carry]] : []), nn = needsCat(b).length; return `<details class="cc-stmt" ${UI.ccOpen === ccKey(acct, b.to) ? "open" : ""} data-cckey="${esc(ccKey(acct, b.to))}"><summary><span class="cc-lock" title="${b.locked ? "Locked" : "Open for editing"}">${b.locked ? "🔒" : "✏️"}</span><span class="cc-st"><b>Paid ${fmtDate(b.to)}</b><span class="small muted">${n} charge${n === 1 ? "" : "s"}${b.from ? " · " + fmtDate(b.from).replace(/, \d{4}$/, "") + "–" + fmtDate(b.to).replace(/, \d{4}$/, "") : ""}${b.pay.pending ? " · not recorded yet" : ""}${nn ? ` · <span style="color:var(--bad,#b3261e)">${nn} not sorted</span>` : ""}</span></span><span class="cc-amt"><b>${money(b.pay.amt)}</b><span class="small muted">charged ${money(blockTotal(b))}</span></span></summary>
       <div class="cc-body">${cats.length ? `<div class="cc-tots">${cats.map(([k, v]) => `<div><span>${esc(k)}</span><b>${money(v)}</b></div>`).join("")}</div>` : ""}
       ${b.locked ? "" : ccNeedsHTML(b)}${ccItemRows(b, !b.locked)}
-      <div class="cc-foot">${b.locked ? `<button class="btn" data-act="ccLock" data-id="${acct}" data-to="${b.to}" data-v="0">Edit this statement</button>` : `<button class="btn primary" data-act="ccLock" data-id="${acct}" data-to="${b.to}" data-v="1">Done, lock it</button>`}<button class="btn" data-act="ccCsv" data-id="${acct}" data-to="${b.to}">Download for taxes</button></div></div></details>`; }).join("")}</div>` : `<p class="small muted" style="margin:0">When you pay the card, the charges it covered become a paid statement here and lock.</p>`}</section>
+      <div class="cc-foot">${b.pay.pending ? `<button class="btn primary" data-act="ccRecordPay" data-tx="${b.pay.txId}">Record this payment</button>` : ccPayRec(b.pay) ? `<button class="btn" data-act="ccEditStmt" data-id="${acct}" data-pay="${b.pay.srcId}">Edit this statement</button>` : ""}<button class="btn" data-act="ccCsv" data-id="${acct}" data-to="${b.to}">Download for taxes</button></div></div></details>`; }).join("")}</div>` : `<p class="small muted" style="margin:0">When you pay the card, the charges it covered become a paid statement here and lock.</p>`}</section>
   <details class="panel cc-year"><summary><b>${y} by category</b> <span class="small muted">everything on this card this year</span></summary>${(s => s.length ? `<div class="cc-tots" style="margin-top:10px">${s.map(([k, v]) => `<div><span>${esc(k)}</span><b>${money(v)}</b></div>`).join("")}</div>` : '<p class="small muted">Nothing yet this year.</p>')(cardSpend(acct, y + "-01-01", todayISO()))}</details>`; }
 VIEWS.card = cardHubView;
 ACT.ccImport = el => { UI.bankAcct = el.dataset.id; $("#bankFile").click(); };
@@ -7235,10 +7258,10 @@ ACT.ccAcceptAll = async el => { const acct = el.dataset.id, B = cardBlocks(acct)
   for (const x of L) { const sel = document.querySelector(`[data-card-cat][data-tx="${x.t.id}"]`), v = sel && sel.value && sel.value.startsWith("a:") ? sel.value.slice(2) : x.sg.rule.acct; await txCreate(byId("banktx", x.t.id), v, x.sg.rule.vendorId, x.t.desc, false); n++; }
   toast(`Sorted ${n} charge${n === 1 ? "" : "s"}`); render(); };
 { const ee = ACT.editExpense; ACT.editExpense = el => { const e = byId("expenses", el.dataset.id), a = e && byId("accounts", e.fromAcct), payTo = e && (e.lines || []).find(l => /^a:/.test(l.ref || "") && byId("accounts", l.ref.slice(2))?.type === "ccard");
-    const acct = a && a.type === "ccard" ? a.id : payTo ? payTo.ref.slice(2) : null, b = acct && e ? cardBlockFor(acct, e.date) : null;
+    const acct = a && a.type === "ccard" ? a.id : payTo ? payTo.ref.slice(2) : null, b = acct && e ? cardBlockOfExpense(acct, e.id) : null;
     if (b && b.locked) { openSheet("Locked: paid " + fmtDate(b.to), `<p style="margin-top:0">This ${a && a.type === "ccard" ? "charge" : "payment"} is part of the card statement you paid on <b>${fmtDate(b.to)}</b>, which is locked so your records stay the same.</p>
       <div class="list"><div class="item" style="cursor:default"><div><div class="t">${esc(e.vendorId ? vendName(e.vendorId) : e.payee || "")}</div><div class="s">${fmtDate(e.date)} · ${(e.lines || []).map(l => esc(refName(l.ref)) + " " + money((+l.qty || 0) * (+l.rate || 0))).join(", ")}</div></div><div class="r num">${money(linesTotal(e.lines))}</div></div></div>
-      <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Close</button><button type="button" class="btn primary" data-act="ccUnlockEdit" data-id="${e.id}" data-acct="${acct}" data-to="${b.to}">Unlock statement and edit</button></div>`); return; }
+      <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Close</button>${ccPayRec(b.pay) ? `<button type="button" class="btn primary" data-act="ccEditStmt" data-id="${acct}" data-pay="${b.pay.srcId}">Edit this statement</button>` : ""}</div>`); return; }
     return ee(el); };
   ACT.ccUnlockEdit = async el => { const m = {...(S.company.cardLock || {})}; m[ccKey(el.dataset.acct, el.dataset.to)] = "open"; await saveCompany({cardLock:m}); closeSheet(); toast("Statement unlocked. Lock it again on the Credit card page when you're done."); ee({dataset:{id:el.dataset.id}}); }; }
 document.addEventListener("toggle", e => { const d = e.target; if (d && d.matches && d.matches("details.cc-stmt")) { if (d.open) UI.ccOpen = d.dataset.cckey; else if (UI.ccOpen === d.dataset.cckey) UI.ccOpen = ""; } }, true);
@@ -7267,6 +7290,159 @@ async function savePayBill(card, from, date, amt, force){
   const ct = S.banktx.find(t => t.acct === card && t.status === "new" && Math.abs(t.amount - amt) < 0.01 && near(t)); if (ct) await put("banktx", {...clone(ct), status:"matched", link:{src:"Check", srcId:eid}, reviewedAt:Date.now()});
   const bt = S.banktx.find(t => t.acct === (from || SYS.CHK) && t.status === "new" && Math.abs(t.amount + amt) < 0.01 && near(t)); if (bt) await put("banktx", {...clone(bt), status:"matched", link:{src:"Check", srcId:eid}, reviewedAt:Date.now()});
   return {eid, paired:(ct ? 1 : 0) + (bt ? 1 : 0)}; }
+
+/* ======================= Pay card bill: a checklist that locks when saved ======================= */
+let PB = null;
+const ccStores = () => { const m = new Map(); S.expenses.forEach(e => { const n = e.vendorId ? vendName(e.vendorId) : e.payee; if (n && byId("accounts", e.fromAcct)?.type === "ccard") m.set(n.toLowerCase(), n); }); S.vendors.forEach(v => m.set(v.name.toLowerCase(), v.name)); return [...m.values()].sort((a, b) => a.localeCompare(b)); };
+function ccCatFor(store, date){ if (!store || store.trim().length < 3) return ""; const k = mkey(store); const past = k && S.expenses.filter(e => byId("accounts", e.fromAcct)?.type === "ccard" && (e.lines || []).length === 1 && String(e.lines[0].ref || "").startsWith("a:") && mkey(e.vendorId ? vendName(e.vendorId) : e.payee || "") === k).sort((a, b) => a.date < b.date ? 1 : -1)[0];
+  if (past && byId("accounts", past.lines[0].ref.slice(2))) return past.lines[0].ref; const l = learnedFor(store); if (l && byId("accounts", l.acct)) return "a:" + l.acct; const sc = smartCat({amount:-1, desc:store, date:date || todayISO(), acct:UI.cardAcct || ""}); return sc ? "a:" + sc.acct : ""; }
+function pbAutoTick(){ const amt = r2(+PB.amt || 0), L = PB.rows.filter(r => r.kind !== "carry" && !r.isNew).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  L.forEach(r => r.tick = !!PB.date && r.date <= PB.date); if (!(amt > 0)) return;
+  const T = L.filter(r => r.tick); let s = r2(T.reduce((x, r) => x + (+r.amt || 0), 0) + (PB.carryRow() || 0));
+  const left = PB.nf && PB.nf.bal != null ? +PB.nf.bal : null;
+  if (left != null && left > 0.004) { let k = 0; for (let i = T.length - 1; i >= 0; i--) { k = r2(k + (+T[i].amt || 0)); if (Math.abs(k - left) < 0.01) { for (let j = i; j < T.length; j++) T[j].tick = false; return; } if (k > left + 0.01) break; } }
+  if (s - amt > 0.009) { for (let i = T.length - 1; i >= 0; i--) { s = r2(s - (+T[i].amt || 0)); if (Math.abs(s - amt) < 0.01) { for (let j = i; j < T.length; j++) T[j].tick = false; break; } if (s < amt - 0.01) break; } } }
+function payBillForm(card, pre, editPay){ const cards = cardAccts(); if (!cards.length) { toast("Add your credit card under Chart of accounts first."); go("accounts"); return; }
+  card = byId("accounts", card)?.type === "ccard" ? card : (UI.cardAcct && byId("accounts", UI.cardAcct)?.type === "ccard" ? UI.cardAcct : cards[0].id);
+  const B = cardBlocks(card), pe = editPay ? byId("expenses", editPay) : null, eb = pe ? B.paid.find(b => b.pay && b.pay.srcId === pe.id) : null, nf = pe ? null : (pre || nfPendingPay(card));
+  const mk = (r, tick) => { const e = byId("expenses", r.srcId), ls = e ? (e.lines || []) : []; return {k:"e:" + r.srcId, kind:"exp", id:r.srcId, date:r.date, store:r.name || r.what || "Card charge", amt:r2(r.charge), amt0:r2(r.charge), cat:ls.length === 1 ? (ls[0].ref || "") : "", cat0:ls.length === 1 ? (ls[0].ref || "") : "", split:ls.length > 1, tick}; };
+  const mt = t => { const sg = txSuggest(t); return {k:"t:" + t.id, kind:"tx", id:t.id, date:t.date, store:t.desc || "Card charge", amt:r2(-t.amount), amt0:r2(-t.amount), cat:sg.rule && !t.dupWarn ? "a:" + sg.rule.acct : "", sugg:!!(sg.rule && !t.dupWarn), vendorId:sg.rule ? sg.rule.vendorId || "" : "", warn:t.dupWarn || "", tick:false}; };
+  const avail = [B.open, ...B.paid.filter(x => x.pay && x.pay.pending)];
+  const rows = [...(eb ? eb.rows.filter(r => r.src === "Card charge").map(r => mk(r, true)) : []), ...(eb ? eb.pend.map(t => ({...mt(t), tick:true})) : []), ...avail.flatMap(x => x.rows.filter(r => r.src === "Card charge").map(r => mk(r, false))), ...avail.flatMap(x => x.pend.map(mt))]
+    .sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+  const earlier = cardPayments(card).some(p => p.srcId && p.srcId !== (pe && pe.id) && !p.pending && (!pe || p.date < pe.date));
+  PB = {card, edit:pe ? pe.id : null, amt:pe ? r2(linesTotal(pe.lines)).toFixed(2) : nf ? r2(nf.amount).toFixed(2) : "", date:pe ? pe.date : nf ? nf.date : todayISO(), from:pe ? pe.fromAcct : SYS.CHK, nf, rows, earlier, touched:!!pe,
+    carryRow(){ const c = this.rows.find(r => r.kind === "carry"); return c && c.tick ? r2(+c.amt || 0) : 0; } };
+  if (pe && +pe.ccCarry) PB.rows.push({k:"carry", kind:"carry", amt:r2(+pe.ccCarry).toFixed(2), tick:true, date:"", store:"Balance from before I started tracking"});
+  if (!pe) pbAutoTick();
+  openSheet(pe ? "Edit statement paid " + fmtDate(pe.date) : "Pay card bill", `<form data-form="payBill" class="pb">
+   ${nf ? `<p class="notice" style="margin-top:0">Navy Federal shows a payment of <b>${money(nf.amount)}</b> on <b>${fmtDate(nf.date)}</b> that isn't in your books yet. It's filled in below.</p>` : ""}
+   <div class="pb-q"><span>1</span> The payment</div>
+   <div class="fields"><label class="f">Amount paid<input data-pb="amt" type="number" step="0.01" min="0.01" inputmode="decimal" value="${esc(PB.amt)}" placeholder="0.00" enterkeyhint="next"></label>
+    <label class="f">Date paid<input data-pb="date" type="date" value="${esc(PB.date)}"></label>
+    <label class="f">Paid from<select data-pb="from">${acctOpts(PB.from, x => x.type === "bank")}</select></label></div>
+   <div class="pb-q" style="margin-top:16px"><span>2</span> What this payment covered</div>
+   <p class="small muted" style="margin:0 0 6px">Tick every charge the payment paid off. Leave charges that were still pending unticked; they stay on the current statement.</p>
+   <div id="pbList"></div>
+   <div class="pb-add"><button type="button" class="btn small" data-act="pbAdd">+ Type a missing charge</button>${PB.earlier ? "" : `<button type="button" class="btn small" data-act="pbCarry">+ Balance from before I started tracking</button>`}</div>
+   <div class="pb-bar" id="pbBar"></div>
+   <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit" id="pbSave">Save and lock</button></div></form>`, true);
+  pbRender(); }
+function pbRowHTML(r, i){ const cats = spendOpts(r.cat, "Choose category");
+  if (r.kind === "carry") return `<div class="pb-row ${r.tick ? "on" : ""}" data-i="${i}"><label class="pb-tick"><input type="checkbox" data-pbf="tick" ${r.tick ? "checked" : ""}></label><div class="pb-main"><b>Balance from before I started tracking</b><span class="small muted">Charges from before you used this app. Recorded once, so the books balance.</span></div><input class="pb-amt" data-pbf="amt" type="number" step="0.01" inputmode="decimal" value="${esc(r.amt)}" placeholder="0.00"><button type="button" class="linkbtn small pb-x" data-act="pbDel" data-i="${i}" aria-label="Remove">✕</button></div>`;
+  if (r.isNew) return `<div class="pb-row on new" data-i="${i}"><label class="pb-tick"><input type="checkbox" data-pbf="tick" ${r.tick ? "checked" : ""}></label><div class="pb-main pb-newf"><input data-pbf="store" list="ccStoreList" placeholder="Store" value="${esc(r.store)}" enterkeyhint="next"><input data-pbf="date" type="date" value="${esc(r.date)}"></div><input class="pb-amt" data-pbf="amt" type="number" step="0.01" inputmode="decimal" value="${esc(r.amt)}" placeholder="0.00" enterkeyhint="next"><select class="pb-cat" data-pbf="cat">${cats}</select><button type="button" class="linkbtn small pb-x" data-act="pbDel" data-i="${i}" aria-label="Remove">✕</button></div>`;
+  return `<div class="pb-row ${r.tick ? "on" : ""}" data-i="${i}"><label class="pb-tick"><input type="checkbox" data-pbf="tick" ${r.tick ? "checked" : ""}></label><div class="pb-main"><b>${esc(r.store)}</b><span class="small muted">${fmtDate(r.date)}${r.kind === "tx" ? " · from your screenshots/statement" : ""}</span>${r.warn ? `<span class="small" style="color:var(--bad,#b3261e)">${esc(r.warn)}</span>` : ""}</div>
+    ${r.split ? `<span class="pb-amt ro">${money(r.amt)}</span><span class="small muted pb-cat">Split across categories</span>` : `<input class="pb-amt" data-pbf="amt" type="number" step="0.01" inputmode="decimal" value="${esc(r2(+r.amt).toFixed(2))}"><select class="pb-cat ${r.sugg && r.cat ? "sugg" : ""}" data-pbf="cat">${cats}</select>`}${r.sugg && r.cat ? `<span class="small pb-sg">Suggested. Change it if it's wrong.</span>` : ""}</div>`; }
+function pbRender(){ const L = $("#pbList"); if (!L || !PB) return; L.innerHTML = PB.rows.length ? PB.rows.map(pbRowHTML).join("") : `<p class="small muted">No charges in the current statement yet. Type them with "+ Type a missing charge".</p>`;
+  if (!$("#ccStoreList")) { const d = document.createElement("datalist"); d.id = "ccStoreList"; document.body.appendChild(d); } $("#ccStoreList").innerHTML = ccStores().map(s => `<option value="${esc(s)}">`).join(""); pbBar(); }
+function pbState(){ const amt = r2(+PB.amt || 0), T = PB.rows.filter(r => r.tick), tot = r2(T.reduce((s, r) => s + (+r.amt || 0), 0)), off = r2(amt - tot), noCat = T.filter(r => r.kind !== "carry" && !r.split && !String(r.cat || "").startsWith("a:") && !String(r.cat || "").startsWith("i:")), badNew = PB.rows.filter(r => r.isNew && (r.store || r.amt) && (!r.store || !(+r.amt) || !r.date));
+  return {amt, n:T.length, tot, off, noCat, badNew, ok:amt > 0 && !!PB.date && Math.abs(off) < 0.01 && !noCat.length && !badNew.length}; }
+function pbBar(){ const b = $("#pbBar"), st = pbState(); if (!b) return;
+  b.className = "pb-bar " + (st.ok ? "ok" : "off");
+  b.innerHTML = `<div><b>${st.n} ticked · ${money(st.tot)}</b><span>${st.amt > 0 ? "of " + money(st.amt) + " paid" : "Type the amount you paid"}</span></div><div class="pb-msg">${!(st.amt > 0) ? "" : Math.abs(st.off) >= 0.01 ? `Off by ${money(Math.abs(st.off))}${st.off > 0 ? " (ticked charges are short)" : " (ticked charges are over)"}` : st.noCat.length ? `Pick a category for ${st.noCat.length} ticked charge${st.noCat.length === 1 ? "" : "s"}` : st.badNew.length ? "Finish the typed charge (store, date and amount)" : "✓ Matches. Ready to save and lock."}</div>`;
+  const s = $("#pbSave"); if (s) s.disabled = !st.ok; }
+document.addEventListener("input", e => { const t = e.target; if (!PB || !t.closest || !t.closest("form.pb")) return;
+  if (t.dataset.pb) { PB[t.dataset.pb] = t.value; if ((t.dataset.pb === "amt" || t.dataset.pb === "date") && !PB.touched) { pbAutoTick(); pbRender(); const el = $(`form.pb [data-pb="${t.dataset.pb}"]`); if (el && el !== document.activeElement) {} return; } pbBar(); return; }
+  const row = t.closest(".pb-row"); if (!row || !t.dataset.pbf) return; const r = PB.rows[+row.dataset.i]; if (!r) return;
+  if (t.dataset.pbf === "tick") { r.tick = t.checked; PB.touched = true; row.classList.toggle("on", t.checked); }
+  else r[t.dataset.pbf] = t.value;
+  if (t.dataset.pbf === "store" && r.isNew && !r.catSet) { const c = ccCatFor(t.value, r.date); if (c) { r.cat = c; const sel = row.querySelector("[data-pbf=cat]"); if (sel) sel.value = c; } }
+  if (t.dataset.pbf === "cat") { r.catSet = true; r.sugg = false; t.classList.remove("sugg"); }
+  pbBar(); });
+document.addEventListener("change", e => { const t = e.target; if (PB && t.closest && t.closest("form.pb") && (t.dataset.pbf === "tick" || t.dataset.pbf === "cat" || t.dataset.pb === "from")) { if (t.dataset.pb) PB.from = t.value; t.dispatchEvent(new Event("input", {bubbles:true})); } });
+document.addEventListener("keydown", e => { const t = e.target; if (e.key !== "Enter" || !t.closest || !t.closest("form.pb, form.ct")) return; if (t.tagName === "BUTTON") return; e.preventDefault();
+  const f = t.closest("form");
+  const fld = el => { if (el) (el._ss ? el._ss.inp : el).focus(); }, isSS = t.classList.contains("ss-in");
+  if (f.classList.contains("ct") && (t.dataset.ctf || (isSS && t.closest(".ct-row")))) { const row = t.closest(".ct-row"), order = ["store", "amt", "date", "cat"], k = order.indexOf(t.dataset.ctf || "cat");
+    if (k < order.length - 1) { fld(row.querySelector(`[data-ctf=${order[k + 1]}]`)); return; }
+    setTimeout(() => { const nx = row.nextElementSibling; if (nx && nx.classList.contains("ct-row")) fld(nx.querySelector("[data-ctf=store]")); else ctAdd(true); }, isSS ? 60 : 0); return; }
+  if (f.classList.contains("pb") && (t.dataset.pbf || (isSS && t.closest(".pb-row")))) { if (isSS) return; const row = t.closest(".pb-row"), order = ["store", "date", "amt", "cat"], k = order.indexOf(t.dataset.pbf), n = k >= 0 ? order.slice(k + 1).map(x => row.querySelector(`[data-pbf=${x}]`)).find(Boolean) : null; fld(n); return; }
+  const all = [...f.querySelectorAll("input:not([type=checkbox]):not([type=hidden]), select")].filter(x => x.offsetParent), i = all.indexOf(t); if (i >= 0 && i < all.length - 1) all[i + 1].focus(); });
+async function pbSave(f){ if (!PB) return false; const st = pbState(); if (!st.ok) { pbBar(); return formErr(f, "Not ready yet: " + ($("#pbBar .pb-msg") || {}).textContent); }
+  const card = PB.card, amt = st.amt, date = PB.date, from = PB.from || SYS.CHK;
+  if (!PB.edit) { const dup = journal().find(l => l.acct === card && l.amt > 0.004 && l.src !== "Card charge" && Math.abs(l.amt - amt) < 0.01 && Math.abs(daysBetween(l.date, date)) <= 6); if (dup && f.dataset.force !== "1") { f.dataset.force = "1"; return formErr(f, `You already recorded ${money(dup.amt)} on ${fmtDate(dup.date)}. Tap Save again only if this is a second payment.`); } }
+  const ids = [];
+  for (const r of PB.rows) { const acct = String(r.cat || "").startsWith("a:") ? r.cat.slice(2) : "";
+    if (r.kind === "exp") { const e = byId("expenses", r.id); if (!e) continue; if (!r.split && ((r.cat && r.cat !== r.cat0) || Math.abs((+r.amt || 0) - r.amt0) > 0.004)) { const ls = clone(e.lines || []); if (ls[0]) { if (r.cat) ls[0].ref = r.cat; ls[0].qty = 1; ls[0].rate = Math.abs(r2(+r.amt || 0)); } await put("expenses", {...clone(e), lines:ls}); if (acct && r.cat !== r.cat0) learnCat(r.store, acct).catch(() => {}); } if (r.tick) ids.push(r.id); }
+    else if (r.kind === "tx") { const t = byId("banktx", r.id); if (!t || !acct || !(r.tick || r.catSet)) continue; await txCreate(t, acct, r.vendorId || "", t.desc, false); const n = byId("banktx", r.id); if (r.tick && n && n.link) ids.push(n.link.srcId); }
+    else if (r.isNew && r.store && +r.amt && r.date) { const v = S.vendors.find(x => (x.name || "").toLowerCase() === r.store.trim().toLowerCase()); const id = await put("expenses", {fromAcct:card, date:r.date, vendorId:v ? v.id : "", payee:v ? "" : r.store.trim().slice(0, 60), ref:"", lines:[{ref:r.cat || "", qty:1, rate:Math.abs(r2(+r.amt)), memo:r.store.trim()}]}); if (acct) learnCat(r.store, acct).catch(() => {}); if (r.tick) ids.push(id); } }
+  const carry = PB.carryRow();
+  let pid = PB.edit; if (pid) { const pe = byId("expenses", pid); await put("expenses", {...clone(pe), fromAcct:from, date, lines:[{...(pe.lines || [])[0], ref:"a:" + card, qty:1, rate:amt, memo:"Credit card payment"}], ccCovers:ids, ccCarry:carry}); }
+  else { pid = await put("expenses", {fromAcct:from, date, vendorId:"", payee:byId("accounts", card).name, ref:"", lines:[{ref:"a:" + card, qty:1, rate:amt, memo:"Credit card payment"}], ccCovers:ids, ccCarry:carry});
+    const near = t => Math.abs(daysBetween(t.date, date)) <= 6, ct = S.banktx.find(t => t.acct === card && t.status === "new" && Math.abs(t.amount - amt) < 0.01 && near(t)); if (ct) await put("banktx", {...clone(ct), status:"matched", link:{src:"Check", srcId:pid}, reviewedAt:Date.now()});
+    const bt = S.banktx.find(t => t.acct === from && t.status === "new" && Math.abs(t.amount + amt) < 0.01 && near(t)); if (bt) await put("banktx", {...clone(bt), status:"matched", link:{src:"Check", srcId:pid}, reviewedAt:Date.now()}); }
+  const cj = S.journals.find(j => j.ccCarryFor === pid);
+  if (carry > 0.004) { const j = {...(cj ? clone(cj) : {}), date, memo:"Card balance from before tracking started", ccCarryFor:pid, lines:[{acct:SYS.OBE, debit:carry, credit:0, memo:"Card balance from before tracking"}, {acct:card, debit:0, credit:carry, memo:"Card balance from before tracking"}]}; await put("journals", j); }
+  else if (cj) await remove("journals", cj.id);
+  const n = ids.length; PB = null; closeSheet(); toast(`Saved and locked: paid ${fmtDate(date)}, ${n} charge${n === 1 ? "" : "s"}.`); UI.ccOpen = ""; go("card/" + card); }
+/* ======================= Type in charges: fast, phone-first ======================= */
+let CT = null;
+function ccTypeForm(card){ const cards = cardAccts(); if (!cards.length) { toast("Add your credit card under Chart of accounts first."); go("accounts"); return; }
+  card = byId("accounts", card)?.type === "ccard" ? card : (UI.cardAcct && byId("accounts", UI.cardAcct)?.type === "ccard" ? UI.cardAcct : cards[0].id);
+  let d = null; try { d = JSON.parse(localStorage.getItem("aub-ctdraft") || "null"); } catch(e) {}
+  CT = d && d.card === card && (d.rows || []).some(r => r.store || r.amt) ? d : {card, rows:[{date:todayISO(), store:"", amt:"", cat:""}]};
+  openSheet("Type in card charges", `<form data-form="ccType" class="ct"><p class="small muted" style="margin-top:0">One line per charge. <b>Enter</b> jumps to the next box, and a new line appears after the last one. A store you've used before fills in its category.</p>
+   <div id="ctList"></div><button type="button" class="btn small" data-act="ctAddBtn" style="margin-top:6px">+ Add a line</button>
+   <div class="pb-bar" id="ctBar"></div>
+   <div class="formfoot"><button type="button" class="btn" data-act="ctCancel">Cancel</button><button class="btn primary" type="submit">Save charges</button></div></form>`, true);
+  ctRender(); setTimeout(() => { const i = $("#ctList .ct-row:last-of-type [data-ctf=store]"); if (i) i.focus(); }, 60); }
+function ctDupOf(r){ const a = r2(+r.amt || 0); if (!(a > 0) || !r.date) return null; const k = mkey(r.store || "");
+  const ex = cardRows(CT.card).find(x => x.src === "Card charge" && Math.abs(x.charge - a) < 0.005 && Math.abs(daysBetween(x.date, r.date)) <= 3); if (ex) return `${ex.name || "a charge"} on ${fmtDate(ex.date)}`;
+  const bt = S.banktx.find(t => t.acct === CT.card && t.status === "new" && Math.abs(-t.amount - a) < 0.005 && Math.abs(daysBetween(t.date, r.date)) <= 3); if (bt) return `${bt.desc} on ${fmtDate(bt.date)} (from your screenshots/statement)`; return null; }
+function ctRowHTML(r, i){ const dup = ctDupOf(r); return `<div class="ct-row" data-i="${i}"><input data-ctf="store" list="ccStoreList" placeholder="Store" value="${esc(r.store)}" enterkeyhint="next" autocapitalize="words"><input data-ctf="amt" type="number" step="0.01" inputmode="decimal" placeholder="0.00" value="${esc(r.amt)}" enterkeyhint="next"><input data-ctf="date" type="date" value="${esc(r.date)}"><select data-ctf="cat">${spendOpts(r.cat, "Category")}</select><button type="button" class="linkbtn small ct-x" data-act="ctDel" data-i="${i}" aria-label="Remove line">✕</button>${dup ? `<span class="ct-dup">⚠ Looks like ${esc(dup)} already in the app. Remove this line if it's the same charge.</span>` : ""}</div>`; }
+function ctRender(){ const L = $("#ctList"); if (!L || !CT) return; L.innerHTML = CT.rows.map(ctRowHTML).join("");
+  if (!$("#ccStoreList")) { const d = document.createElement("datalist"); d.id = "ccStoreList"; document.body.appendChild(d); } $("#ccStoreList").innerHTML = ccStores().map(s => `<option value="${esc(s)}">`).join(""); ctBar(); }
+function ctBar(){ const b = $("#ctBar"); if (!b || !CT) return; const R = CT.rows.filter(r => r.store || +r.amt), tot = r2(R.reduce((s, r) => s + (+r.amt || 0), 0)), miss = R.filter(r => !r.store || !(+r.amt) || !r.date || !String(r.cat || "").match(/^[ai]:/)).length;
+  b.className = "pb-bar " + (R.length && !miss ? "ok" : "off"); b.innerHTML = `<div><b>${R.length} charge${R.length === 1 ? "" : "s"} · ${money(tot)}</b><span>${esc(byId("accounts", CT.card).name)}</span></div><div class="pb-msg">${!R.length ? "Type the first charge" : miss ? `${miss} line${miss === 1 ? " needs" : "s need"} a store, amount, date and category` : "✓ Ready to save"}</div>`;
+  try { localStorage.setItem("aub-ctdraft", JSON.stringify(CT)); } catch(e) {} }
+function ctAdd(focus){ const last = CT.rows[CT.rows.length - 1]; CT.rows.push({date:last ? last.date : todayISO(), store:"", amt:"", cat:""}); ctRender(); if (focus) setTimeout(() => { const i = $("#ctList .ct-row:last-of-type [data-ctf=store]"); if (i) { i.focus(); i.scrollIntoView({block:"center"}); } }, 30); }
+document.addEventListener("input", e => { const t = e.target; if (!CT || !t.closest || !t.closest("form.ct") || !t.dataset.ctf) return; const row = t.closest(".ct-row"), r = CT.rows[+row.dataset.i]; if (!r) return; r[t.dataset.ctf] = t.value;
+  if (t.dataset.ctf === "store" && !r.catSet) { const c = ccCatFor(t.value, r.date); if (c) { r.cat = c; row.querySelector("[data-ctf=cat]").value = c; } }
+  if (t.dataset.ctf === "cat") r.catSet = true;
+  if (t.dataset.ctf === "amt" || t.dataset.ctf === "date") { const dup = ctDupOf(r), el = row.querySelector(".ct-dup"); if (dup && !el) row.insertAdjacentHTML("beforeend", `<span class="ct-dup">⚠ Looks like ${esc(dup)} already in the app. Remove this line if it's the same charge.</span>`); else if (!dup && el) el.remove(); else if (dup && el) el.textContent = `⚠ Looks like ${dup} already in the app. Remove this line if it's the same charge.`; }
+  ctBar(); });
+document.addEventListener("change", e => { const t = e.target; if (CT && t.closest && t.closest("form.ct") && t.dataset.ctf) t.dispatchEvent(new Event("input", {bubbles:true})); });
+async function ctSave(f){ if (!CT) return false; const R = CT.rows.filter(r => r.store || +r.amt); if (!R.length) return formErr(f, "Type at least one charge.");
+  const bad = R.find(r => !r.store || !(+r.amt) || !r.date || !String(r.cat || "").match(/^[ai]:/)); if (bad) return formErr(f, "Each line needs a store, amount, date and category.");
+  for (const r of R) { const v = S.vendors.find(x => (x.name || "").toLowerCase() === r.store.trim().toLowerCase()); await put("expenses", {fromAcct:CT.card, date:r.date, vendorId:v ? v.id : "", payee:v ? "" : r.store.trim().slice(0, 60), ref:"", lines:[{ref:r.cat, qty:1, rate:Math.abs(r2(+r.amt)), memo:r.store.trim()}]}); if (r.cat.startsWith("a:")) learnCat(r.store, r.cat.slice(2)).catch(() => {}); }
+  const card = CT.card; CT = null; try { localStorage.removeItem("aub-ctdraft"); } catch(e) {} closeSheet(); toast(`Saved ${R.length} charge${R.length === 1 ? "" : "s"} to the current statement`); go("card/" + card); }
+
+/* wiring for statements, paying and typing */
+function cardSinceItems(acct){ const o = cardBlocks(acct).open, ids = new Set(o.rows.map(r => r.srcId)), pend = new Set(o.pend.map(t => t.id));
+  const lines = S.banktx.filter(t => t.acct === acct && t.amount < 0 && (pend.has(t.id) || (t.link && ids.has(t.link.srcId))));
+  const made = new Map(); lines.forEach(t => { if (t.link && t.link.created && t.link.col && byId(t.link.col, t.link.srcId)) made.set(t.link.col + ":" + t.link.srcId, {col:t.link.col, id:t.link.srcId, amt:t.amount}); });
+  const charges = o.rows.filter(r => r.src === "Card charge" && !made.has("expenses:" + r.srcId)).map(r => ({col:"expenses", id:r.srcId, amt:-r.charge}));
+  return {lines, made:[...made.values()], charges}; }
+function clearSheet(acct){ const a = byId("accounts", acct); if (!a) return; const it = cardSinceItems(acct), sum = L => money(Math.abs(L.reduce((s2, r) => s2 + (r.amt || 0), 0))), n = it.lines.length + it.made.length + it.charges.length;
+  openSheet("Start over: clear the current statement", `<form data-form="cardClear" data-acct="${acct}"><p style="margin-top:0">Removes what's in the <b>current statement</b> on ${esc(a.name)} (everything a recorded payment hasn't covered), so you can bring it in or type it again. Paid statements and payments are never touched. You can undo right after.</p>
+  ${n ? `<div class="list">
+  <label class="check"><input type="checkbox" name="lines" ${it.lines.length ? "checked" : "disabled"}> ${it.lines.length} line${it.lines.length === 1 ? "" : "s"} from screenshots or statements</label>
+  <label class="check"><input type="checkbox" name="made" ${it.made.length ? "checked" : "disabled"}> ${it.made.length} charge${it.made.length === 1 ? "" : "s"} sorted from them (${sum(it.made)})</label>
+  <label class="check"><input type="checkbox" name="charges" ${it.charges.length ? "checked" : "disabled"}> ${it.charges.length} charge${it.charges.length === 1 ? "" : "s"} you typed in (${sum(it.charges)})</label></div>
+  <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn danger" type="submit">Clear ${n} item${n === 1 ? "" : "s"}</button></div>` : `<p class="notice">The current statement is already empty.</p><div class="formfoot"><button type="button" class="btn primary" data-act="closeSheet">OK</button></div>`}</form>`); }
+async function cardClearRun(acct, after, opt){ const it = cardSinceItems(acct), snap = [], del = async (col, id) => { const r = byId(col, id); if (!r) return; snap.push({col, rec:clone(r)}); await remove(col, id); };
+  if (opt.made) for (const r of it.made) await del(r.col, r.id);
+  if (opt.charges) for (const r of it.charges) await del(r.col, r.id);
+  if (opt.lines) for (const t of it.lines) await del("banktx", t.id);
+  else for (const t of it.lines) if (t.link && snap.some(x => x.col === t.link.col && x.rec.id === t.link.srcId)) { snap.push({col:"banktx", rec:clone(t), restore:true}); const n = clone(t); delete n.link; n.status = "new"; await put("banktx", n); }
+  try { localStorage.setItem("aub-lastclear", JSON.stringify({at:Date.now(), acct, snap})); } catch(e) {}
+  return snap.filter(x => !x.restore).length; }
+FORMS.payBill = pbSave; FORMS.ccType = ctSave;
+FORMS.cardClear = async f => { const acct = f.dataset.acct, opt = {lines:!!(f.elements.lines && f.elements.lines.checked), made:!!(f.elements.made && f.elements.made.checked), charges:!!(f.elements.charges && f.elements.charges.checked)};
+  if (!opt.lines && !opt.made && !opt.charges) return formErr(f, "Tick at least one thing to clear.");
+  const n = await cardClearRun(acct, "", opt);
+  openSheet("Cleared", `<p style="margin-top:0">Removed ${n} item${n === 1 ? "" : "s"} from the current statement. Bring them in again or type them again whenever you're ready.</p><div class="formfoot"><button type="button" class="btn" data-act="cardClearUndo">Undo</button><button type="button" class="btn primary" data-act="closeSheet">Done</button></div>`); render(); return "keep"; };
+ACT.cardPay = el => payBillForm(el.dataset.id);
+ACT.ccEditStmt = el => payBillForm(el.dataset.id, null, el.dataset.pay);
+ACT.ccType = el => ccTypeForm(el.dataset.id);
+ACT.cardEntry = el => ccTypeForm(el.dataset.id);
+ACT.cardClear = el => clearSheet(el.dataset.id || (cardAccts()[0] || {}).id);
+ACT.pbAdd = () => { PB.rows.push({k:"n" + Date.now(), kind:"new", isNew:true, date:PB.date || todayISO(), store:"", amt:"", cat:"", tick:true}); PB.touched = true; pbRender(); setTimeout(() => { const i = [...document.querySelectorAll("#pbList .pb-row.new [data-pbf=store]")].pop(); if (i) { i.focus(); i.scrollIntoView({block:"center"}); } }, 30); };
+ACT.pbCarry = () => { if (PB.rows.some(r => r.kind === "carry")) return; const st = pbState(); PB.rows.unshift({k:"carry", kind:"carry", amt:st.off > 0 ? st.off.toFixed(2) : "", tick:true}); PB.touched = true; pbRender(); };
+ACT.pbDel = el => { PB.rows.splice(+el.dataset.i, 1); pbRender(); };
+ACT.ctAddBtn = () => ctAdd(true);
+ACT.ctDel = el => { CT.rows.splice(+el.dataset.i, 1); if (!CT.rows.length) CT.rows.push({date:todayISO(), store:"", amt:"", cat:""}); ctRender(); };
+ACT.ctCancel = () => { CT = null; try { localStorage.removeItem("aub-ctdraft"); } catch(e) {} closeSheet(); };
 
 render();
 start();
