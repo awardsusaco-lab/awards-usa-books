@@ -78,7 +78,7 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - Amounts are checked against Navy Federal's running balance; rows are flagged if they don't add up. Lines from screenshots carry `shot:true`, and a later statement line with the same amount within 3 days is treated as the same charge.
 - `smartCat()` suggests categories (vendor history first, then merchant names, then the Navy Federal category). Bank rules and learned choices still win. Gas and car upkeep are never auto-filed when there's a mileage log for that year.
 - Duplicates vs. repeats (`importCheck()`): a line is skipped as a duplicate only if the same account already has it (same running balance for screenshots, or same amount within 3 days when one side is a screenshot). Same store + same amount 20–40 days apart is a monthly repeat (kept, sorted like last time via `priorCat()`). Same store + amount within 7 days, or twice on one day, sets `dupWarn` and is never auto-sorted; "Not a double charge" clears it.
-- The Banking page is called "Banking & credit card"; paying the card bill (`cardPay`) lives there.
+- Banking is for checking only. Everything about the credit card (paying it, statements, sorting charges, starting over) lives on the Credit card page (route `card`); `#/banking/<card id>` opens that page.
 - Audit checkup items can be marked OK (`S.company.recOk[title] = detail`); they come back if the detail changes.
 - "Start over since last payment" (`clearSheet()` / `cardClearRun()`): clears card lines, the charges sorted from them, and hand-typed card charges dated after the last card payment (`cardLastPaid()`). Payments and anything on or before the last payment are never touched. The removed records are kept in localStorage `aub-lastclear` for Undo.
 
