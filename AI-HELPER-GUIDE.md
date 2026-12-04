@@ -81,3 +81,8 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - The Banking page is called "Banking & credit card"; paying the card bill (`cardPay`) lives there.
 - Audit checkup items can be marked OK (`S.company.recOk[title] = detail`); they come back if the detail changes.
 - "Start over since last payment" (`clearSheet()` / `cardClearRun()`): clears card lines, the charges sorted from them, and hand-typed card charges dated after the last card payment (`cardLastPaid()`). Payments and anything on or before the last payment are never touched. The removed records are kept in localStorage `aub-lastclear` for Undo.
+
+## Credit card page (route `card`, `cardHubView()`)
+- Organized by statement. Each recorded card payment (or a Navy Federal "payment received" line) closes a statement: charges dated after the previous payment up to and including that payment date (`cardBlocks()`).
+- A paid statement locks itself once it has charges and none are unsorted; `S.company.cardLock["<acct>|<date>"]` = "locked" or "open" overrides that. Locked statements refuse edits (editExpense shows a locked sheet with "Unlock statement and edit"), refuse imports and hand-typed charges dated inside them.
+- "Use the N suggestions shown" sorts the suggested lines; the suggestion is visible in each line's dropdown first. Each statement downloads as a CSV, and the Books & Records folder gets "23 Credit card statements <year>.csv".
