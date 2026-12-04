@@ -746,6 +746,7 @@ main,#main{min-width:0}
   .btn,.chip,.tabs,.seg,.item,.qa-list button,.morelist a,.iosback{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   a,button{-webkit-tap-highlight-color:transparent}
 }
+@media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
 @media (max-width:860px) and (prefers-reduced-motion:reduce){
   .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
 }
@@ -983,7 +984,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "7de29cf0c7";
+const APP_BUILD = "b00e0fa3cf";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1282,7 +1283,7 @@ const UI = {q:{}, filter:{}};
 function route(){ const h = location.hash.replace(/^#\/?/, ""); const [view, id] = h.split("/"); return {view: view || "home", id: id ? decodeURIComponent(id) : ""}; }
 const go = h => { location.hash = "#/" + h; };
 
-const NAV_ALL = [["home","Home"],["inbox","Inbox"],["customers","Customers"],["email","Email"],["sales","Sales"],["estimates","Estimates"],["purchaseorders","Purchase orders"],["vendors","Suppliers"],["prices","Prices I've charged"],["expenses","Expenses"],["banking","Banking"],["investments","Investments"],["taxes","Taxes"],["pay","Pay"],["inventory","Inventory"],["reports","Reports"],["accounts","Chart of accounts"],["settings","Settings"],["help","Help"]];
+const NAV_ALL = [["home","Home"],["inbox","Inbox"],["customers","Customers"],["email","Email"],["sales","Sales"],["estimates","Estimates"],["purchaseorders","Purchase orders"],["vendors","Suppliers"],["prices","Prices I've charged"],["expenses","Expenses"],["banking","Banking & credit card"],["investments","Investments"],["taxes","Taxes"],["pay","Pay"],["inventory","Inventory"],["reports","Reports"],["accounts","Chart of accounts"],["settings","Settings"],["help","Help"]];
 const SECTION = {vendor:"vendors", pos:"inventory", orders:"sales", repeat:"sales", jobs:"sales", mileage:"expenses", payroll:"pay", campaign:"email", customer:"customers", invoice:"sales", payments:"sales", estimates:"estimates", estimate:"estimates", bills:"expenses", checks:"expenses", card:"expenses", balance:"banking", vendors:"vendors", report:"reports", register:"accounts", more:"more"};
 const ICONS = {
   home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -1294,7 +1295,7 @@ const ICONS = {
 const NAV_GROUPS = [
   ["Customers & sales", "users", [["customers","Customers"],["sales","Invoices & sales"],["estimates","Estimates"],["payments","Payments received"],["prices","Prices I've charged"],["jobs","Jobs in progress"],["email","Email & customer outreach"],["inbox","Inbox"]]],
   ["Buying & stock", "truck", [["purchaseorders","Purchase orders"],["vendors","Suppliers"],["inventory","Inventory"]]],
-  ["Money", "wallet", [["expenses","Expenses"],["checks","Checks & charges"],["banking","Banking"],["pay","Pay"],["mileage","Mileage"],["investments","Investments"]]],
+  ["Money", "wallet", [["expenses","Expenses"],["checks","Checks & charges"],["banking","Banking & credit card"],["pay","Pay"],["mileage","Mileage"],["investments","Investments"]]],
   ["Reports & taxes", "chart", [["reports","Reports"],["taxes","Taxes"],["accounts","Chart of accounts"]]],
   ["Settings & help", "gear", [["settings","Settings & backups"],["help","Help"]]]];
 const navGroupOf = k => NAV_GROUPS.findIndex(g => g[2].some(([x]) => x === k));
@@ -1851,7 +1852,7 @@ const csvOut = rows => "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\
 const driveView = id => "https://drive.google.com/file/d/" + id + "/view";
 function recYears(){ const ys = new Set([todayISO().slice(0, 4)]); const add = d => { d = String(d || "").slice(0, 4); if (/^\d{4}$/.test(d) && d > "2000") ys.add(d); };
   [S.invoices, S.payments, S.expenses, S.bills, S.billpays, S.journals, S.banktx, S.trips, S.estimates, S.pos, S.adjustments, S.payruns].forEach(L => (L || []).forEach(x => add(x.date))); return [...ys].sort(); }
-function recCheckup(){ const t = todayISO(), y = t.slice(0, 4), out = [], add = (ok, title, detail, go) => out.push({ok, title, detail, go});
+function recCheckup(){ const t = todayISO(), y = t.slice(0, 4), out = [], okd = S.company.recOk || {}, add = (ok, title, detail, go) => { if (!ok && okd[title] === detail) out.push({ok:true, title, detail:detail + " (You marked this OK.)", go, marked:true}); else out.push({ok, title, detail, go}); };
   const off = r2(journal().reduce((s, j) => s + j.amt, 0)); add(Math.abs(off) < 0.01, "Books balance (debits equal credits)", Math.abs(off) < 0.01 ? "Every transaction balances." : "The books are off by " + money(off) + ". Ask Claude or your accountant to look at the general ledger.");
   const noRc = S.expenses.filter(e => String(e.date).slice(0, 4) === y && e.kind !== "draw" && !isCardPay(e) && linesTotal(e.lines) >= 75 && !(e.receipts || []).length), noRcT = noRc.reduce((s, e) => s + linesTotal(e.lines), 0);
   add(!noRc.length, `Receipts for expenses of $75 or more in ${y}`, noRc.length ? `${noRc.length} expense${noRc.length === 1 ? "" : "s"} (${money(noRcT)}) have no receipt attached. Add them under Expenses → Everything spent (Receipt column). A bank or card statement proves you paid, but not what you bought.` : "Every one has a receipt attached.", "checks");
@@ -1971,7 +1972,7 @@ function recPanel(){ if (!GAuth.configured()) return ""; const ck = recCheckup()
   <p class="small">${at ? "Last updated " + esc(new Date(at).toLocaleString("en-US", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})) + "." : "Not saved to Drive yet."}</p>
   <div class="actions">${root ? `<a class="btn" href="https://drive.google.com/drive/folders/${esc(root)}" target="_blank" rel="noopener noreferrer">Open records folder ↗</a>` : ""}<button class="btn primary" data-act="recSync">${root ? "Update now" : "Save records to Google Drive"}</button><button class="btn" data-act="recZip">Download all as one .zip</button></div>
   <h3 style="margin:16px 0 6px">Audit checkup ${bad.length ? `<span class="badge brass">${bad.length} to fix</span>` : '<span class="badge good">All good</span>'}</h3>
-  <div class="list">${ck.map(x => `<div class="item" style="cursor:default"><div style="min-width:0"><div class="t">${x.ok ? "✅" : "⚠️"} ${esc(x.title)}</div><div class="s">${esc(x.detail)}</div></div>${!x.ok && x.go ? `<div class="r"><a class="btn small" href="#/${x.go}">Fix</a></div>` : ""}</div>`).join("")}</div>
+  <div class="list">${ck.map(x => `<div class="item" style="cursor:default"><div style="min-width:0"><div class="t">${x.ok ? "✅" : "⚠️"} ${esc(x.title)}</div><div class="s">${esc(x.detail)}</div></div>${!x.ok ? `<div class="r" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${x.go ? `<a class="btn small" href="#/${x.go}">Fix</a>` : ""}<button class="btn small" data-act="recOk" data-t="${esc(x.title)}" data-d="${esc(x.detail)}">It\u2019s OK</button></div>` : x.marked ? `<div class="r"><button class="linkbtn small" data-act="recOk" data-t="${esc(x.title)}" data-d="">Undo</button></div>` : ""}</div>`).join("")}</div>
   <p class="small muted">Keep records at least 3 years after filing (4 for Colorado income tax and any payroll). Nothing here is ever deleted by the app.</p></section>`; }
 /* ======================= Square: tips, fees and the Transactions CSV ======================= */
 const TIP_RX = /\btips?\b|gratuit/i;
@@ -2107,7 +2108,7 @@ const SMART_CATS = [
   [/office ?depot|officemax|staples/i, /office supplies/i, "always", "Office supplies"],
   [/home ?depot|lowe'?s|harbor ?freight|ace hardware|menards/i, [/shop supplies|supplies & materials/i, /materials/i], "maybe", "Shop supplies"]];
 const NFCU_CATS = [[/gasoline|fuel/i, /vehicle|fuel/i, "car", "Gas"], [/automotive/i, /vehicle|fuel/i, "car", "Car upkeep"], [/printing/i, [/printing/i, /office supplies/i], "maybe", "Printing"], [/office supplies/i, /office supplies/i, "maybe", ""], [/postage|shipping/i, /shipping|postage/i, "maybe", ""]];
-function smartCat(t){ if (!(t.amount < 0)) return null; const d = t.desc || "", y = String(t.date || "").slice(0, 4), mk = " " + merchantKey(d).replace(/\s+/g, " ").trim() + " ";
+function smartCat(t){ if (!(t.amount < 0)) return null; { const pc = priorCat(t); if (pc) return pc; } const d = t.desc || "", y = String(t.date || "").slice(0, 4), mk = " " + merchantKey(d).replace(/\s+/g, " ").trim() + " ";
   const v = S.vendors.find(v => { const k = merchantKey(v.name).replace(/\s+/g, " ").trim(); return k.length > 2 && mk.includes(" " + k + " "); });
   if (v) { const used = {}; const tally = L => (L || []).forEach(l => { if (String(l.ref || "").startsWith("a:")) used[l.ref.slice(2)] = (used[l.ref.slice(2)] || 0) + 1; });
     S.expenses.filter(e => e.vendorId === v.id).forEach(e => tally(e.lines)); S.bills.filter(b => b.vendorId === v.id).forEach(b => tally(b.lines));
@@ -2116,6 +2117,30 @@ function smartCat(t){ if (!(t.amount < 0)) return null; const d = t.desc || "", 
   const pick = (ar, mode, why) => { const a = acctBy(ar); if (!a) return null; const c = mode === "car" ? car() : {sure:mode === "always", note:""}; return {acct:a, vendorId:v ? v.id : "", sure:c.sure, smart:true, why:c.note || why || ""}; };
   for (const [re, ar, mode, why] of SMART_CATS) if (re.test(d)) { const r = pick(ar, mode, why); if (r) return r; }
   if (t.cat) for (const [re, ar, mode, why] of NFCU_CATS) if (re.test(t.cat)) { const r = pick(ar, mode, why); if (r) return {...r, sure:false}; }
+  return null; }
+/* ----- duplicates vs. repeats when importing card and bank lines ----- */
+const mkey = d => merchantKey(d).replace(/\s+/g, " ").trim();
+function importCheck(parsed, acct){ const existing = new Set(S.banktx.map(t => t.id)), mine = S.banktx.filter(b => b.acct === acct), fresh = [], skipped = [];
+  const J = journal().filter(l => l.acct === acct && l.src !== "Opening balance"), linked = linkedKeys(acct), claimed = new Set();
+  for (const t of parsed.tx) {
+    if (existing.has(t.id)) { skipped.push({t, why:"already imported"}); continue; }
+    const same = mine.find(b => Math.abs(b.amount - t.amount) < 0.005 && (b.bal != null && t.bal != null ? Math.abs(b.bal - t.bal) < 0.005 && Math.abs(daysBetween(b.date, t.date)) <= 4 : Math.abs(daysBetween(b.date, t.date)) <= 3 && (t.shot || b.shot) && !(b.bal != null && t.bal != null)));
+    if (same) { skipped.push({t, why:`same as the ${fmtDate(same.date)} line already in your books`}); continue; }
+    t.flags = [];
+    const k = mkey(t.desc), prev = [...mine, ...parsed.tx.filter(x => x !== t)].filter(b => Math.abs(b.amount - t.amount) < 0.005 && k && mkey(b.desc) === k && b.date < t.date && daysBetween(b.date, t.date) >= 20 && daysBetween(b.date, t.date) <= 40).sort((a, b) => a.date < b.date ? 1 : -1)[0];
+    const close = k && [...mine, ...parsed.tx.filter(x => x !== t)].filter(b => Math.abs(b.amount - t.amount) < 0.005 && mkey(b.desc) === k && b.date !== t.date && Math.abs(daysBetween(b.date, t.date)) <= 7).sort((a, b) => Math.abs(daysBetween(a.date, t.date)) - Math.abs(daysBetween(b.date, t.date)))[0];
+    if (close) t.flags.push({kind:"twice", text:`⚠ Same store and amount on ${fmtDate(close.date)} too. Possibly charged twice. Check it before you sort it.`});
+    else if (prev) t.flags.push({kind:"repeat", text:`🔁 Monthly charge (also ${fmtDate(prev.date)}). Not a duplicate.`});
+    const twin = parsed.tx.find(x => x !== t && x.date === t.date && Math.abs(x.amount - t.amount) < 0.005 && mkey(x.desc) === k);
+    if (twin) t.flags.push({kind:"twice", text:"⚠ Same amount twice on this day. Both are kept. Check that's right."});
+    const hand = J.find(l => Math.abs(l.amt - t.amount) < 0.005 && Math.abs(daysBetween(l.date, t.date)) <= 5 && !linked.has(l.src + ":" + l.srcId) && !claimed.has(l.src + ":" + l.srcId));
+    if (hand) { claimed.add(hand.src + ":" + hand.srcId); t.flags.push({kind:"inbooks", text:`✓ You already entered this (${fmtDate(hand.date)}${hand.name ? ", " + hand.name : ""}). It'll be matched, not added twice.`}); }
+    fresh.push(t); }
+  return {fresh, skipped}; }
+function priorCat(t){ const k = mkey(t.desc); if (!k) return null;
+  const prev = S.banktx.filter(b => b.id !== t.id && b.acct === t.acct && b.link && b.link.col === "expenses" && b.date <= t.date && mkey(b.desc) === k).sort((a, b) => a.date < b.date ? 1 : -1);
+  for (const b of prev) { const e = byId("expenses", b.link.srcId), ref = e && (e.lines || [])[0] && e.lines[0].ref; if (!ref || !String(ref).startsWith("a:") || !byId("accounts", ref.slice(2))) continue;
+    const same = Math.abs(b.amount - t.amount) < 0.01; return {acct:ref.slice(2), vendorId:e.vendorId || "", sure:same, smart:true, why:same ? `Same as last time (${fmtDate(b.date)}, ${money(Math.abs(b.amount))})` : `Same category as last time (${fmtDate(b.date)})`}; }
   return null; }
 function duetSettingsPanel(){ if (!GAuth.configured()) return ""; const on = GAuth.valid(), last = DCL.lastAt(), off = DCL.sheetsOff(), bad = (() => { try { return localStorage.getItem("aub-dclErr") || ""; } catch(e) { return ""; } })();
   return `<section class="panel" data-dclpanel style="margin-bottom:18px"><h2 style="margin-bottom:8px">Duet (your AI assistant)</h2>
@@ -2309,11 +2334,10 @@ VIEWS.invoice = id => {
 
 VIEWS.expenses = () => { const t = todayISO(), ym = t.slice(0, 7), owe = S.bills.filter(b => billBalance(b) > 0.004), oweAmt = owe.reduce((s, b) => s + billBalance(b), 0), card = cardAccts()[0], bal = balances(null, t), cardOwed = card ? shown(card, bal[card.id]) : 0;
   const tiles = [["spend","cart","I paid for something","Gas, supplies, software… paid with a debit card, check, cash or credit card", true],
-    ["cardEntry","card","Type in credit card charges","Go down your card statement and enter each charge"],
     ["scrollMonthly","home","Pay a monthly bill","Rent, phone, internet, insurance: one tap each month"],
     ["newBill","mail","I got a bill to pay later","A supplier sent a bill with a due date"],
     ["payBills","cash","Pay a bill I owe", owe.length ? `${owe.length} unpaid · ${money(oweAmt)}` : "Nothing owed right now"],
-    ["cardPay","bank","Pay the credit card & itemize it", "Type what you paid, then the charges, all in one place"],
+    ["goBankCard","bank","Credit card: pay the bill or sort charges", "Opens Banking & credit card, where your card lives"],
     ["newTrip","car","Log a business trip","Miles you drove for work (a tax write-off)"],
     ["printChecks","printer","Print checks", chkWaiting() ? `${chkWaiting()} waiting to print` : "Print on check paper from your checking account"]];
   const ms = monthly(), sug = monthlySuggest(), paidN = ms.filter(m => monthlyPaid(m)).length;
@@ -2343,7 +2367,7 @@ VIEWS.bills = () => {
   </tbody></table></div></div>`;
 };
 function expHead(active){
-  return `<div class="pagehead"><div><h1>Expenses</h1></div><div class="actions">${active === "home" ? "" : `<button class="btn primary" data-act="spend">I paid for something</button><button class="btn" data-act="newBill">Enter a bill</button><button class="btn" data-act="payBills">Pay bills</button><button class="btn" data-act="cardPay">Pay credit card</button>`}</div></div>
+  return `<div class="pagehead"><div><h1>Expenses</h1></div><div class="actions">${active === "home" ? "" : `<button class="btn primary" data-act="spend">I paid for something</button><button class="btn" data-act="newBill">Enter a bill</button><button class="btn" data-act="payBills">Pay bills</button><a class="btn" href="#/banking">Credit card → Banking & credit card</a>`}</div></div>
   <nav class="seg" aria-label="Expense sections"><a href="#/expenses" ${active === "home" ? 'aria-current="page"' : ""}>Start here</a><a href="#/bills" ${active === "bills" ? 'aria-current="page"' : ""}>Bills to pay</a><a href="#/checks" ${active === "checks" ? 'aria-current="page"' : ""}>Everything spent</a><a href="#/card" ${active === "card" ? 'aria-current="page"' : ""}>Credit card</a><a href="#/vendors" ${active === "vendors" ? 'aria-current="page"' : ""}>Suppliers</a><a href="#/inventory/onorder" ${active === "pos" ? 'aria-current="page"' : ""}>Supplier orders</a><a href="#/mileage" ${active === "mileage" ? 'aria-current="page"' : ""}>Mileage</a></nav>`;
 }
 VIEWS.checks = () => {
@@ -2757,7 +2781,7 @@ VIEWS.prices = () => {
       </tbody></table></div>${x.rows.length > 150 ? `<p class="small muted">Showing the newest 150 of ${x.rows.length}.</p>` : ""}<p class="small muted" style="margin:4px 0 0">Red prices are 20% or more away from the middle price.</p></div>`}</details>`; }).join("") : empty(q ? "Nothing you've sold matches that. Try fewer words." : "No sales yet.")}
   </div>`; };
 /* ----- search everything ----- */
-const GS_PAGES = [["purchaseorders","Purchase orders","po purchase order buy supplier"],["vendors","Suppliers","supplier suppliers vendor vendors account number"],["home","Home","home dashboard today"],["settings","Customize invoice look","invoice look design color colors layout font logo theme custom customize style"],["settings","App theme & colors","theme themes color colors dark mode light mode appearance"],["report/monthly","Monthly sales report","monthly month sales report reports revenue"],["inbox","Inbox","email mail inbox sort"],["customers","Customers","customer clients people contacts"],["sales","Invoices & sales","invoice invoices sales billing"],["orders","Orders","orders order jobs"],["jobs","Jobs in progress","jobs engraving ready pickup"],["estimates","Estimates","estimate quote quotes"],["payments","Payments received","payment payments paid received deposit"],["prices","Prices I've charged","price prices charged cost pricing"],["expenses","Bills","bills vendor suppliers owe"],["checks","Checks & charges","checks expenses receipts spent"],["card","Credit card","credit card navy federal charges"],["vendors","Vendors / suppliers","vendors suppliers marco jds"],["purchaseorders","Purchase orders","purchase orders po supplier order send"],["pos","Supplier orders on the way","on order supplier ordered shipped"],["banking","Banking","bank banking statement deposit checking"],["balance","Balance the books","balance reconcile reconciliation"],["taxes","Taxes","tax taxes sales tax irs colorado lakewood periodic report filing"],["pay","Pay yourself & tax estimate","pay owner draw estimate payroll"],["inventory","Inventory","inventory stock items products reorder"],["mileage","Mileage","mileage miles trips driving"],["reports","Reports","reports profit loss p&l balance sheet"],["email","Email customers","email marketing campaign outreach"],["accounts","Chart of accounts","accounts chart categories"],["settings","Settings","settings company logo payment links backup records"],["help","Help","help how"]];
+const GS_PAGES = [["purchaseorders","Purchase orders","po purchase order buy supplier"],["vendors","Suppliers","supplier suppliers vendor vendors account number"],["home","Home","home dashboard today"],["settings","Customize invoice look","invoice look design color colors layout font logo theme custom customize style"],["settings","App theme & colors","theme themes color colors dark mode light mode appearance"],["report/monthly","Monthly sales report","monthly month sales report reports revenue"],["inbox","Inbox","email mail inbox sort"],["customers","Customers","customer clients people contacts"],["sales","Invoices & sales","invoice invoices sales billing"],["orders","Orders","orders order jobs"],["jobs","Jobs in progress","jobs engraving ready pickup"],["estimates","Estimates","estimate quote quotes"],["payments","Payments received","payment payments paid received deposit"],["prices","Prices I've charged","price prices charged cost pricing"],["expenses","Bills","bills vendor suppliers owe"],["checks","Checks & charges","checks expenses receipts spent"],["card","Credit card","credit card navy federal charges"],["vendors","Vendors / suppliers","vendors suppliers marco jds"],["purchaseorders","Purchase orders","purchase orders po supplier order send"],["pos","Supplier orders on the way","on order supplier ordered shipped"],["banking","Banking & credit card","bank banking statement deposit checking credit card pay card bill visa"],["balance","Balance the books","balance reconcile reconciliation"],["taxes","Taxes","tax taxes sales tax irs colorado lakewood periodic report filing"],["pay","Pay yourself & tax estimate","pay owner draw estimate payroll"],["inventory","Inventory","inventory stock items products reorder"],["mileage","Mileage","mileage miles trips driving"],["reports","Reports","reports profit loss p&l balance sheet"],["email","Email customers","email marketing campaign outreach"],["accounts","Chart of accounts","accounts chart categories"],["settings","Settings","settings company logo payment links backup records"],["help","Help","help how"]];
 function gsMatch(hay, words){ hay = String(hay || "").toLowerCase(); return words.every(w => hay.includes(w)); }
 function gsMark(text, words){ let t = esc(text || ""); words.filter(w => w.length > 1).forEach(w => { t = t.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>"); }); return t; }
 function globalSearch(q){ const words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return null; const R = {};
@@ -3134,7 +3158,7 @@ async function autoBalance(acct, stmt){
     if (t.amount > 0 && a.type === "bank") { const inv = S.invoices.filter(i => Math.abs(invBalance(i) - t.amount) < 0.005); const cn = inv.length === 1 ? (custName(inv[0].customerId) || "").toLowerCase().split(/\s+/).filter(w => w.length > 3) : [];
       if (inv.length === 1 && cn.some(w => (t.desc || "").toLowerCase().includes(w))) { const pid = await put("payments", {customerId:inv[0].customerId, date:t.date, method:"ACH / bank transfer", ref:"", depositTo:t.acct, applied:[{invoiceId:inv[0].id, amount:t.amount}]}); await put("banktx", {...clone(byId("banktx", t.id)), status:"added", link:{src:"Payment", srcId:pid, created:true, col:"payments"}, reviewedAt:Date.now(), auto:true}); used.add("Payment:" + pid); rep.invoices++; continue; } }
     const sg = txSuggest(t);
-    if (sg.rule && (!(sg.rule.learned || sg.rule.smart) || sg.rule.sure) && t.amount < 0) { await txCreate(t, sg.rule.acct, sg.rule.vendorId, t.desc, true); rep.ruled++; continue; }
+    if (sg.rule && !t.dupWarn && (!(sg.rule.learned || sg.rule.smart) || sg.rule.sure) && t.amount < 0) { await txCreate(t, sg.rule.acct, sg.rule.vendorId, t.desc, true); rep.ruled++; continue; }
     rep.left++; }
   // tick everything the statement shows
   const a2 = byId("accounts", acct), cl = {...(a2.cleared || {})};
@@ -3168,17 +3192,18 @@ function txId(acct, t, n){ return acct + "-" + (t.fitid ? "f" + hashStr(t.fitid)
 let PENDING_IMPORT = null;
 function stageImport(parsed, acct){
   const seen = {}; parsed.tx.forEach(t => { const k = [t.date, t.amount, t.desc].join("|"); seen[k] = (seen[k] || 0) + 1; t.id = txId(acct, t, seen[k]); });
-  const existing = new Set(S.banktx.map(t => t.id));
-  const near = t => S.banktx.some(b => b.acct === acct && Math.abs(b.amount - t.amount) < 0.005 && Math.abs(daysBetween(b.date, t.date)) <= 3 && (parsed.kind === "shot" || b.shot));
-  PENDING_IMPORT = {acct, parsed, fresh:parsed.tx.filter(t => !existing.has(t.id) && !near(t))};
+  const chk = importCheck(parsed, acct);
+  PENDING_IMPORT = {acct, parsed, fresh:chk.fresh, skipped:chk.skipped};
   const a = byId("accounts", acct), card = a?.type === "ccard", dates = parsed.tx.map(t => t.date).sort();
   const ins = PENDING_IMPORT.fresh.filter(t => t.amount > 0).length;
   openSheet("Import into " + a.name, `<form data-form="bankimport">
     <p>${parsed.tx.length} transactions from ${fmtDate(dates[0])} to ${fmtDate(dates[dates.length - 1])}. <b>${PENDING_IMPORT.fresh.length} new</b>${parsed.tx.length - PENDING_IMPORT.fresh.length ? `, ${parsed.tx.length - PENDING_IMPORT.fresh.length} already imported and skipped` : ""}.</p>
+    ${PENDING_IMPORT.skipped.length ? `<details class="small" style="margin:-4px 0 10px"><summary>See the ${PENDING_IMPORT.skipped.length} skipped duplicate${PENDING_IMPORT.skipped.length === 1 ? "" : "s"}</summary><ul style="margin:6px 0;padding-left:18px">${PENDING_IMPORT.skipped.slice(0, 200).map(x => `<li>${fmtDate(x.t.date)} · ${esc(x.t.desc)} · ${money(x.t.amount)} <span class="muted">(${esc(x.why)})</span></li>`).join("")}</ul></details>` : ""}
+    ${(n => n ? `<p class="small">🔁 ${n} monthly charge${n === 1 ? " repeats" : "s repeat"} from last month (same store, same amount). ${n === 1 ? "It's" : "They're"} kept, not treated as a duplicate.</p>` : "")(PENDING_IMPORT.fresh.filter(t => (t.flags || []).some(f => f.kind === "repeat")).length)}
     ${parsed.sections && parsed.sections.length > 1 ? `<label class="f">This file has more than one account. Which one goes into ${esc(a.name)}?<select data-act-change="impSection">${parsed.sections.map((n, i) => `<option value="${i}" ${(parsed.pick || []).length === 1 && parsed.pick[0] === i ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="all" ${(parsed.pick || []).length > 1 ? "selected" : ""}>All of them</option></select></label>` : ""}
     ${parsed.stmt && parsed.stmt.begin !== null && parsed.stmt.begin !== undefined && parsed.stmt.end !== null ? `<p class="small" style="font-weight:600;color:${parsed.stmt.adds ? "var(--good)" : "var(--bad, #b3261e)"}">${parsed.stmt.adds ? "✓ Every line was read and adds up to the statement: " + money(parsed.stmt.begin) + " → " + money(parsed.stmt.end) + "." : "These lines are off from the statement totals by " + money(Math.abs(parsed.stmt.off || 0)) + ". A line may not have been read, or a sign is backwards. Check the list before importing."}</p>` : ""}
     ${parsed.shotCheck ? `<p class="small" style="font-weight:600;color:${parsed.shotCheck.bad ? "var(--bad, #b3261e)" : "var(--good)"}">${parsed.shotCheck.bad ? `⚠ ${parsed.shotCheck.bad} amount${parsed.shotCheck.bad === 1 ? "" : "s"} don't add up against Navy Federal's running balance (${esc(parsed.shotCheck.gap.join("; "))}). A screenshot may be missing in between, or a number was misread. Check those before saving.` : parsed.shotCheck.ok ? "✓ Read from your screenshots, and every amount checks out against Navy Federal's running balance." : "Read from your screenshots."}${parsed.shotCheck.undated ? ` ${parsed.shotCheck.undated} line${parsed.shotCheck.undated === 1 ? " was" : "s were"} left out because no date showed above ${parsed.shotCheck.undated === 1 ? "it" : "them"}.` : ""}</p>` : ""}
-    <div class="tbl" style="max-height:340px;overflow:auto"><table><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th></tr></thead><tbody>${PENDING_IMPORT.fresh.slice(0, 400).map(t => `<tr><td>${fmtDate(t.date)}</td><td>${esc(t.desc)}${t.cat ? `<div class="small muted">${esc(t.cat)}</div>` : ""}</td><td class="num ${t.amount < 0 ? "neg" : ""}">${money(t.amount)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="tbl" style="max-height:340px;overflow:auto"><table><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th>Leave out</th></tr></thead><tbody>${PENDING_IMPORT.fresh.slice(0, 400).map(t => `<tr><td>${fmtDate(t.date)}</td><td>${esc(t.desc)}${t.cat ? `<div class="small muted">${esc(t.cat)}</div>` : ""}${(t.flags || []).map(f => `<div class="small" style="color:${f.kind === "twice" ? "var(--bad, #b3261e)" : f.kind === "inbooks" ? "var(--good)" : "var(--ink)"}">${esc(f.text)}</div>`).join("")}</td><td class="num ${t.amount < 0 ? "neg" : ""}">${money(t.amount)}</td><td style="text-align:center"><input type="checkbox" name="skip" value="${esc(t.id)}" aria-label="Leave this line out"></td></tr>`).join("")}</tbody></table></div>
     <p class="small muted">${card ? "On a card, charges should show as negative and payments as positive." : "Money going out should show as negative and deposits as positive."} ${ins} of the new ones are positive.</p>
     ${(bs => { const k = bs ? PENDING_IMPORT.fresh.filter(t => t.date <= bs).length : 0; return k ? `<p class="small" style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px"><b>${k} of these are on or before ${fmtDate(bs)}</b>, when your books started from QuickBooks totals. They're already counted there, so they'll be saved for reference only and won't change your books.${k === PENDING_IMPORT.fresh.length ? " Nothing new will be added." : ""}</p>` : ""; })(booksStart())}
     <label class="check"><input type="checkbox" name="flip"> The signs are backwards; flip them</label>
@@ -3284,9 +3309,10 @@ VIEWS.banking = id => {
     (sg.invoices || []).forEach(i => acts.push(`<button class="btn small ${sg.matches.length ? "" : "primary"}" data-act="txPayInv" data-id="${t.id}" data-inv="${i.id}">Payment for #${esc(i.num)} · ${esc(custName(i.customerId))}</button>`));
     if (sg.rule) acts.push(`<button class="btn small ${acts.length ? "" : "primary"}" data-act="txQuick" data-id="${t.id}" data-acct="${sg.rule.acct}" data-vendor="${sg.rule.vendorId || ""}">Add to ${esc(byId("accounts", sg.rule.acct)?.name || "?")}</button>${sg.rule.smart && sg.rule.why ? `<span class="small muted" style="display:block;flex-basis:100%">${esc(sg.rule.why)}</span>` : ""}`);
     acts.push(`<button class="btn small" data-act="txCategorize" data-id="${t.id}">Categorize…</button>`, `<button class="btn small" data-act="txExclude" data-id="${t.id}">Exclude</button>`);
-    return `<div class="item" style="cursor:default"><div><div class="t">${esc(t.desc || "(no description)")}</div><div class="s">${fmtDate(t.date)}${t.check ? " · check " + esc(t.check) : ""}</div><div class="actions" style="margin-top:8px">${acts.join("")}</div></div><div class="r num ${t.amount < 0 ? "neg" : ""}" style="align-self:start">${money(t.amount)}</div></div>`; };
-  return `<div class="pagehead"><div><h1>Banking</h1><p>Import statements from Navy Federal, then match or categorize each transaction.</p></div><div class="actions"><button class="btn primary" data-act="bankImport">Import statement file</button><a class="btn" href="#/balance/${acct}">Balance the books</a></div></div>
+    return `<div class="item" style="cursor:default"><div><div class="t">${esc(t.desc || "(no description)")}</div><div class="s">${fmtDate(t.date)}${t.check ? " · check " + esc(t.check) : ""}</div>${t.dupWarn ? `<div class="small" style="color:var(--bad, #b3261e);font-weight:600;margin-top:4px">${esc(t.dupWarn)} If it is a double charge, tap Exclude and ask Navy Federal about it. <button class="linkbtn small" data-act="txDupOk" data-id="${t.id}">It\u2019s fine, not a double charge</button></div>` : ""}<div class="actions" style="margin-top:8px">${acts.join("")}</div></div><div class="r num ${t.amount < 0 ? "neg" : ""}" style="align-self:start">${money(t.amount)}</div></div>`; };
+  return `<div class="pagehead"><div><h1>Banking & credit card</h1><p>Bring in statements or screenshots from Navy Federal, sort each charge, and pay your credit card bill here.</p></div><div class="actions"><button class="btn primary" data-act="bankImport">Import statement or screenshots</button><button class="btn" data-act="cardPay">Pay credit card bill</button><a class="btn" href="#/balance/${acct}">Balance the books</a></div></div>
   <nav class="seg" aria-label="Accounts">${accts.map(x => `<a href="#/banking/${x.id}" ${x.id === acct ? 'aria-current="page"' : ""}>${esc(x.name)}</a>`).join("")}</nav>
+  ${a.type === "ccard" ? `<div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><b>💳 Credit card bill</b><div class="small muted">You owe ${money(bal)} on this card. Record your payment here after you pay it at Navy Federal.</div></div><button class="btn primary" data-act="cardPay">Pay credit card bill</button></div>` : ""}
   <div class="ledger" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span>${a.type === "ccard" ? "Card balance owed" : "Balance in your books"}</span><b>${money(bal)}</b></div><div><span>To review</span><b>${review.length}</b></div><div><span>Last statement check</span><b style="font-size:20px">${rec.date ? fmtDate(rec.date) : "Not yet"}</b></div></div>
   <div class="dropzone" data-act="bankImport" role="button" tabindex="0"><b>Drop Navy Federal statements or app screenshots here</b><span>PDF, CSV, Quicken (QFX) or screenshots of the Navy Federal app · or tap to choose files · goes into ${esc(a.name)}</span><span class="small">The app reads it, matches it to your books, sorts what it has learned and balances against the statement.</span></div>
   <section class="panel"><div class="panel-head"><h2>To review</h2>${review.length ? `<button class="btn small" data-act="scanNow" data-id="${acct}">Scan &amp; sort for me</button>` : ""}</div><div class="list">${review.map(row).join("") || empty(txs.length ? "Everything is reviewed." : "Download transactions from Navy Federal online banking (CSV, or the Quicken/QuickBooks format), then use Import statement file.", txs.length ? "" : '<button class="btn primary" data-act="bankImport">Import statement file</button>')}</div></section>
@@ -5549,7 +5575,7 @@ const FORMS = {
   async bankimport(f){ const P = PENDING_IMPORT; if (!P) return;
     const flip = f.elements.flip.checked; let n = 0;
     const bs = booksStart(); let pre = 0;
-    for (const t of P.fresh) { const old = bs && t.date <= bs; if (old) pre++; await put("banktx", {id:t.id, acct:P.acct, date:t.date, amount:flip ? -t.amount : t.amount, desc:t.desc, check:t.check || "", fitid:t.fitid || "", ...(t.shot ? {shot:true, cat:t.cat || "", bal:t.bal == null ? null : t.bal} : {}), status:old ? "excluded" : "new", ...(old ? {note:"Covered by QuickBooks starting totals (" + fmtDate(bs) + ")"} : {}), importedAt:Date.now()}); n++; }
+    const skipIds = new Set([...f.querySelectorAll("input[name=skip]:checked")].map(x => x.value)); for (const t of P.fresh) { if (skipIds.has(t.id)) continue; const old = bs && t.date <= bs; if (old) pre++; await put("banktx", {id:t.id, acct:P.acct, date:t.date, amount:flip ? -t.amount : t.amount, desc:t.desc, check:t.check || "", fitid:t.fitid || "", ...(t.shot ? {shot:true, cat:t.cat || "", bal:t.bal == null ? null : t.bal} : {}), ...((t.flags || []).some(f => f.kind === "twice") ? {dupWarn:(t.flags.find(f => f.kind === "twice") || {}).text} : {}), status:old ? "excluded" : "new", ...(old ? {note:"Covered by QuickBooks starting totals (" + fmtDate(bs) + ")"} : {}), importedAt:Date.now()}); n++; }
     if (pre) toast(pre + " line" + (pre > 1 ? "s" : "") + " on or before " + fmtDate(bs) + " kept for reference only (already in your QuickBooks totals)");
     if (P.parsed.balance) { const a = byId("accounts", P.acct); const bal = byId("accounts", P.acct).type === "ccard" ? -P.parsed.balance.amount : P.parsed.balance.amount; await put("accounts", {...clone(a), recon:{date:P.parsed.balance.date, balance:r2(bal)}}); }
     PENDING_IMPORT = null; PENDING_PARTS = null;
@@ -5936,6 +5962,9 @@ const ACT = {
   docAdd(el){ pickDoc(el.dataset.col, el.dataset.id); },
   sqImport(){ sqImportForm(); },
   async sqApply(){ await sqSave(); },
+  goBankCard(){ const c = bankAccts().find(a => a.type === "ccard" && !a.inactive); go("banking" + (c ? "/" + c.id : "")); },
+  async txDupOk(el){ const t = byId("banktx", el.dataset.id); if (!t) return; const n = {...clone(t)}; delete n.dupWarn; n.dupOk = true; await put("banktx", n); toast("OK, it stays as a normal charge"); render(); },
+  async recOk(el){ const m = {...(S.company.recOk || {})}; if (el.dataset.d) m[el.dataset.t] = el.dataset.d; else delete m[el.dataset.t]; await saveCompany({recOk:m}); toast(el.dataset.d ? "Marked OK. It comes back only if something new turns up." : "Back on the list"); render(); },
   async taxSumDl(){ const txt = taxSummaryText(), y = todayISO().slice(0, 4); saveFile(`Awards-USA-tax-summary-${y}.md`, new TextEncoder().encode(txt));
     if (GAuth.valid()) { const ok = await TAXSUM.save(true); toast(ok ? "Saved to your downloads and to Google Drive" : "Saved to your downloads. Google Drive copy didn't update."); render(); } else toast("Saved. Attach it in a chat with Claude."); },
   async dclSetup(){ if (!GAuth.valid()) { toast("Connect Google first (top of the screen), then tap this again."); return; } toast("Making Duet's customer list…");
