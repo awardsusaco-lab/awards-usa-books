@@ -72,3 +72,8 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - Sales → Payments → "Bring in Square payments" reads Square's **Transactions CSV** (Dashboard → Transactions → Export → Transactions CSV). Each row is matched to an invoice or an already-entered payment, and Parker confirms before saving. Imported payments store `sqId` (Square Payment ID) so re-importing the same file adds nothing.
 - `S.company.sqCust` maps Square customer IDs to app customer IDs. Square sales with no invoice become a paid invoice under "Square sales (walk-in)" (or the matched customer).
 - Don't put Square customer names or emails into the repo.
+
+## Screenshots of the Navy Federal app (bank/card import)
+- Banking accepts images as well as statements. `handleShots()` reads each picture with Tesseract.js (loaded on demand from jsDelivr), `shotParse()` turns the word positions into date / description / Navy Federal category / amount / running balance, and the rows go through the normal `stageImport()` review.
+- Amounts are checked against Navy Federal's running balance; rows are flagged if they don't add up. Lines from screenshots carry `shot:true`, and a later statement line with the same amount within 3 days is treated as the same charge.
+- `smartCat()` suggests categories (vendor history first, then merchant names, then the Navy Federal category). Bank rules and learned choices still win. Gas and car upkeep are never auto-filed when there's a mileage log for that year.
