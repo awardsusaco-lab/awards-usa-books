@@ -1001,7 +1001,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "0b588195e2";
+const APP_BUILD = "7cc66fedf6";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -5571,6 +5571,11 @@ const FORMS = {
       if (r.where) learnCat(r.where, r.cat).catch(() => {}); }
     await put("expenses", {fromAcct:PI.from || SYS.CHK, date:PI.date || todayISO(), vendorId:"", payee:a.name, ref:"", lines:[{ref:"a:" + card, qty:1, rate:P, memo:"Credit card payment"}]});
     piClear(); PI = null; toast(`Saved: ${money(P)} card payment${rows.length ? " + " + rows.length + " charge" + (rows.length > 1 ? "s" : "") : ""}`); go("card/" + card); },
+  async payBill(f){ const card = f.elements.cardSel ? val(f, "cardSel") : val(f, "card"), amt = r2(+val(f, "amount") || 0), date = val(f, "date");
+    if (!(amt > 0)) return formErr(f, "Type the amount you paid."); if (!date) return formErr(f, "Pick the date you paid it.");
+    const r = await savePayBill(card, val(f, "from"), date, amt, f.dataset.force === "1");
+    if (r.dup) { f.dataset.force = "1"; return formErr(f, `You already recorded ${money(r.dup.amt)} on ${fmtDate(r.dup.date)}. Tap Save payment again only if this is a second payment.`); }
+    toast(`Saved: ${money(amt)} paid on ${fmtDate(date)}${r.paired ? ". Matched to Navy Federal's line" + (r.paired > 1 ? "s" : "") : ""}.`); UI.ccOpen = ""; closeSheet(); go("card/" + card); },
   async cardPay(f){ const card = val(f, "card"), a = byId("accounts", card), amt = r2(num(f, "amount"));
     if (!a) return formErr(f, "Choose the card."); if (!(amt > 0)) return formErr(f, "Enter the amount you paid.");
     const eid = await put("expenses", {fromAcct:val(f, "fromAcct") || SYS.CHK, date:val(f, "date") || todayISO(), vendorId:"", payee:a.name, ref:val(f, "ref"), lines:[{ref:"a:" + card, qty:1, rate:amt, memo:"Credit card payment"}]});
@@ -5878,7 +5883,7 @@ const ACT = {
   ceDelBucket(el){ if (!CE) return; CE.buckets.splice(+el.dataset.b, 1); ceRerender(); },
   ceStartOver(){ if (!CE) return; ceClearDraft(CE.card); const c = CE.card; CE = null; cardEntryForm(c); },
   cmOpen: el => cardMatchForm(el.dataset.id), cmEnter(el){ const x = cardPayInfo(el.dataset.id); if (x) cardEntryForm(x.card, {target:Math.max(0, x.missing), payId:x.p.id}); }, cmGoCard(el){ closeSheet(); go("card/" + el.dataset.id); },
-  cardPay: el => cardPIForm(el.dataset.id), cardPayOnly: el => cardPayForm(el.dataset.id),
+  cardPay: el => payBillForm(el.dataset.id), ccRecordPay: el => { const t = byId("banktx", el.dataset.tx); payBillForm(t ? t.acct : el.dataset.id, t); }, cardPayItemize: el => cardPIForm(el.dataset.id), cardPayOnly: el => cardPayForm(el.dataset.id),
   piAdd(){ if (PI) piAddRow(); }, piDel(el){ if (!PI) return; PI.rows.splice(+el.dataset.i, 1); if (!PI.rows.length) PI.rows.push({date:PI.date || todayISO(), where:"", cat:"", amt:""}); piRerender(); },
   piReset(){ const c = PI && PI.card; piClear(); PI = null; cardPIForm(c); }, cardCharge: el => expenseForm({date:todayISO(), fromAcct:el.dataset.id || UI.cardAcct || cardAccts()[0]?.id || SYS.CHK, lines:[]}),
   cardNote: el => cardNoteForm(el.dataset.id, el.dataset.label),
@@ -7208,7 +7213,7 @@ function cardHubView(id){ const cards = cardAccts(); const acct = byId("accounts
   const sorted = {...o, rows:o.rows, pend:[]};
   return `<div class="pagehead"><div><h1>Credit card</h1><p>${esc(a.name)}: one statement at a time. Paid statements lock so your records stay put.</p></div></div>
   ${cards.length > 1 ? `<nav class="seg" aria-label="Cards">${cards.map(x => `<a href="#/card/${x.id}" ${x.id === acct ? 'aria-current="page"' : ""}>${esc(x.name)}</a>`).join("")}</nav>` : ""}
-  <section class="panel cc-top"><div class="cc-owed"><span>You owe${nf ? " (Navy Federal, " + fmtDate(nf.date).replace(/, \d{4}$/, "") + ")" : ""}</span><b>${money(nf ? nf.bal : owed)}</b>${nf && Math.abs(nf.bal - owed) > 0.01 ? `<span class="small muted">Your books show ${money(owed)}${need ? " until the charges below are sorted" : ""}.</span>` : ""}<span class="small muted">${last ? `Last paid ${money(last.pay.amt)} on ${fmtDate(last.to)}${last.pay.pending ? " (Navy Federal shows it; not recorded yet)" : ""}` : "No payment recorded yet"}</span></div>
+  <section class="panel cc-top"><div class="cc-owed"><span>You owe${nf ? " (Navy Federal, " + fmtDate(nf.date).replace(/, \d{4}$/, "") + ")" : ""}</span><b>${money(nf ? nf.bal : owed)}</b>${nf && Math.abs(nf.bal - owed) > 0.01 ? `<span class="small muted">Your books show ${money(owed)}${need ? " until the charges below are sorted" : ""}.</span>` : ""}<span class="small muted">${last ? `Last paid ${money(last.pay.amt)} on ${fmtDate(last.to)}${last.pay.pending ? " (Navy Federal shows it; not in your books yet)" : ""}` : "No payment recorded yet"}</span>${(pp => pp ? `<button class="btn small primary" style="margin-top:8px;align-self:flex-start" data-act="ccRecordPay" data-tx="${pp.txId}">Record the ${money(pp.amt)} payment from ${fmtDate(pp.date)}</button>` : "")(B.paid.map(b => b.pay).find(p => p.pending))}</div>
     <div class="cc-btns"><button class="btn primary" data-act="cardPay" data-id="${acct}">Pay card bill</button><button class="btn" data-act="ccImport" data-id="${acct}">Bring in charges</button></div>
     <details class="cc-more"><summary>More</summary><div class="actions" style="margin-top:8px"><button class="btn small" data-act="cardEntry" data-id="${acct}">Type in charges by hand</button><button class="btn small" data-act="cardClear" data-id="${acct}">Start over since last payment</button>${lastClear() && lastClear().acct === acct ? `<button class="btn small" data-act="cardClearUndo">Undo the clear</button>` : ""}<a class="btn small" href="#/balance/${acct}">Balance against a statement</a></div></details></section>
   <section class="panel cc-open"><div class="panel-head"><h2>Current statement</h2><span class="small muted">${o.from ? "Since " + fmtDate(o.from) : "All charges so far"}</span></div>
@@ -7237,6 +7242,31 @@ ACT.ccAcceptAll = async el => { const acct = el.dataset.id, B = cardBlocks(acct)
     return ee(el); };
   ACT.ccUnlockEdit = async el => { const m = {...(S.company.cardLock || {})}; m[ccKey(el.dataset.acct, el.dataset.to)] = "open"; await saveCompany({cardLock:m}); closeSheet(); toast("Statement unlocked. Lock it again on the Credit card page when you're done."); ee({dataset:{id:el.dataset.id}}); }; }
 document.addEventListener("toggle", e => { const d = e.target; if (d && d.matches && d.matches("details.cc-stmt")) { if (d.open) UI.ccOpen = d.dataset.cckey; else if (UI.ccOpen === d.dataset.cckey) UI.ccOpen = ""; } }, true);
+
+/* ----- Pay card bill: amount, date, paid from. That's it. ----- */
+function nfPendingPay(card){ return S.banktx.filter(t => t.acct === card && t.status === "new" && t.amount > 0.004).sort((a, b) => a.date < b.date ? 1 : -1)[0] || null; }
+function payBillForm(card, pre){ const cards = cardAccts(); if (!cards.length) { toast("Add your credit card under Chart of accounts first."); go("accounts"); return; }
+  card = byId("accounts", card)?.type === "ccard" ? card : (UI.cardAcct && byId("accounts", UI.cardAcct)?.type === "ccard" ? UI.cardAcct : cards[0].id);
+  const nf = pre || nfPendingPay(card), owed = shown(byId("accounts", card), balances(null, todayISO())[card]);
+  openSheet("Pay card bill", `<form data-form="payBill"><input type="hidden" name="card" value="${card}">
+   ${nf ? `<p class="notice" style="margin-top:0">Navy Federal shows a payment of <b>${money(nf.amount)}</b> on <b>${fmtDate(nf.date)}</b> that isn't in your books yet. It's filled in below.</p>` : `<p class="small muted" style="margin-top:0">Record the payment after you make it in the Navy Federal app. Usually it's the statement balance.</p>`}
+   <div class="fields">
+    <label class="f">Amount paid<input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required value="${nf ? r2(nf.amount).toFixed(2) : ""}" placeholder="${owed > 0 ? r2(owed).toFixed(2) : "0.00"}"></label>
+    <label class="f">Date paid<input name="date" type="date" required value="${nf ? nf.date : todayISO()}"></label>
+    ${cards.length > 1 ? `<label class="f">Card<select name="cardSel">${cards.map(c => `<option value="${c.id}" ${c.id === card ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>` : ""}
+    <label class="f">Paid from<select name="from">${acctOpts(SYS.CHK, x => x.type === "bank")}</select></label>
+   </div>
+   <p class="small muted">The charges this paid for are the ones on the Credit card page up to this date. They become a paid statement that locks once they're all sorted.</p>
+   <p class="err" role="alert" style="color:var(--bad,#b3261e);font-weight:600"></p>
+   <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Save payment</button></div></form>`); }
+async function savePayBill(card, from, date, amt, force){
+  const dup = journal().find(l => l.acct === card && l.amt > 0.004 && l.src !== "Card charge" && Math.abs(l.amt - amt) < 0.01 && Math.abs(daysBetween(l.date, date)) <= 6);
+  if (dup && !force) return {dup};
+  const eid = await put("expenses", {fromAcct:from || SYS.CHK, date, vendorId:"", payee:byId("accounts", card).name, ref:"", lines:[{ref:"a:" + card, qty:1, rate:amt, memo:"Credit card payment"}]});
+  const near = t => Math.abs(daysBetween(t.date, date)) <= 6;
+  const ct = S.banktx.find(t => t.acct === card && t.status === "new" && Math.abs(t.amount - amt) < 0.01 && near(t)); if (ct) await put("banktx", {...clone(ct), status:"matched", link:{src:"Check", srcId:eid}, reviewedAt:Date.now()});
+  const bt = S.banktx.find(t => t.acct === (from || SYS.CHK) && t.status === "new" && Math.abs(t.amount + amt) < 0.01 && near(t)); if (bt) await put("banktx", {...clone(bt), status:"matched", link:{src:"Check", srcId:eid}, reviewedAt:Date.now()});
+  return {eid, paired:(ct ? 1 : 0) + (bt ? 1 : 0)}; }
 
 render();
 start();
