@@ -89,3 +89,9 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - Older payments without `ccCovers` are grouped automatically (`cardBlocks()`): charges up to the payment date, minus the newest ones that add up to Navy Federal's after-payment balance, or to the gap from the payment amount.
 - Type in charges (`ccTypeForm`, FORMS.ccType = `ctSave`): phone-first rows with Store → Amount → Date → Category. A store fills its category from past card charges or learned choices, there's a duplicate warning, and a draft is kept in localStorage `aub-ctdraft`.
 - "Start over" clears only the current statement. Imports never skip a charge because of a locked statement; anything new is simply uncovered.
+
+## Pre-qualifying checklist (route `prequal`)
+- Collection `prequals`: {customerId, name, org, phone, email, date, needByDate, notes, answers:{event, needby, budget, count, divisions, places, special, style, engraving, logo, shipping, billing, contact}}. The questions are in `PQ_Q`.
+- Saving (FORMS.prequal = `pqSave`) finds or creates the customer (stage "interested"), adds a timeline note with the answers, then offers Start estimate / Start invoice (`pqStart`, which fills the private note and needed-by date).
+- `pqPDF(rec, fillable)` draws the checklist with the logo. Fillable = AcroForm text fields named `pq_<key>` (MiniPDF `field()`); `pqFromPDF()` reads them back with pdf.js. `pqParseReply()` reads numbered answers out of a pasted email reply.
+- The checklist email asks about budget and never mentions a quote. Keep it that way.

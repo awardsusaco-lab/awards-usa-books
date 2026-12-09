@@ -774,6 +774,12 @@ main,#main{min-width:0}
 .ct-row{display:grid;grid-template-columns:1fr 120px 150px 1.1fr 28px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ct-row input,.ct-row select{width:100%}.ct-dup{grid-column:1/-1;font-size:13px;color:var(--bad,#b3261e)}
 @media (max-width:860px){.ct-row{grid-template-columns:1fr 110px 28px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.ct-row [data-ctf=store]{grid-column:1}.ct-row [data-ctf=amt]{grid-column:2}.ct-row .ct-x{grid-column:3;grid-row:1}.ct-row [data-ctf=date]{grid-column:1/3}.ct-row [data-ctf=cat],.ct-row>.ss{grid-column:1/-1}
  .pb-row{grid-template-columns:28px 1fr 96px}.pb-newf{grid-template-columns:1fr}.pb-bar{bottom:72px}}
+/* pre-qualifying checklist */
+.pq-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}.pq-logo{width:64px;height:auto}
+.pq-q{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}.pq-qt{display:flex;align-items:center;gap:8px;font-size:16px}.pq-qt input{width:20px;height:20px}.pq-p{margin:2px 0 6px 28px}
+.pq-ta{width:100%;font-size:18px;line-height:34px;padding:2px 10px;min-height:108px;background-image:repeating-linear-gradient(transparent,transparent 33px,color-mix(in srgb,var(--ink) 14%,transparent) 33px,color-mix(in srgb,var(--ink) 14%,transparent) 34px);background-attachment:local;resize:vertical}
+.pq-date{max-width:260px;margin-top:6px}.pq-sum{display:grid;gap:6px;margin:8px 0}.pq-sum div{display:grid;grid-template-columns:130px 1fr;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}.pq-sum span{color:var(--muted)}
+@media (max-width:860px){.pq-sum div{grid-template-columns:1fr}}
 @media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
 @media (max-width:860px) and (prefers-reduced-motion:reduce){
   .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
@@ -1012,7 +1018,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "7a7be152b7";
+const APP_BUILD = "a5a442d393";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1042,7 +1048,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const BULK_CAP = 40;
-const COLS = ["customers","vendors","items","invoices","estimates","payments","bills","billpays","expenses","journals","adjustments","accounts","followups","banktx","bankrules","taxfilings","payruns","campaigns","trips","orders","history","holdings","pos","mail","mailrules"];
+const COLS = ["customers","vendors","items","invoices","estimates","payments","bills","billpays","expenses","journals","adjustments","accounts","followups","banktx","bankrules","taxfilings","payruns","campaigns","trips","orders","history","holdings","pos","mail","mailrules","prequals"];
 const S = {}; COLS.forEach(c => S[c] = []);
 const TAX_AGENCIES = {dor:{name:"Colorado Dept. of Revenue", acct:"a2100"}, lakewood:{name:"City of Lakewood", acct:"a2110"}, other:{name:"Other agency", acct:"a2100"}};
 const DEFAULT_TAX_PARTS = [
@@ -1312,7 +1318,7 @@ function route(){ const h = location.hash.replace(/^#\/?/, ""); const [view, id]
 const go = h => { location.hash = "#/" + h; };
 
 const NAV_ALL = [["home","Home"],["inbox","Inbox"],["customers","Customers"],["email","Email"],["sales","Sales"],["estimates","Estimates"],["purchaseorders","Purchase orders"],["vendors","Suppliers"],["prices","Prices I've charged"],["expenses","Expenses"],["banking","Banking"],["card","Credit card"],["investments","Investments"],["taxes","Taxes"],["pay","Pay"],["inventory","Inventory"],["reports","Reports"],["accounts","Chart of accounts"],["settings","Settings"],["help","Help"]];
-const SECTION = {vendor:"vendors", pos:"inventory", orders:"sales", repeat:"sales", jobs:"sales", mileage:"expenses", payroll:"pay", campaign:"email", customer:"customers", invoice:"sales", payments:"sales", estimates:"estimates", estimate:"estimates", bills:"expenses", checks:"expenses", card:"expenses", balance:"banking", vendors:"vendors", report:"reports", register:"accounts", more:"more"};
+const SECTION = {prequal:"customers", vendor:"vendors", pos:"inventory", orders:"sales", repeat:"sales", jobs:"sales", mileage:"expenses", payroll:"pay", campaign:"email", customer:"customers", invoice:"sales", payments:"sales", estimates:"estimates", estimate:"estimates", bills:"expenses", checks:"expenses", card:"expenses", balance:"banking", vendors:"vendors", report:"reports", register:"accounts", more:"more"};
 const ICONS = {
   home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   customers:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.8 3.1 2.5 3.5 5.2"/>',
@@ -1321,7 +1327,7 @@ const ICONS = {
   more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
 const NAV_GROUPS = [
-  ["Customers & sales", "users", [["customers","Customers"],["sales","Invoices & sales"],["estimates","Estimates"],["payments","Payments received"],["prices","Prices I've charged"],["jobs","Jobs in progress"],["email","Email & customer outreach"],["inbox","Inbox"]]],
+  ["Customers & sales", "users", [["customers","Customers"],["prequal","Pre-qualifying checklist"],["sales","Invoices & sales"],["estimates","Estimates"],["payments","Payments received"],["prices","Prices I've charged"],["jobs","Jobs in progress"],["email","Email & customer outreach"],["inbox","Inbox"]]],
   ["Buying & stock", "truck", [["purchaseorders","Purchase orders"],["vendors","Suppliers"],["inventory","Inventory"]]],
   ["Money", "wallet", [["expenses","Expenses"],["checks","Checks & charges"],["banking","Banking"],["card","Credit card"],["pay","Pay"],["mileage","Mileage"],["investments","Investments"]]],
   ["Reports & taxes", "chart", [["reports","Reports"],["taxes","Taxes"],["accounts","Chart of accounts"]]],
@@ -2842,7 +2848,7 @@ VIEWS.prices = () => {
       </tbody></table></div>${x.rows.length > 150 ? `<p class="small muted">Showing the newest 150 of ${x.rows.length}.</p>` : ""}<p class="small muted" style="margin:4px 0 0">Red prices are 20% or more away from the middle price.</p></div>`}</details>`; }).join("") : empty(q ? "Nothing you've sold matches that. Try fewer words." : "No sales yet.")}
   </div>`; };
 /* ----- search everything ----- */
-const GS_PAGES = [["purchaseorders","Purchase orders","po purchase order buy supplier"],["vendors","Suppliers","supplier suppliers vendor vendors account number"],["home","Home","home dashboard today"],["settings","Customize invoice look","invoice look design color colors layout font logo theme custom customize style"],["settings","App theme & colors","theme themes color colors dark mode light mode appearance"],["report/monthly","Monthly sales report","monthly month sales report reports revenue"],["inbox","Inbox","email mail inbox sort"],["customers","Customers","customer clients people contacts"],["sales","Invoices & sales","invoice invoices sales billing"],["orders","Orders","orders order jobs"],["jobs","Jobs in progress","jobs engraving ready pickup"],["estimates","Estimates","estimate quote quotes"],["payments","Payments received","payment payments paid received deposit"],["prices","Prices I've charged","price prices charged cost pricing"],["expenses","Bills","bills vendor suppliers owe"],["checks","Checks & charges","checks expenses receipts spent"],["card","Credit card","credit card navy federal charges pay card bill statement itemize"],["vendors","Vendors / suppliers","vendors suppliers marco jds"],["purchaseorders","Purchase orders","purchase orders po supplier order send"],["pos","Supplier orders on the way","on order supplier ordered shipped"],["banking","Banking","bank banking statement deposit checking"],["balance","Balance the books","balance reconcile reconciliation"],["taxes","Taxes","tax taxes sales tax irs colorado lakewood periodic report filing"],["pay","Pay yourself & tax estimate","pay owner draw estimate payroll"],["inventory","Inventory","inventory stock items products reorder"],["mileage","Mileage","mileage miles trips driving"],["reports","Reports","reports profit loss p&l balance sheet"],["email","Email customers","email marketing campaign outreach"],["accounts","Chart of accounts","accounts chart categories"],["settings","Settings","settings company logo payment links backup records"],["help","Help","help how"]];
+const GS_PAGES = [["prequal","Pre-qualifying checklist","prequalify pre-qualification questionnaire checklist intake new order budget"],["purchaseorders","Purchase orders","po purchase order buy supplier"],["vendors","Suppliers","supplier suppliers vendor vendors account number"],["home","Home","home dashboard today"],["settings","Customize invoice look","invoice look design color colors layout font logo theme custom customize style"],["settings","App theme & colors","theme themes color colors dark mode light mode appearance"],["report/monthly","Monthly sales report","monthly month sales report reports revenue"],["inbox","Inbox","email mail inbox sort"],["customers","Customers","customer clients people contacts"],["sales","Invoices & sales","invoice invoices sales billing"],["orders","Orders","orders order jobs"],["jobs","Jobs in progress","jobs engraving ready pickup"],["estimates","Estimates","estimate quote quotes"],["payments","Payments received","payment payments paid received deposit"],["prices","Prices I've charged","price prices charged cost pricing"],["expenses","Bills","bills vendor suppliers owe"],["checks","Checks & charges","checks expenses receipts spent"],["card","Credit card","credit card navy federal charges pay card bill statement itemize"],["vendors","Vendors / suppliers","vendors suppliers marco jds"],["purchaseorders","Purchase orders","purchase orders po supplier order send"],["pos","Supplier orders on the way","on order supplier ordered shipped"],["banking","Banking","bank banking statement deposit checking"],["balance","Balance the books","balance reconcile reconciliation"],["taxes","Taxes","tax taxes sales tax irs colorado lakewood periodic report filing"],["pay","Pay yourself & tax estimate","pay owner draw estimate payroll"],["inventory","Inventory","inventory stock items products reorder"],["mileage","Mileage","mileage miles trips driving"],["reports","Reports","reports profit loss p&l balance sheet"],["email","Email customers","email marketing campaign outreach"],["accounts","Chart of accounts","accounts chart categories"],["settings","Settings","settings company logo payment links backup records"],["help","Help","help how"]];
 function gsMatch(hay, words){ hay = String(hay || "").toLowerCase(); return words.every(w => hay.includes(w)); }
 function gsMark(text, words){ let t = esc(text || ""); words.filter(w => w.length > 1).forEach(w => { t = t.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>"); }); return t; }
 function globalSearch(q){ const words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return null; const R = {};
@@ -4001,6 +4007,7 @@ class MiniPDF {
   constructor(){ this.pages = []; this.imgs = []; this.add(); }
   image(b64, pw, ph, x, y, w, h){ let k = this.imgs.findIndex(i => i.b64 === b64); if (k < 0) { this.imgs.push({b64, pw, ph}); k = this.imgs.length - 1; } this.cur.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(792 - y - h).toFixed(2)} cm /Im${k + 1} Do Q`); }
   add(){ this.cur = []; this.pages.push(this.cur); }
+  field(name, x, y, w, h, o = {}){ (this.fields = this.fields || []).push({page:this.pages.length - 1, name, x, y, w, h, multi:!!o.multi, value:o.value || "", size:o.size || (o.multi ? 11 : 10.5)}); }
   text(x, y, s, o = {}){ const size = o.size || 10, bold = !!o.bold, c = o.color || [0.09, 0.13, 0.17]; s = winAnsi(s); let w = tw(s, size, bold); if (o.align === "right") x -= w; else if (o.align === "center") x -= w / 2;
     this.cur.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${c.map(v => v.toFixed(3)).join(" ")} rg ${x.toFixed(2)} ${(792 - y).toFixed(2)} Td (${pdfEsc(s)}) Tj ET`); }
   line(x1, y1, x2, y2, w = 0.6, c = [0.8, 0.82, 0.85]){ this.cur.push(`${c.join(" ")} RG ${w} w ${x1.toFixed(2)} ${(792 - y1).toFixed(2)} m ${x2.toFixed(2)} ${(792 - y2).toFixed(2)} l S`); }
@@ -4017,8 +4024,11 @@ class MiniPDF {
     const kids = [], imgBase = 5 + n * 2;
     const xo = this.imgs.length ? ` /XObject << ${this.imgs.map((m, k) => `/Im${k + 1} ${imgBase + k} 0 R`).join(" ")} >>` : "";
     this.imgs.forEach((m, k) => { const bin = atob(m.b64); objs[imgBase + k] = `<< /Type /XObject /Subtype /Image /Width ${m.pw} /Height ${m.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bin.length} >>\nstream\n${bin}\nendstream`; });
-    this.pages.forEach((ops, i) => { const pid = 5 + i * 2, cid = pid + 1; kids.push(pid + " 0 R"); const stream = ops.join("\n");
-      objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${cid} 0 R >>`;
+    const F = this.fields || [], fBase = imgBase + this.imgs.length;
+    F.forEach((f, k) => { const pid = 5 + f.page * 2, x1 = f.x, y1 = 792 - f.y - f.h; objs[fBase + k] = `<< /Type /Annot /Subtype /Widget /FT /Tx /T (${pdfEsc(winAnsi(f.name))}) /Rect [${x1.toFixed(2)} ${y1.toFixed(2)} ${(x1 + f.w).toFixed(2)} ${(y1 + f.h).toFixed(2)}] /F 4 /P ${pid} 0 R /DA (/Helv ${f.size} Tf 0 g)${f.multi ? " /Ff 4096" : ""} /MK << >> /V (${pdfEsc(winAnsi(f.value))}) >>`; });
+    if (F.length) objs[1] = `<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [${F.map((f, k) => (fBase + k) + " 0 R").join(" ")}] /NeedAppearances true /DA (/Helv 10 Tf 0 g) /DR << /Font << /Helv 3 0 R >> >> >> >>`;
+    this.pages.forEach((ops, i) => { const pid = 5 + i * 2, cid = pid + 1; kids.push(pid + " 0 R"); const stream = ops.join("\n"), an = F.map((f, k) => f.page === i ? (fBase + k) + " 0 R" : "").filter(Boolean);
+      objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${cid} 0 R${an.length ? ` /Annots [${an.join(" ")}]` : ""} >>`;
       objs[cid] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`; });
     objs[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${n} >>`;
     let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const offs = [];
@@ -7443,6 +7453,143 @@ ACT.pbDel = el => { PB.rows.splice(+el.dataset.i, 1); pbRender(); };
 ACT.ctAddBtn = () => ctAdd(true);
 ACT.ctDel = el => { CT.rows.splice(+el.dataset.i, 1); if (!CT.rows.length) CT.rows.push({date:todayISO(), store:"", amt:"", cat:""}); ctRender(); };
 ACT.ctCancel = () => { CT = null; try { localStorage.removeItem("aub-ctdraft"); } catch(e) {} closeSheet(); };
+
+/* ======================= Pre-qualifying checklist ======================= */
+const PQ_Q = [["event","Event","What's the event or tournament called, and what are the dates?"],["needby","Needed-by date","When do you need the awards in hand?"],["budget","Budget","What do you plan to spend on awards overall?"],["count","Count","How many awards in total?"],["divisions","Divisions","Which divisions or brackets (open, age groups, men's, women's, doubles)?"],["places","Places","1st through 3rd, or deeper? Any consolation places?"],["special","Special awards","MVP, sportsmanship, hall of fame, sponsor or volunteer thank-yous?"],["style","Style","Trophies, medals, plaques, glass? What's been used before, liked or not?"],["engraving","Engraving","Event name and year only, or player names too? Who sends names, and when?"],["logo","Logo","Can you email us a clean logo file?"],["shipping","Shipping","Ship to you, to the venue, or pickup? Who signs for it? Address?"],["billing","Billing","Who pays and how? PO needed? Tax-exempt?"],["contact","Contact","Are you the decision-maker? Best email and phone for proofs?"]];
+const PQ_TITLE = "Awards Pre-Qualification Checklist";
+function pqWrap(s, size, maxW){ const out = []; String(s || "").split(/\r?\n/).forEach(par => { let line = ""; par.split(/\s+/).forEach(w => { const t = line ? line + " " + w : w; if (tw(winAnsi(t), size, false) > maxW && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out; }
+function pqPDF(rec, fillable){ PDF_FONT = "H"; const P = new MiniPDF(), L = 50, R = 562, X = 68, gray = [0.35, 0.39, 0.45], v = rec || {}, a = v.answers || {};
+  const lh = 62, lw = lh * LOGO_W / LOGO_H; P.image(LOGO_JPG, LOGO_W, LOGO_H, L, 36, lw, lh);
+  P.text(L + lw + 14, 70, PQ_TITLE, {size:17, bold:true});
+  const hdr = (lab, x1, x2, y, key) => { P.text(x1, y, lab + ":", {size:10.5}); const lx = x1 + tw(lab + ":", 10.5, false) + 6; P.line(lx, y + 3, x2, y + 3, 0.9, [0.1, 0.1, 0.1]);
+    if (fillable) P.field("pq_" + key, lx, y - 12, x2 - lx, 16, {value:v[key] || ""}); else if (v[key]) P.text(lx + 3, y, String(key === "date" && /^\d{4}-\d{2}-\d{2}$/.test(v[key]) ? fmtDate(v[key]) : v[key]).slice(0, 60), {size:10.5}); };
+  hdr("Name", L, 300, 128, "name"); hdr("Date", 330, R, 128, "date"); hdr("Phone", L, 300, 152, "phone"); hdr("Email", 330, R, 152, "email"); hdr("Organization", L, R, 176, "org");
+  let y = 212; const block = (i, key, title, prompt, lines) => { const top = y, ans = key === "notes" ? v.notes : a[key];
+    if (key !== "notes") { P.line(L, top - 9, L + 10, top - 9, 0.9, [0.1, 0.1, 0.1]); P.line(L + 10, top - 9, L + 10, top + 1, 0.9, [0.1, 0.1, 0.1]); P.line(L + 10, top + 1, L, top + 1, 0.9, [0.1, 0.1, 0.1]); P.line(L, top + 1, L, top - 9, 0.9, [0.1, 0.1, 0.1]);
+      if (!fillable && String(ans || "").trim()) { P.line(L + 2, top - 4, L + 4.5, top - 1, 1.4, [0.09, 0.13, 0.17]); P.line(L + 4.5, top - 1, L + 9, top - 8, 1.4, [0.09, 0.13, 0.17]); } }
+    P.text(key === "notes" ? L : X, top, (i ? i + ". " : "") + title, {size:11.5, bold:true}); if (prompt) P.text(X, top + 14, prompt, {size:9.5, color:gray});
+    const first = top + (prompt ? 40 : 26), gap = 22; for (let k = 0; k < lines; k++) P.line(X, first + k * gap, R, first + k * gap, k === lines - 1 ? 0.9 : 0.6, [0.75, 0.77, 0.8]);
+    if (fillable) P.field("pq_" + key, X, first - gap + 4, R - X, gap * lines, {multi:true, value:ans || ""});
+    else if (ans) pqWrap(ans, 10.5, R - X - 6).slice(0, lines + 1).forEach((ln, k) => P.text(X + 3, first - 6 + k * gap, ln, {size:10.5}));
+    y = first + (lines - 1) * gap + 34; };
+  PQ_Q.forEach(([key, title, prompt], i) => { if (i === 4 || i === 9) { P.add(); y = 60; } block(i + 1, key, title, prompt, 3); });
+  block(0, "notes", "Notes", "", 5);
+  return P.bytes(); }
+function pqParseReply(text){ let t = String(text || "").replace(/\r/g, ""); const cut = t.search(/\n\s*On .{5,120}wrote:\s*\n|\n-{2,}\s*Original Message|\n\s*From: /i); if (cut > 0) t = t.slice(0, cut);
+  t = t.split("\n").filter(l => !/^\s*>/.test(l)).join("\n");
+  const out = {answers:{}}, m = [...t.matchAll(/(?:^|\n)\s*(?:Q\s*)?(\d{1,2})\s*[.):\-]\s*/g)];
+  m.forEach((x, i) => { const n = +x[1]; if (n < 1 || n > 13) return; const end = i + 1 < m.length ? m[i + 1].index : t.length; let ans = t.slice(x.index + x[0].length, end).trim(); const q = PQ_Q[n - 1];
+    if (i + 1 === m.length) ans = ans.split(/\n\s*\n/)[0].trim();
+    ans = ans.replace(new RegExp("^" + q[1].replace(/[-]/g, "\\-") + "\\s*[:\\-]?\\s*", "i"), "").replace(new RegExp("^" + q[2].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*", "i"), "").trim(); out.answers[q[0]] = ans; });
+  if (!m.length) PQ_Q.forEach(q => { const r = t.match(new RegExp("(?:^|\\n)\\s*" + q[1] + "\\s*[:\\-]\\s*([^\\n]+)", "i")); if (r) out.answers[q[0]] = r[1].trim(); });
+  const em = t.match(/[\w.+-]+@[\w-]+\.[\w.-]+/); if (em) out.email = em[0]; const ph = t.match(/(\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4})/); if (ph) out.phone = ph[1];
+  const nm = t.match(/(?:^|\n)\s*Name\s*:\s*([^\n]+)/i); if (nm) out.name = nm[1].trim();
+  if (!out.name) { const sg = t.match(/(?:thanks|thank you|best|regards|sincerely|cheers)[^\n]{0,20}\n\s*([A-Z][a-zA-Z'.-]+(?: [A-Z][a-zA-Z'.-]+){1,2})\s*(?:\n|$)/i); if (sg) out.name = sg[1].trim(); } const og = t.match(/(?:^|\n)\s*(?:Organization|Organisation|Org|Team|School|Club)\s*:\s*([^\n]+)/i); if (og) out.org = og[1].trim();
+  return out; }
+async function pqFromPDF(file){ const pdfjs = await loadPdfJs(), doc = await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, out = {answers:{}}; let n = 0;
+  for (let p = 1; p <= doc.numPages; p++) { const an = await (await doc.getPage(p)).getAnnotations(); an.forEach(x => { if (!x.fieldName || !/^pq_/.test(x.fieldName)) return; const k = x.fieldName.slice(3), val = String(x.fieldValue || "").trim(); if (!val) return; n++;
+    if (["name", "date", "phone", "email", "org"].includes(k)) out[k] = val; else if (k === "notes") out.notes = val; else out.answers[k] = val; }); }
+  return n ? out : null; }
+function pqDate(s){ s = String(s || "").trim(); if (!s) return ""; let m = s.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
+  m = s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); const now = new Date(), y0 = now.getFullYear();
+  if (m) { let y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : y0; let d = ymd(y, +m[1], +m[2]); if (!m[3] && d < todayISO()) d = ymd(y + 1, +m[1], +m[2]); return d; }
+  m = s.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:\w{0,2})?,?\s*(\d{4})?/i);
+  if (m) { const mo = "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[1].toLowerCase()) / 3 + 1, y = m[3] ? +m[3] : y0; let d = ymd(y, mo, +m[2]); if (!m[3] && d < todayISO()) d = ymd(y + 1, mo, +m[2]); return d; } return ""; }
+function pqSummary(r){ const a = r.answers || {}; return PQ_Q.filter(q => String(a[q[0]] || "").trim()).map(q => `${q[1]}: ${String(a[q[0]]).trim()}`).concat(r.notes ? ["Notes: " + r.notes] : []).join("\n"); }
+let PQD = null;
+function pqForm(rec, pre){ const isNew = !rec || !rec.id; let d = null; if (isNew && !pre) { try { d = JSON.parse(localStorage.getItem("aub-pqdraft") || "null"); } catch(e) {} }
+  const r = rec ? clone(rec) : pre ? {date:todayISO(), answers:{}, ...pre} : d || {date:todayISO(), answers:{}}; r.answers = r.answers || {}; PQD = r;
+  const cust = S.customers.slice().sort(byName);
+  openSheet(isNew ? "Pre-qualifying checklist" : "Checklist: " + (r.org || r.name || ""), `<form data-form="prequal" class="pq" data-id="${r.id || ""}">
+   <div class="pq-head"><img src="data:image/jpeg;base64,${LOGO_JPG}" alt="" class="pq-logo"><div><h2 style="margin:0">${PQ_TITLE}</h2>${isNew && d ? `<span class="small muted">Picking up where you left off. <button type="button" class="linkbtn small" data-act="pqClearDraft">Start a blank one</button></span>` : ""}</div></div>
+   <label class="f full">Customer in your CRM <span class="small muted">(optional: pick one, or leave it on New to add them)</span><select name="customerId" data-pqcust>${`<option value="">New customer</option>` + cust.map(c => `<option value="${c.id}" ${c.id === r.customerId ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+   <div class="fields pq-top">
+    <label class="f">Name<input name="name" value="${esc(r.name || "")}" autocomplete="off"></label>
+    <label class="f">Date<input name="date" type="date" value="${esc(r.date || todayISO())}"></label>
+    <label class="f">Phone<input name="phone" type="tel" value="${esc(r.phone || "")}" autocomplete="off"></label>
+    <label class="f">Email<input name="email" type="email" value="${esc(r.email || "")}" autocomplete="off"></label>
+    <label class="f full">Organization<input name="org" value="${esc(r.org || "")}" autocomplete="off"></label></div>
+   ${PQ_Q.map(([key, title, prompt], i) => `<div class="pq-q"><label class="pq-qt"><input type="checkbox" data-pqchk="${key}" ${String(r.answers[key] || "").trim() ? "checked" : ""}> <b>${i + 1}. ${esc(title)}</b></label><div class="small muted pq-p">${esc(prompt)}</div>
+     <textarea name="q_${key}" rows="3" class="pq-ta" data-pqkey="${key}">${esc(r.answers[key] || "")}</textarea>${key === "needby" ? `<label class="f pq-date">Date for your calendar<input type="date" name="needByDate" value="${esc(r.needByDate || pqDate(r.answers.needby))}"></label>` : ""}</div>`).join("")}
+   <div class="pq-q"><b>Notes</b><textarea name="notes" rows="5" class="pq-ta">${esc(r.notes || "")}</textarea></div>
+   <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Save to CRM</button></div></form>`, true); }
+document.addEventListener("input", e => { const t = e.target; if (!t.closest || !t.closest("form.pq")) return; const f = t.closest("form.pq");
+  if (t.dataset.pqkey) { const c = f.querySelector(`[data-pqchk="${t.dataset.pqkey}"]`); if (c) c.checked = !!t.value.trim(); if (t.dataset.pqkey === "needby" && !f.elements.needByDate.dataset.touched) { const d = pqDate(t.value); if (d) f.elements.needByDate.value = d; } }
+  if (t.name === "needByDate") t.dataset.touched = "1";
+  if (!f.dataset.id) { try { localStorage.setItem("aub-pqdraft", JSON.stringify(pqRead(f))); } catch(x) {} } });
+document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.pqcust === undefined || !t.closest("form.pq")) return; const c = byId("customers", t.value), f = t.closest("form.pq"); if (!c) return;
+  const set = (n, v) => { if (v && !f.elements[n].value.trim()) f.elements[n].value = v; }; set("org", c.name); set("name", c.contact); set("email", c.email); set("phone", c.phone); });
+function pqRead(f){ const r = {name:val(f, "name"), date:val(f, "date"), phone:val(f, "phone"), email:val(f, "email"), org:val(f, "org"), customerId:val(f, "customerId"), needByDate:f.elements.needByDate ? f.elements.needByDate.value : "", notes:f.elements.notes.value.trim(), answers:{}};
+  PQ_Q.forEach(([k]) => r.answers[k] = (f.elements["q_" + k].value || "").trim()); return r; }
+async function pqSave(f){ const r = pqRead(f), id = f.dataset.id || "";
+  if (!r.name && !r.org && !r.email) return formErr(f, "Add at least a name, organization or email so it can go in the CRM.");
+  let c = r.customerId ? byId("customers", r.customerId) : null;
+  if (!c && r.email) c = S.customers.find(x => [x.email, ...(x.contacts || []).map(k => k.email)].some(e => e && e.toLowerCase() === r.email.toLowerCase()));
+  if (!c && r.org) c = S.customers.find(x => x.name.trim().toLowerCase() === r.org.trim().toLowerCase());
+  const when = new Date().toISOString(), note = {at:when, kind:"note", text:"📋 Pre-qualification checklist\n" + pqSummary(r)};
+  let cid;
+  if (c) { const n = clone(c); if (!n.contact && r.name) n.contact = r.name; if (!n.email && r.email) n.email = r.email; if (!n.phone && r.phone) n.phone = r.phone;
+    if (r.email && n.email && n.email.toLowerCase() !== r.email.toLowerCase() && !(n.contacts || []).some(k => (k.email || "").toLowerCase() === r.email.toLowerCase())) n.contacts = [...(n.contacts || []), {name:r.name, email:r.email, phone:r.phone}];
+    if (n.status === "lead" && (!n.stage || n.stage === "new" || n.stage === "contacted")) n.stage = "interested"; n.notes = [...(n.notes || []), note]; await put("customers", n); cid = c.id; }
+  else cid = await put("customers", {name:(r.org || r.name).trim(), contact:r.name, email:r.email, phone:r.phone, status:"lead", stage:"interested", source:"Pre-qualification checklist", terms:"Net 30", taxable:true, notes:[note], createdAt:todayISO()});
+  const rec = {...(id ? clone(byId("prequals", id) || {}) : {}), ...r, id:id || undefined, customerId:cid, savedAt:when};
+  const pid = await put("prequals", rec); try { localStorage.removeItem("aub-pqdraft"); } catch(e) {}
+  pqDone(pid); return "keep"; }
+function pqDone(pid){ const r = byId("prequals", pid), c = byId("customers", r.customerId);
+  openSheet("Saved to your CRM", `<p style="margin-top:0">✓ <b>${esc(c ? c.name : r.org || r.name)}</b> is in your CRM with these answers on their timeline.</p>
+   <div class="pq-sum">${PQ_Q.filter(q => r.answers[q[0]]).map(q => `<div><span>${esc(q[1])}</span><b>${esc(r.answers[q[0]])}</b></div>`).join("") || '<p class="small muted">No answers yet.</p>'}</div>
+   <div class="formfoot" style="flex-wrap:wrap"><button type="button" class="btn" data-act="pqPdf" data-id="${pid}">Download PDF</button><a class="btn" href="#/customer/${r.customerId}">Open customer</a><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="estimate">Start estimate</button><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="invoice">Start invoice</button></div>`); render(); }
+function pqStart(pid, kind){ const r = byId("prequals", pid), c = byId("customers", r.customerId); if (!c) { toast("That customer was removed."); return; } const est = kind === "estimate";
+  const inv = {customerId:c.id, date:todayISO(), terms:c.terms || "Net 30", num:est ? "E" + (S.company.nextEstimate || 1001) : nextInvNum(), taxRate:custTax(c), lines:[], memo:S.company.defaultMemo ?? "Thank you for your business!", jobStatus:"new", privNote:pqSummary(r), ...(r.needByDate ? {neededBy:r.needByDate} : {})};
+  if (est) inv.due = addDays(inv.date, 30); closeSheet(); invoiceForm(inv, c.id, est ? "estimate" : "invoice"); }
+const pqBody = (first, org) => `Hi ${first || "there"},
+
+Thanks for reaching out about awards${org ? " for " + org : ""}! So I can put together the right options for you, could you answer a few quick questions? You can type right into the attached checklist and email it back, or just reply to this email with your answers. Answer what you can; anything helps.
+
+${PQ_Q.map((q, i) => `${i + 1}. ${q[1]}: ${q[2]}`).join("\n")}
+
+Thanks,
+${S.company.owner || S.company.contact || (S.company.name || "Awards USA")}
+${S.company.name || "Awards USA"}`;
+function pqEmailForm(cid){ const cust = S.customers.slice().sort(byName), c = byId("customers", cid);
+  openSheet("Email the checklist", `<form data-form="pqEmail"><div class="fields">
+   <label class="f full">Customer <span class="small muted">(optional)</span><select name="cust" data-pqmail>${`<option value="">Someone new</option>` + cust.map(x => `<option value="${x.id}" ${x.id === cid ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+   <label class="f">To (email)<input name="to" type="email" required value="${esc(c ? c.email || "" : "")}"></label>
+   <label class="f">Their first name<input name="first" value="${esc(c && c.contact ? c.contact.split(" ")[0] : "")}"></label>
+   <label class="f full">Subject<input name="subject" value="Awards questions so I can put together your options"></label>
+   <label class="f full">Message<textarea name="body" rows="14">${esc(pqBody(c && c.contact ? c.contact.split(" ")[0] : "", c ? c.name : ""))}</textarea></label>
+   <label class="check full"><input type="checkbox" name="attach" checked> Attach the fillable checklist (PDF with your logo)</label></div>
+   <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Send</button></div></form>`); }
+document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.pqmail === undefined) return; const f = t.closest("form"), c = byId("customers", t.value); if (!c) return;
+  const first = c.contact ? c.contact.split(" ")[0] : ""; f.elements.to.value = c.email || ""; f.elements.first.value = first; f.elements.body.value = pqBody(first, c.name); });
+async function pqEmailSend(f){ const to = val(f, "to"); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return formErr(f, "Type a valid email address."); if (!GAuth.valid()) return formErr(f, "Connect Google first (top of the page) so the app can send email.");
+  const attachments = f.elements.attach.checked ? [{content:b64bytes(pqPDF(null, true)), filename:"Awards Pre-Qualification Checklist.pdf", mimeType:"application/pdf"}] : [];
+  const cid = val(f, "cust"), subject = val(f, "subject"), body = f.elements.body.value;
+  closeSheet(); queueSend({args:{to:[to], subject, body, ...(attachments.length ? {attachments} : {})}, done:"Checklist sent to " + to,
+    after:async () => { const c = byId("customers", cid); if (c) await put("customers", {...clone(c), notes:[...(c.notes || []), {at:new Date().toISOString(), kind:"email", text:"Sent the pre-qualification checklist to " + to}]}); }}); }
+function pqImportForm(){ openSheet("Bring in a filled checklist", `<form data-form="pqImport"><p style="margin-top:0">Got one back? Choose the PDF they filled in, or paste their email reply. The answers open in the checklist so you can check them, then Save to CRM.</p>
+   <label class="f full">Their filled-in PDF<input type="file" accept="application/pdf,.pdf" data-pqpdf></label>
+   <label class="f full">Or paste their reply<textarea name="reply" rows="8" placeholder="Paste the whole email reply here"></textarea></label>
+   <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Read the answers</button></div></form>`); }
+document.addEventListener("change", async e => { const t = e.target; if (!t.dataset || t.dataset.pqpdf === undefined || !t.files || !t.files[0]) return; toast("Reading the PDF…");
+  try { const r = await pqFromPDF(t.files[0]); if (!r) { toast("No typed answers in that PDF. If they printed and wrote on it, paste or type the answers instead."); return; } pqForm(null, pqMatch(r)); }
+  catch(x) { toast("Couldn't read that PDF. Check your internet connection, or paste their reply instead."); } });
+function pqMatch(r){ const c = (r.email && S.customers.find(x => [x.email, ...(x.contacts || []).map(k => k.email)].some(e => e && e.toLowerCase() === r.email.toLowerCase()))) || (r.org && S.customers.find(x => x.name.trim().toLowerCase() === r.org.trim().toLowerCase()));
+  return {...r, customerId:c ? c.id : "", date:r.date && /\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date : todayISO(), needByDate:pqDate((r.answers || {}).needby)}; }
+VIEWS.prequal = () => { const L = S.prequals.slice().sort((a, b) => (b.savedAt || b.date || "") < (a.savedAt || a.date || "") ? -1 : 1);
+  return `<div class="pagehead"><div><h1>Pre-qualifying checklist</h1><p>Send it to a customer, or fill it out with them in person (type, or write with your pen). Answers go straight into the CRM.</p></div>
+   <div class="actions"><button class="btn primary" data-act="pqNew">Fill one out</button><button class="btn" data-act="pqEmail">Email to a customer</button><button class="btn" data-act="pqImport">Bring in a filled one</button><button class="btn" data-act="pqBlank">Blank PDF</button></div></div>
+   <section class="panel">${L.length ? `<div class="list">${L.map(r => { const c = byId("customers", r.customerId), a = r.answers || {}, n = PQ_Q.filter(q => String(a[q[0]] || "").trim()).length;
+     return `<div class="item click" data-act="pqOpen" data-id="${r.id}"><div style="min-width:0"><div class="t">${esc(c ? c.name : r.org || r.name || "Checklist")}${r.name && c && r.name !== c.name ? ` <span class="small muted">· ${esc(r.name)}</span>` : ""}</div>
+       <div class="s">${fmtDate(r.date)} · ${n} of ${PQ_Q.length} answered${r.needByDate ? " · needed by " + fmtDate(r.needByDate) : ""}${a.budget ? " · budget " + esc(a.budget.slice(0, 30)) : ""}${a.count ? " · count: " + esc(a.count.slice(0, 30)) : ""}</div></div><div class="r">›</div></div>`; }).join("")}</div>`
+     : empty("No checklists yet. Tap Fill one out, or email one to a customer.")}</section>`; };
+FORMS.prequal = pqSave; FORMS.pqEmail = pqEmailSend;
+FORMS.pqImport = f => { const t = f.elements.reply.value; if (!t.trim()) return formErr(f, "Choose their PDF above, or paste their reply."); const r = pqParseReply(t); if (!Object.values(r.answers).some(Boolean)) return formErr(f, "Couldn't find numbered answers. Open Fill one out and type them in instead."); pqForm(null, pqMatch(r)); return "keep"; };
+ACT.pqNew = () => pqForm(); ACT.pqOpen = el => pqForm(byId("prequals", el.dataset.id)); ACT.pqEmail = el => pqEmailForm(el.dataset.id || ""); ACT.pqImport = () => pqImportForm();
+ACT.pqBlank = () => saveFile("Awards Pre-Qualification Checklist.pdf", pqPDF(null, true));
+ACT.pqPdf = el => { const r = byId("prequals", el.dataset.id), c = r && byId("customers", r.customerId); saveFile(`Pre-qualification - ${(c ? c.name : r.org || r.name || "checklist").replace(/[\\/:*?"<>|]+/g, " ")} - ${r.date}.pdf`, pqPDF(r, false)); };
+ACT.pqStart = el => pqStart(el.dataset.id, el.dataset.kind);
+ACT.pqClearDraft = () => { try { localStorage.removeItem("aub-pqdraft"); } catch(e) {} pqForm(null, {}); };
 
 render();
 start();
