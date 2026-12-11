@@ -780,6 +780,12 @@ main,#main{min-width:0}
 .pq-ta{width:100%;font-size:18px;line-height:34px;padding:2px 10px;min-height:108px;background-image:repeating-linear-gradient(transparent,transparent 33px,color-mix(in srgb,var(--ink) 14%,transparent) 33px,color-mix(in srgb,var(--ink) 14%,transparent) 34px);background-attachment:local;resize:vertical}
 .pq-date{max-width:260px;margin-top:6px}.pq-sum{display:grid;gap:6px;margin:8px 0}.pq-sum div{display:grid;grid-template-columns:130px 1fr;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}.pq-sum span{color:var(--muted)}
 @media (max-width:860px){.pq-sum div{grid-template-columns:1fr}}
+/* job lists, steps, get to know them */
+.pq-step{margin:22px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--primary) 7%,var(--surface))}.pq-step-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.pq-step-h b{font-size:16px}
+.pq-script summary{cursor:pointer;margin-top:6px;font-weight:600;color:var(--primary)}.pq-script p{margin:6px 0;font-size:15px}
+.jb-h{margin:18px 0 6px;font-size:15px}.jb-part{display:grid;grid-template-columns:1fr 80px 100px 28px;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.jb-part input{width:100%}.jb-oh{grid-column:1/-1}
+.jb-step{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:16px}.jb-step input{width:22px;height:22px}.jb-step span{flex:1}.jb-step.done span{text-decoration:line-through;color:var(--muted)}.jb-addstep{display:flex;gap:8px;margin-top:8px}.jb-addstep input{flex:1}
+@media (max-width:860px){.jb-part{grid-template-columns:1fr 64px 84px 24px}}
 @media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
 @media (max-width:860px) and (prefers-reduced-motion:reduce){
   .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
@@ -1018,7 +1024,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "a5a442d393";
+const APP_BUILD = "f3515cc658";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1048,7 +1054,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const BULK_CAP = 40;
-const COLS = ["customers","vendors","items","invoices","estimates","payments","bills","billpays","expenses","journals","adjustments","accounts","followups","banktx","bankrules","taxfilings","payruns","campaigns","trips","orders","history","holdings","pos","mail","mailrules","prequals"];
+const COLS = ["customers","vendors","items","invoices","estimates","payments","bills","billpays","expenses","journals","adjustments","accounts","followups","banktx","bankrules","taxfilings","payruns","campaigns","trips","orders","history","holdings","pos","mail","mailrules","prequals","jobsheets"];
 const S = {}; COLS.forEach(c => S[c] = []);
 const TAX_AGENCIES = {dor:{name:"Colorado Dept. of Revenue", acct:"a2100"}, lakewood:{name:"City of Lakewood", acct:"a2110"}, other:{name:"Other agency", acct:"a2100"}};
 const DEFAULT_TAX_PARTS = [
@@ -1318,7 +1324,7 @@ function route(){ const h = location.hash.replace(/^#\/?/, ""); const [view, id]
 const go = h => { location.hash = "#/" + h; };
 
 const NAV_ALL = [["home","Home"],["inbox","Inbox"],["customers","Customers"],["email","Email"],["sales","Sales"],["estimates","Estimates"],["purchaseorders","Purchase orders"],["vendors","Suppliers"],["prices","Prices I've charged"],["expenses","Expenses"],["banking","Banking"],["card","Credit card"],["investments","Investments"],["taxes","Taxes"],["pay","Pay"],["inventory","Inventory"],["reports","Reports"],["accounts","Chart of accounts"],["settings","Settings"],["help","Help"]];
-const SECTION = {prequal:"customers", vendor:"vendors", pos:"inventory", orders:"sales", repeat:"sales", jobs:"sales", mileage:"expenses", payroll:"pay", campaign:"email", customer:"customers", invoice:"sales", payments:"sales", estimates:"estimates", estimate:"estimates", bills:"expenses", checks:"expenses", card:"expenses", balance:"banking", vendors:"vendors", report:"reports", register:"accounts", more:"more"};
+const SECTION = {prequal:"customers", jobsheets:"customers", vendor:"vendors", pos:"inventory", orders:"sales", repeat:"sales", jobs:"sales", mileage:"expenses", payroll:"pay", campaign:"email", customer:"customers", invoice:"sales", payments:"sales", estimates:"estimates", estimate:"estimates", bills:"expenses", checks:"expenses", card:"expenses", balance:"banking", vendors:"vendors", report:"reports", register:"accounts", more:"more"};
 const ICONS = {
   home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   customers:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.8 3.1 2.5 3.5 5.2"/>',
@@ -1327,7 +1333,7 @@ const ICONS = {
   more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
 const NAV_GROUPS = [
-  ["Customers & sales", "users", [["customers","Customers"],["prequal","Pre-qualifying checklist"],["sales","Invoices & sales"],["estimates","Estimates"],["payments","Payments received"],["prices","Prices I've charged"],["jobs","Jobs in progress"],["email","Email & customer outreach"],["inbox","Inbox"]]],
+  ["Customers & sales", "users", [["customers","Customers"],["prequal","Pre-qualifying checklist"],["jobsheets","Job lists"],["sales","Invoices & sales"],["estimates","Estimates"],["payments","Payments received"],["prices","Prices I've charged"],["jobs","Jobs in progress"],["email","Email & customer outreach"],["inbox","Inbox"]]],
   ["Buying & stock", "truck", [["purchaseorders","Purchase orders"],["vendors","Suppliers"],["inventory","Inventory"]]],
   ["Money", "wallet", [["expenses","Expenses"],["checks","Checks & charges"],["banking","Banking"],["card","Credit card"],["pay","Pay"],["mileage","Mileage"],["investments","Investments"]]],
   ["Reports & taxes", "chart", [["reports","Reports"],["taxes","Taxes"],["accounts","Chart of accounts"]]],
@@ -1622,6 +1628,7 @@ VIEWS.home = () => {
   if (inboxWaiting()) todo.unshift({k:"inbox", t:`${inboxWaiting()} email${inboxWaiting() > 1 ? "s" : ""} to sort`, s:"Customers, suppliers and junk from your inbox", r:'<span class="badge brass">Inbox</span>', href:"#/inbox"});
   if (MCP && !UI.inboxAuto && (!S.company.inboxChecked || S.company.inboxChecked.slice(0, 10) < t) && S.accounts.length) { UI.inboxAuto = true; setTimeout(() => scanInbox(true), 6000); }
   if (MCP && !UI.replyAuto && (!S.company.repliesChecked || S.company.repliesChecked.slice(0, 10) < t) && S.accounts.length) { UI.replyAuto = true; setTimeout(() => checkReplies(true), 4000); }
+  try { homeExtraTodos(T); } catch(e) {}
   const nb = S.banktx.filter(t => t.status === "new").length;
   if (nb) T({k:"bank", t:`Review ${nb} bank transaction${nb > 1 ? "s" : ""}`, s:"Match or categorize imported statement lines", href:"#/banking"});
   low.filter(it => !onOrder(it.id)).forEach(it => T({k:"low:" + it.id, t:`Reorder ${esc(it.name)}`, s:`${onHand(it)} on hand · reorder at ${esc(it.reorder)}`, r:'<span class="badge warn">Low stock</span>', act:"reorderItem", attrs:`data-id="${it.id}"`}));
@@ -2271,6 +2278,7 @@ VIEWS.customer = id => {
   <div class="crm-strip"><span class="small"><b>Next follow-up:</b> ${nfu ? `<span class="${nfu.due < todayISO() ? "neg" : ""}">${fmtDate(nfu.due)}: ${esc(nfu.text)}</span>` : '<span class="muted">none set</span>'}</span><span class="small muted">· Last contact ${lt ? daysAgo(lt) : "never"}</span></div>
   <div class="quicklog"><button class="btn small primary" data-act="crmLog" data-id="${id}" data-kind="call">📞 Log a call</button><button class="btn small" data-act="crmLog" data-id="${id}" data-kind="email">✉️ Log an email</button><button class="btn small" data-act="crmLog" data-id="${id}" data-kind="meeting">🤝 Log a visit</button><button class="btn small" data-act="newFollowup" data-customer="${id}">⏰ Set a reminder</button>${c.phone ? `<a class="btn small" href="tel:${esc(c.phone)}" data-act="crmTouch" data-id="${id}">Call ${esc(c.phone)}</a>` : ""}</div>
   <div class="ledger"><div><span>Open balance</span><b>${money(bal)}</b></div><div><span>Sales this year</span><b>${money(ytd)}</b></div><div><span>Invoices</span><b>${invs.length}</b></div><div><span>Terms</span><b style="font-size:20px">${esc(c.terms || "Net 30")}</b></div></div>
+  ${custExtraPanels(c)}
   <div class="grid2">
     <section class="panel"><div class="panel-head"><h2>Contact</h2><button class="btn small" data-act="changeContact" data-id="${id}">Change contact</button></div><div class="contact">
       ${c.contact ? `<span>Contact</span><div>${esc(c.contact)}</div>` : ""}
@@ -2391,6 +2399,7 @@ VIEWS.invoice = id => {
   <div class="pagehead"><div><h1>Invoice #${esc(inv.num)}</h1><p>${esc(custName(inv.customerId))} ${statusBadge(st)}</p></div>
   <div class="actions">${st !== "paid" ? `<button class="btn primary" data-act="receivePayment" data-customer="${inv.customerId}" data-invoice="${id}">Receive payment</button>` : ""}<button class="btn" data-act="editInvoice" data-id="${id}">Edit</button><button class="btn" data-act="emailInvoice" data-id="${id}">Email invoice</button><button class="btn" data-act="pdfInvoice" data-id="${id}">Save PDF</button><button class="btn" data-act="printDoc" data-id="${id}" data-kind="invoice">Print</button>${st !== "paid" && !inv.emailedAt && !inv.sentAt ? `<button class="btn" data-act="markSent" data-id="${id}">Mark as sent</button>` : ""}${inv.emailedAt || inv.sentAt ? `<button class="btn" data-act="unstamp" data-id="${id}">Remove SENT stamp</button><button class="btn" data-act="wrongSend" data-id="${id}">Email a correction</button>` : ""}<button class="btn" data-act="copyInvoice" data-id="${id}">Duplicate</button><button class="btn" data-act="askReview" data-id="${id}">Ask for review</button></div></div>
   ${jobBar(inv)}
+  ${(j => j ? `<p class="notice noprint" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">📋 Job list: <b>${esc(j.title)}</b>${jbProg(j) ? " · " + jbProg(j) : ""} <button class="btn small" data-act="jbOpen" data-id="${j.id}">Open</button></p>` : "")(S.jobsheets.find(x => x.docId === "i:" + inv.id || x.docId === "e:" + inv.id))}
   ${inv.oos ? `<p class="notice noprint" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">🚚 Out-of-state sale${inv.oos !== "out of state" ? " (" + esc(inv.oos) + ")" : ""}, no Colorado sales tax. Keep proof it shipped there: <span>${docCell("invoices", inv)}</span></p>` : ""}
   ${privNoteBox(inv, "editInvoice")}
   ${!(S.company.billingAddress || "").trim() ? `<p class="small muted noprint" style="margin:0 0 10px">Want your billing address on invoices? <button class="linkbtn small" data-act="docLookOpen">Add it here</button>.</p>` : ""}
@@ -2848,7 +2857,7 @@ VIEWS.prices = () => {
       </tbody></table></div>${x.rows.length > 150 ? `<p class="small muted">Showing the newest 150 of ${x.rows.length}.</p>` : ""}<p class="small muted" style="margin:4px 0 0">Red prices are 20% or more away from the middle price.</p></div>`}</details>`; }).join("") : empty(q ? "Nothing you've sold matches that. Try fewer words." : "No sales yet.")}
   </div>`; };
 /* ----- search everything ----- */
-const GS_PAGES = [["prequal","Pre-qualifying checklist","prequalify pre-qualification questionnaire checklist intake new order budget"],["purchaseorders","Purchase orders","po purchase order buy supplier"],["vendors","Suppliers","supplier suppliers vendor vendors account number"],["home","Home","home dashboard today"],["settings","Customize invoice look","invoice look design color colors layout font logo theme custom customize style"],["settings","App theme & colors","theme themes color colors dark mode light mode appearance"],["report/monthly","Monthly sales report","monthly month sales report reports revenue"],["inbox","Inbox","email mail inbox sort"],["customers","Customers","customer clients people contacts"],["sales","Invoices & sales","invoice invoices sales billing"],["orders","Orders","orders order jobs"],["jobs","Jobs in progress","jobs engraving ready pickup"],["estimates","Estimates","estimate quote quotes"],["payments","Payments received","payment payments paid received deposit"],["prices","Prices I've charged","price prices charged cost pricing"],["expenses","Bills","bills vendor suppliers owe"],["checks","Checks & charges","checks expenses receipts spent"],["card","Credit card","credit card navy federal charges pay card bill statement itemize"],["vendors","Vendors / suppliers","vendors suppliers marco jds"],["purchaseorders","Purchase orders","purchase orders po supplier order send"],["pos","Supplier orders on the way","on order supplier ordered shipped"],["banking","Banking","bank banking statement deposit checking"],["balance","Balance the books","balance reconcile reconciliation"],["taxes","Taxes","tax taxes sales tax irs colorado lakewood periodic report filing"],["pay","Pay yourself & tax estimate","pay owner draw estimate payroll"],["inventory","Inventory","inventory stock items products reorder"],["mileage","Mileage","mileage miles trips driving"],["reports","Reports","reports profit loss p&l balance sheet"],["email","Email customers","email marketing campaign outreach"],["accounts","Chart of accounts","accounts chart categories"],["settings","Settings","settings company logo payment links backup records"],["help","Help","help how"]];
+const GS_PAGES = [["jobsheets","Job lists","job list work order parts engraving names steps"],["prequal","Pre-qualifying checklist","prequalify pre-qualification questionnaire checklist intake new order budget"],["purchaseorders","Purchase orders","po purchase order buy supplier"],["vendors","Suppliers","supplier suppliers vendor vendors account number"],["home","Home","home dashboard today"],["settings","Customize invoice look","invoice look design color colors layout font logo theme custom customize style"],["settings","App theme & colors","theme themes color colors dark mode light mode appearance"],["report/monthly","Monthly sales report","monthly month sales report reports revenue"],["inbox","Inbox","email mail inbox sort"],["customers","Customers","customer clients people contacts"],["sales","Invoices & sales","invoice invoices sales billing"],["orders","Orders","orders order jobs"],["jobs","Jobs in progress","jobs engraving ready pickup"],["estimates","Estimates","estimate quote quotes"],["payments","Payments received","payment payments paid received deposit"],["prices","Prices I've charged","price prices charged cost pricing"],["expenses","Bills","bills vendor suppliers owe"],["checks","Checks & charges","checks expenses receipts spent"],["card","Credit card","credit card navy federal charges pay card bill statement itemize"],["vendors","Vendors / suppliers","vendors suppliers marco jds"],["purchaseorders","Purchase orders","purchase orders po supplier order send"],["pos","Supplier orders on the way","on order supplier ordered shipped"],["banking","Banking","bank banking statement deposit checking"],["balance","Balance the books","balance reconcile reconciliation"],["taxes","Taxes","tax taxes sales tax irs colorado lakewood periodic report filing"],["pay","Pay yourself & tax estimate","pay owner draw estimate payroll"],["inventory","Inventory","inventory stock items products reorder"],["mileage","Mileage","mileage miles trips driving"],["reports","Reports","reports profit loss p&l balance sheet"],["email","Email customers","email marketing campaign outreach"],["accounts","Chart of accounts","accounts chart categories"],["settings","Settings","settings company logo payment links backup records"],["help","Help","help how"]];
 function gsMatch(hay, words){ hay = String(hay || "").toLowerCase(); return words.every(w => hay.includes(w)); }
 function gsMark(text, words){ let t = esc(text || ""); words.filter(w => w.length > 1).forEach(w => { t = t.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>"); }); return t; }
 function globalSearch(q){ const words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return null; const R = {};
@@ -7509,7 +7518,7 @@ function pqForm(rec, pre){ const isNew = !rec || !rec.id; let d = null; if (isNe
     <label class="f">Phone<input name="phone" type="tel" value="${esc(r.phone || "")}" autocomplete="off"></label>
     <label class="f">Email<input name="email" type="email" value="${esc(r.email || "")}" autocomplete="off"></label>
     <label class="f full">Organization<input name="org" value="${esc(r.org || "")}" autocomplete="off"></label></div>
-   ${PQ_Q.map(([key, title, prompt], i) => `<div class="pq-q"><label class="pq-qt"><input type="checkbox" data-pqchk="${key}" ${String(r.answers[key] || "").trim() ? "checked" : ""}> <b>${i + 1}. ${esc(title)}</b></label><div class="small muted pq-p">${esc(prompt)}</div>
+   ${PQ_Q.map(([key, title, prompt], i) => `${[0, 4, 8].includes(i) ? (n => `<div class="pq-step"><div class="pq-step-h"><b>${PQ_STEPS[n].name}</b><span class="small muted">${PQ_STEPS[n].when}</span></div><details class="pq-script"><summary>📞 What to say</summary><p>“${esc(pqFill(PQ_STEPS[n].open, (r.name || "").split(" ")[0]))}”</p><p class="small muted">Ask the questions below, writing as they talk. Then:</p><p>“${esc(pqFill(PQ_STEPS[n].close, (r.name || "").split(" ")[0], {email:r.email}))}”</p></details></div>`)(i === 0 ? 1 : i === 4 ? 2 : 3) : ""}<div class="pq-q"><label class="pq-qt"><input type="checkbox" data-pqchk="${key}" ${String(r.answers[key] || "").trim() ? "checked" : ""}> <b>${i + 1}. ${esc(title)}</b></label><div class="small muted pq-p">${esc(prompt)}</div>
      <textarea name="q_${key}" rows="3" class="pq-ta" data-pqkey="${key}">${esc(r.answers[key] || "")}</textarea>${key === "needby" ? `<label class="f pq-date">Date for your calendar<input type="date" name="needByDate" value="${esc(r.needByDate || pqDate(r.answers.needby))}"></label>` : ""}</div>`).join("")}
    <div class="pq-q"><b>Notes</b><textarea name="notes" rows="5" class="pq-ta">${esc(r.notes || "")}</textarea></div>
    <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Save to CRM</button></div></form>`, true); }
@@ -7536,9 +7545,9 @@ async function pqSave(f){ const r = pqRead(f), id = f.dataset.id || "";
   const pid = await put("prequals", rec); try { localStorage.removeItem("aub-pqdraft"); } catch(e) {}
   pqDone(pid); return "keep"; }
 function pqDone(pid){ const r = byId("prequals", pid), c = byId("customers", r.customerId);
-  openSheet("Saved to your CRM", `<p style="margin-top:0">✓ <b>${esc(c ? c.name : r.org || r.name)}</b> is in your CRM with these answers on their timeline.</p>
+  openSheet("Saved to your CRM", `<p style="margin-top:0">✓ <b>${esc(c ? c.name : r.org || r.name)}</b> is in your CRM with these answers on their timeline.</p><p class="small">${[1, 2, 3].map(n => { const d = pqStepDone(r, n); return `Step ${n} ${d.n === d.of ? "✓" : d.n + "/" + d.of}`; }).join(" · ")}</p>
    <div class="pq-sum">${PQ_Q.filter(q => r.answers[q[0]]).map(q => `<div><span>${esc(q[1])}</span><b>${esc(r.answers[q[0]])}</b></div>`).join("") || '<p class="small muted">No answers yet.</p>'}</div>
-   <div class="formfoot" style="flex-wrap:wrap"><button type="button" class="btn" data-act="pqPdf" data-id="${pid}">Download PDF</button><a class="btn" href="#/customer/${r.customerId}">Open customer</a><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="estimate">Start estimate</button><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="invoice">Start invoice</button></div>`); render(); }
+   <div class="formfoot" style="flex-wrap:wrap"><button type="button" class="btn" data-act="pqPdf" data-id="${pid}">Download PDF</button><a class="btn" href="#/customer/${r.customerId}">Open customer</a><button type="button" class="btn" data-act="pqJob" data-id="${pid}">Start job list</button><button type="button" class="btn" data-act="pqEmail" data-id="${r.customerId}">Email next step</button><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="estimate">Start estimate</button><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="invoice">Start invoice</button></div>`); render(); }
 function pqStart(pid, kind){ const r = byId("prequals", pid), c = byId("customers", r.customerId); if (!c) { toast("That customer was removed."); return; } const est = kind === "estimate";
   const inv = {customerId:c.id, date:todayISO(), terms:c.terms || "Net 30", num:est ? "E" + (S.company.nextEstimate || 1001) : nextInvNum(), taxRate:custTax(c), lines:[], memo:S.company.defaultMemo ?? "Thank you for your business!", jobStatus:"new", privNote:pqSummary(r), ...(r.needByDate ? {neededBy:r.needByDate} : {})};
   if (est) inv.due = addDays(inv.date, 30); closeSheet(); invoiceForm(inv, c.id, est ? "estimate" : "invoice"); }
@@ -7551,45 +7560,210 @@ ${PQ_Q.map((q, i) => `${i + 1}. ${q[1]}: ${q[2]}`).join("\n")}
 Thanks,
 ${S.company.owner || S.company.contact || (S.company.name || "Awards USA")}
 ${S.company.name || "Awards USA"}`;
-function pqEmailForm(cid){ const cust = S.customers.slice().sort(byName), c = byId("customers", cid);
+function pqEmailForm(cid){ const cust = S.customers.slice().sort(byName), c = byId("customers", cid), st = pqNextStep(pqLatest(cid)), first0 = c && c.contact ? c.contact.split(" ")[0] : "";
   openSheet("Email the checklist", `<form data-form="pqEmail"><div class="fields">
    <label class="f full">Customer <span class="small muted">(optional)</span><select name="cust" data-pqmail>${`<option value="">Someone new</option>` + cust.map(x => `<option value="${x.id}" ${x.id === cid ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
    <label class="f">To (email)<input name="to" type="email" required value="${esc(c ? c.email || "" : "")}"></label>
    <label class="f">Their first name<input name="first" value="${esc(c && c.contact ? c.contact.split(" ")[0] : "")}"></label>
-   <label class="f full">Subject<input name="subject" value="Awards questions so I can put together your options"></label>
-   <label class="f full">Message<textarea name="body" rows="14">${esc(pqBody(c && c.contact ? c.contact.split(" ")[0] : "", c ? c.name : ""))}</textarea></label>
-   <label class="check full"><input type="checkbox" name="attach" checked> Attach the fillable checklist (PDF with your logo)</label></div>
-   <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Send</button></div></form>`); }
+   <label class="f full">Which questions<select name="step" data-pqstep>${[1, 2, 3].map(n => `<option value="${n}" ${n === st ? "selected" : ""}>${PQ_STEPS[n].name} (${pqStepKeys(n).length} questions)</option>`).join("")}<option value="0">All 13 at once</option></select></label>
+   <label class="f full">Subject<input name="subject" value="${esc(pqSubj(st))}"></label>
+   <label class="f full">Message<textarea name="body" rows="14">${esc(pqStepBody(st, first0, c ? c.name : ""))}</textarea></label>
+   <label class="check full"><input type="checkbox" name="attach"> Also attach the full fillable checklist (PDF with your logo)</label></div>
+   <div class="formfoot"><button type="button" class="btn" data-act="pqCopyText">Copy for a text</button><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Send</button></div></form>`); }
+const pqSubj = n => n === 1 ? "A few quick questions about your awards" : n === 2 ? "A few more details for your awards" : n === 3 ? "Last details to lock in your awards" : "Awards questions so I can put together your options";
+function pqMailRefresh(f){ const c = byId("customers", f.elements.cust.value), n = +f.elements.step.value, first = f.elements.first.value; f.elements.subject.value = pqSubj(n); f.elements.body.value = n ? pqStepBody(n, first, c ? c.name : "") : pqBody(first, c ? c.name : ""); }
 document.addEventListener("change", e => { const t = e.target; if (!t.dataset || t.dataset.pqmail === undefined) return; const f = t.closest("form"), c = byId("customers", t.value); if (!c) return;
-  const first = c.contact ? c.contact.split(" ")[0] : ""; f.elements.to.value = c.email || ""; f.elements.first.value = first; f.elements.body.value = pqBody(first, c.name); });
+  const first = c.contact ? c.contact.split(" ")[0] : ""; f.elements.to.value = c.email || ""; f.elements.first.value = first; f.elements.step.value = pqNextStep(pqLatest(c.id)); pqMailRefresh(f); });
+document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.pqstep !== undefined) pqMailRefresh(t.closest("form")); });
 async function pqEmailSend(f){ const to = val(f, "to"); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return formErr(f, "Type a valid email address."); if (!GAuth.valid()) return formErr(f, "Connect Google first (top of the page) so the app can send email.");
   const attachments = f.elements.attach.checked ? [{content:b64bytes(pqPDF(null, true)), filename:"Awards Pre-Qualification Checklist.pdf", mimeType:"application/pdf"}] : [];
-  const cid = val(f, "cust"), subject = val(f, "subject"), body = f.elements.body.value;
+  const cid = val(f, "cust"), subject = val(f, "subject"), body = f.elements.body.value, stepTxt = +val(f, "step") ? "step " + val(f, "step") : "checklist";
   closeSheet(); queueSend({args:{to:[to], subject, body, ...(attachments.length ? {attachments} : {})}, done:"Checklist sent to " + to,
-    after:async () => { const c = byId("customers", cid); if (c) await put("customers", {...clone(c), notes:[...(c.notes || []), {at:new Date().toISOString(), kind:"email", text:"Sent the pre-qualification checklist to " + to}]}); }}); }
+    after:async () => { const c = byId("customers", cid); if (c) await put("customers", {...clone(c), notes:[...(c.notes || []), {at:new Date().toISOString(), kind:"email", text:"Sent pre-qualifying " + stepTxt + " to " + to}]}); }}); }
 function pqImportForm(){ openSheet("Bring in a filled checklist", `<form data-form="pqImport"><p style="margin-top:0">Got one back? Choose the PDF they filled in, or paste their email reply. The answers open in the checklist so you can check them, then Save to CRM.</p>
    <label class="f full">Their filled-in PDF<input type="file" accept="application/pdf,.pdf" data-pqpdf></label>
    <label class="f full">Or paste their reply<textarea name="reply" rows="8" placeholder="Paste the whole email reply here"></textarea></label>
    <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Read the answers</button></div></form>`); }
 document.addEventListener("change", async e => { const t = e.target; if (!t.dataset || t.dataset.pqpdf === undefined || !t.files || !t.files[0]) return; toast("Reading the PDF…");
-  try { const r = await pqFromPDF(t.files[0]); if (!r) { toast("No typed answers in that PDF. If they printed and wrote on it, paste or type the answers instead."); return; } pqForm(null, pqMatch(r)); }
+  try { const r = await pqFromPDF(t.files[0]); if (!r) { toast("No typed answers in that PDF. If they printed and wrote on it, paste or type the answers instead."); return; } const m = pqMatch(r); m.id ? pqForm(m) : pqForm(null, m); }
   catch(x) { toast("Couldn't read that PDF. Check your internet connection, or paste their reply instead."); } });
 function pqMatch(r){ const c = (r.email && S.customers.find(x => [x.email, ...(x.contacts || []).map(k => k.email)].some(e => e && e.toLowerCase() === r.email.toLowerCase()))) || (r.org && S.customers.find(x => x.name.trim().toLowerCase() === r.org.trim().toLowerCase()));
-  return {...r, customerId:c ? c.id : "", date:r.date && /\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date : todayISO(), needByDate:pqDate((r.answers || {}).needby)}; }
+  const base = {...r, customerId:c ? c.id : "", date:r.date && /\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date : todayISO(), needByDate:pqDate((r.answers || {}).needby)}, old = c ? pqLatest(c.id) : null;
+  if (!old) return base; const ans = {...(old.answers || {})}; Object.entries(r.answers || {}).forEach(([k, v]) => { if (String(v || "").trim()) ans[k] = v; });
+  return {...old, name:old.name || r.name, email:old.email || r.email, phone:old.phone || r.phone, org:old.org || r.org, answers:ans, needByDate:old.needByDate || base.needByDate, notes:[old.notes, r.notes].filter(Boolean).join("\n")}; }
 VIEWS.prequal = () => { const L = S.prequals.slice().sort((a, b) => (b.savedAt || b.date || "") < (a.savedAt || a.date || "") ? -1 : 1);
-  return `<div class="pagehead"><div><h1>Pre-qualifying checklist</h1><p>Send it to a customer, or fill it out with them in person (type, or write with your pen). Answers go straight into the CRM.</p></div>
+  return `<div class="pagehead"><div><h1>Pre-qualifying checklist</h1><p>Three short steps so customers aren't buried in questions: the basics first, the details once they're interested, and the order details when they say yes. Each step has a short script for calls and a short email. Answers go straight into the CRM.</p></div>
    <div class="actions"><button class="btn primary" data-act="pqNew">Fill one out</button><button class="btn" data-act="pqEmail">Email to a customer</button><button class="btn" data-act="pqImport">Bring in a filled one</button><button class="btn" data-act="pqBlank">Blank PDF</button></div></div>
    <section class="panel">${L.length ? `<div class="list">${L.map(r => { const c = byId("customers", r.customerId), a = r.answers || {}, n = PQ_Q.filter(q => String(a[q[0]] || "").trim()).length;
      return `<div class="item click" data-act="pqOpen" data-id="${r.id}"><div style="min-width:0"><div class="t">${esc(c ? c.name : r.org || r.name || "Checklist")}${r.name && c && r.name !== c.name ? ` <span class="small muted">· ${esc(r.name)}</span>` : ""}</div>
-       <div class="s">${fmtDate(r.date)} · ${n} of ${PQ_Q.length} answered${r.needByDate ? " · needed by " + fmtDate(r.needByDate) : ""}${a.budget ? " · budget " + esc(a.budget.slice(0, 30)) : ""}${a.count ? " · count: " + esc(a.count.slice(0, 30)) : ""}</div></div><div class="r">›</div></div>`; }).join("")}</div>`
+       <div class="s">${fmtDate(r.date)} · ${[1, 2, 3].map(k => { const d = pqStepDone(r, k); return "Step " + k + " " + (d.n === d.of ? "✓" : d.n + "/" + d.of); }).join(" · ")}${r.needByDate ? " · needed by " + fmtDate(r.needByDate) : ""}${a.budget ? " · budget " + esc(a.budget.slice(0, 30)) : ""}${a.count ? " · count: " + esc(a.count.slice(0, 30)) : ""}</div></div><div class="r">›</div></div>`; }).join("")}</div>`
      : empty("No checklists yet. Tap Fill one out, or email one to a customer.")}</section>`; };
 FORMS.prequal = pqSave; FORMS.pqEmail = pqEmailSend;
-FORMS.pqImport = f => { const t = f.elements.reply.value; if (!t.trim()) return formErr(f, "Choose their PDF above, or paste their reply."); const r = pqParseReply(t); if (!Object.values(r.answers).some(Boolean)) return formErr(f, "Couldn't find numbered answers. Open Fill one out and type them in instead."); pqForm(null, pqMatch(r)); return "keep"; };
+FORMS.pqImport = f => { const t = f.elements.reply.value; if (!t.trim()) return formErr(f, "Choose their PDF above, or paste their reply."); const r = pqParseReply(t); if (!Object.values(r.answers).some(Boolean)) return formErr(f, "Couldn't find numbered answers. Open Fill one out and type them in instead."); const m = pqMatch(r); m.id ? pqForm(m) : pqForm(null, m); return "keep"; };
 ACT.pqNew = () => pqForm(); ACT.pqOpen = el => pqForm(byId("prequals", el.dataset.id)); ACT.pqEmail = el => pqEmailForm(el.dataset.id || ""); ACT.pqImport = () => pqImportForm();
 ACT.pqBlank = () => saveFile("Awards Pre-Qualification Checklist.pdf", pqPDF(null, true));
 ACT.pqPdf = el => { const r = byId("prequals", el.dataset.id), c = r && byId("customers", r.customerId); saveFile(`Pre-qualification - ${(c ? c.name : r.org || r.name || "checklist").replace(/[\\/:*?"<>|]+/g, " ")} - ${r.date}.pdf`, pqPDF(r, false)); };
 ACT.pqStart = el => pqStart(el.dataset.id, el.dataset.kind);
 ACT.pqClearDraft = () => { try { localStorage.removeItem("aub-pqdraft"); } catch(e) {} pqForm(null, {}); };
+
+/* ======================= Pre-qualifying in 3 short steps, with a script ======================= */
+const PQ_STEP = {event:1, needby:1, budget:1, count:1, divisions:2, places:2, special:2, style:2, engraving:3, logo:3, shipping:3, billing:3, contact:3};
+const PQ_STEPS = [null,
+  {name:"Step 1 · First contact", when:"First call or email · about 2 minutes", open:"Hi {first}, this is {me} with Awards USA here in Lakewood. Thanks for reaching out! I just have a few quick questions so I can put together some ideas that fit.", close:"Perfect. I'll pull together a few options in your range and get back to you by {day}."},
+  {name:"Step 2 · The details", when:"Once they're interested · about 3 minutes", open:"Thanks again! A few more questions so the options are spot on.", close:"Great, that helps a lot. I'll put together a few options for you to pick from."},
+  {name:"Step 3 · Ready to order", when:"When they say yes · about 3 minutes", open:"Awesome, let's get it locked in. Just a few details so everything's right the first time.", close:"That's everything. I'll send you a proof before anything is engraved."}];
+const pqMe = () => (S.company.owner || S.company.contact || "Parker").split(" ")[0];
+const pqFill = (s, first, extra) => s.replace("{first}", first || "there").replace("{me}", pqMe()).replace("{day}", (extra && extra.day) || "tomorrow").replace("{email}", (extra && extra.email) || "your email");
+const pqStepKeys = n => PQ_Q.filter(q => PQ_STEP[q[0]] === n);
+function pqStepDone(r, n){ const a = (r && r.answers) || {}, k = pqStepKeys(n); return {n:k.filter(q => String(a[q[0]] || "").trim()).length, of:k.length}; }
+function pqNextStep(r){ for (const n of [1, 2, 3]) { const d = pqStepDone(r, n); if (d.n < d.of) return n; } return 3; }
+const pqLatest = cid => cid ? S.prequals.filter(p => p.customerId === cid).sort((a, b) => (b.savedAt || "") < (a.savedAt || "") ? -1 : 1)[0] || null : null;
+function pqStepBody(n, first, org){ const st = PQ_STEPS[n];
+  return `Hi ${first || "there"},
+
+${n === 1 ? `Thanks for reaching out about awards${org ? " for " + org : ""}! ` : n === 2 ? "Thanks again! " : "Great, let's get your order locked in! "}${n === 1 ? "A few quick questions so I can put together some ideas that fit:" : n === 2 ? "A few more questions so the options are spot on:" : "Just a few details so everything's right the first time:"}
+
+${pqStepKeys(n).map((q, i) => `${PQ_Q.indexOf(q) + 1}. ${q[1]}: ${q[2]}`).join("\n")}
+
+Just reply with whatever you know so far. Anything helps.
+
+Thanks,
+${S.company.owner || S.company.contact || "Parker"}
+${S.company.name || "Awards USA"}`; }
+const pqStepText = (n, first) => `Hi ${first || "there"}, it's ${pqMe()} with Awards USA. ${n === 1 ? "Quick questions so I can pull some ideas together:" : n === 2 ? "A few more so the options are spot on:" : "Last details to lock in your order:"} ${pqStepKeys(n).map((q, i) => `(${i + 1}) ${q[2]}`).join(" ")}`;
+/* ======================= Job lists ======================= */
+const JB_STEPS = ["Order parts", "Engrave", "Assemble", "Check it over", "Deliver or ship"];
+let JB = null;
+function jbItemByName(n){ n = String(n || "").trim().toLowerCase(); return n ? S.items.find(i => (i.name || "").trim().toLowerCase() === n || (i.sku && i.sku.toLowerCase() === n)) : null; }
+function jobForm(rec, pre){ const isNew = !rec || !rec.id; let d = null; if (isNew && !pre) { try { d = JSON.parse(localStorage.getItem("aub-jbdraft") || "null"); } catch(e) {} }
+  const r = rec ? clone(rec) : {customerId:"", title:"", needBy:"", docId:"", parts:[], engraving:"", steps:JB_STEPS.map(t => ({t, done:false})), notes:"", status:"open", ...(d || {}), ...(pre || {})};
+  r.parts = r.parts || []; r.steps = r.steps || []; JB = r;
+  const cust = S.customers.slice().sort(byName);
+  openSheet(isNew ? "New job list" : "Job list: " + (r.title || ""), `<form data-form="jobSheet" class="jb" data-id="${r.id || ""}">
+   <div class="fields"><label class="f">Customer<select name="customerId" data-jbcust><option value="">Pick a customer…</option>${cust.map(c => `<option value="${c.id}" ${c.id === r.customerId ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+    <label class="f">…or a new customer's name<input name="newCust" placeholder="Only if they're not in the list" autocomplete="off"></label>
+    <label class="f full">What's the job?<input name="title" value="${esc(r.title)}" placeholder="e.g. Winter Classic medals and champion cups" autocomplete="off"></label>
+    <label class="f">Needed by<input name="needBy" type="date" value="${esc(r.needBy || "")}"></label>
+    <label class="f">Goes with<select name="docId" data-jbdoc>${jbDocOpts(r.customerId, r.docId)}</select></label></div>
+   <h3 class="jb-h">Parts & materials</h3><div id="jbParts"></div><button type="button" class="btn small" data-act="jbAddPart">+ Add a part</button>
+   <h3 class="jb-h">Engraving <span class="small muted">(one award per line)</span></h3><textarea name="engraving" rows="5" class="pq-ta" placeholder="e.g. 1st Place · Men's Open · 2027 Winter Classic">${esc(r.engraving)}</textarea><div class="small muted" id="jbEngCount"></div>
+   <h3 class="jb-h">Steps</h3><div id="jbSteps"></div><div class="jb-addstep"><input name="newStep" placeholder="Add a step" enterkeyhint="done"><button type="button" class="btn small" data-act="jbAddStep">Add</button></div>
+   <h3 class="jb-h">Notes</h3><textarea name="notes" rows="4" class="pq-ta">${esc(r.notes)}</textarea>
+   <div class="formfoot" style="flex-wrap:wrap">${isNew ? "" : `<button type="button" class="btn danger" data-act="jbDelete" data-id="${r.id}">Delete</button>`}<button type="button" class="btn" data-act="closeSheet">Close</button>
+    ${r.parts.length ? `<button type="button" class="btn" data-act="jbMake" data-kind="estimate">Make estimate</button><button type="button" class="btn" data-act="jbMake" data-kind="invoice">Make invoice</button>` : ""}
+    ${!isNew && r.status !== "done" ? `<button type="button" class="btn" data-act="jbFinish">Job finished</button>` : ""}<button class="btn primary" type="submit">Save</button></div></form>`, true);
+  if (!$("#jbItemList")) { const dl = document.createElement("datalist"); dl.id = "jbItemList"; document.body.appendChild(dl); }
+  $("#jbItemList").innerHTML = S.items.slice().sort(byName).map(i => `<option value="${esc(i.name)}">`).join("");
+  jbParts(); jbSteps(); jbEngCount(); }
+function jbDocOpts(cid, cur){ const ests = S.estimates.filter(e => e.customerId === cid), invs = S.invoices.filter(i => i.customerId === cid);
+  return `<option value="">Nothing yet</option>${ests.map(e => `<option value="e:${e.id}" ${cur === "e:" + e.id ? "selected" : ""}>Estimate #${esc(e.num)} · ${fmtDate(e.date)}</option>`).join("")}${invs.map(i => `<option value="i:${i.id}" ${cur === "i:" + i.id ? "selected" : ""}>Invoice #${esc(i.num)} · ${fmtDate(i.date)}</option>`).join("")}`; }
+function jbParts(){ const el = $("#jbParts"); if (!el || !JB) return; el.innerHTML = JB.parts.length ? JB.parts.map((p, i) => { const it = p.itemId ? byId("items", p.itemId) : null, oh = it ? onHand(it) : null;
+    return `<div class="jb-part" data-i="${i}"><input data-jbp="name" list="jbItemList" placeholder="Part or item" value="${esc(p.name || "")}" autocomplete="off"><input data-jbp="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" value="${esc(p.qty || "")}"><input data-jbp="price" type="number" inputmode="decimal" step="0.01" placeholder="Price" value="${esc(p.price ?? "")}"><button type="button" class="linkbtn small" data-act="jbDelPart" data-i="${i}" aria-label="Remove">✕</button>
+      <span class="small ${oh != null && oh < (+p.qty || 0) ? "neg" : "muted"} jb-oh">${oh != null ? `${oh} on hand${oh < (+p.qty || 0) ? ` · short ${r2((+p.qty || 0) - oh)}` : ""}` : p.name ? "Not in your inventory list" : ""}</span></div>`; }).join("") : `<p class="small muted" style="margin:0 0 6px">No parts yet.</p>`;
+  const tot = r2(JB.parts.reduce((s, p) => s + (+p.qty || 0) * (+p.price || 0), 0)); if (JB.parts.length) el.insertAdjacentHTML("beforeend", `<div class="small" style="text-align:right;margin:4px 0">Parts at your prices: <b>${money(tot)}</b></div>`); }
+function jbSteps(){ const el = $("#jbSteps"); if (!el || !JB) return; el.innerHTML = JB.steps.map((s, i) => `<label class="jb-step ${s.done ? "done" : ""}"><input type="checkbox" data-jbstep="${i}" ${s.done ? "checked" : ""}> <span>${esc(s.t)}</span><button type="button" class="linkbtn small" data-act="jbDelStep" data-i="${i}" aria-label="Remove step">✕</button></label>`).join(""); }
+function jbEngCount(){ const f = $("form.jb"), el = $("#jbEngCount"); if (!f || !el) return; const n = f.elements.engraving.value.split("\n").filter(l => l.trim()).length; el.textContent = n ? `${n} line${n === 1 ? "" : "s"} to engrave` : ""; }
+function jbRead(f){ return {...JB, customerId:val(f, "customerId"), title:val(f, "title"), needBy:val(f, "needBy"), docId:val(f, "docId"), engraving:f.elements.engraving.value, notes:f.elements.notes.value}; }
+document.addEventListener("input", e => { const t = e.target; if (!JB || !t.closest || !t.closest("form.jb")) return; const f = t.closest("form.jb");
+  if (t.dataset.jbp) { const i = +t.closest(".jb-part").dataset.i, p = JB.parts[i]; p[t.dataset.jbp] = t.value;
+    if (t.dataset.jbp === "name") { const it = jbItemByName(t.value); p.itemId = it ? it.id : ""; if (it && (p.price === "" || p.price == null || p.autoPrice)) { p.price = +it.price || 0; p.autoPrice = true; const pr = t.closest(".jb-part").querySelector("[data-jbp=price]"); if (pr) pr.value = p.price; } }
+    if (t.dataset.jbp === "price") p.autoPrice = false;
+    const row = t.closest(".jb-part"), it = p.itemId ? byId("items", p.itemId) : null, oh = it ? onHand(it) : null, s = row.querySelector(".jb-oh"); if (s) { s.className = `small ${oh != null && oh < (+p.qty || 0) ? "neg" : "muted"} jb-oh`; s.textContent = oh != null ? `${oh} on hand${oh < (+p.qty || 0) ? ` · short ${r2((+p.qty || 0) - oh)}` : ""}` : p.name ? "Not in your inventory list" : ""; } }
+  if (t.dataset.jbstep !== undefined) { JB.steps[+t.dataset.jbstep].done = t.checked; t.closest(".jb-step").classList.toggle("done", t.checked); }
+  if (t.name === "engraving") jbEngCount();
+  if (!f.dataset.id) { try { localStorage.setItem("aub-jbdraft", JSON.stringify(jbRead(f))); } catch(x) {} } });
+document.addEventListener("change", e => { const t = e.target; if (t.dataset && t.dataset.jbcust !== undefined && JB) { const f = t.closest("form.jb"); f.elements.docId.innerHTML = jbDocOpts(t.value, ""); }
+  if (t.dataset && (t.dataset.jbstep !== undefined || t.dataset.jbp)) t.dispatchEvent(new Event("input", {bubbles:true})); });
+document.addEventListener("keydown", e => { const t = e.target; if (e.key === "Enter" && t.name === "newStep" && t.closest && t.closest("form.jb")) { e.preventDefault(); ACT.jbAddStep(); } });
+async function jbSave(f, quiet){ const r = jbRead(f); let cid = r.customerId; const nc = val(f, "newCust");
+  if (!cid && nc) { const ex = S.customers.find(c => c.name.trim().toLowerCase() === nc.toLowerCase()); cid = ex ? ex.id : await put("customers", {name:nc, status:"lead", stage:"interested", terms:"Net 30", taxable:true, source:"Job list", notes:[], createdAt:todayISO()}); }
+  if (!cid) { formErr(f, "Pick the customer (or type a new customer's name)."); return null; }
+  if (!r.title.trim()) { formErr(f, "Give the job a short name, like \"Winter Classic medals\"."); return null; }
+  r.customerId = cid; r.parts = r.parts.filter(p => String(p.name || "").trim()).map(p => ({itemId:p.itemId || "", name:p.name.trim(), qty:+p.qty || 0, price:p.price === "" || p.price == null ? 0 : +p.price}));
+  r.updatedAt = new Date().toISOString(); if (!r.id) r.createdAt = r.updatedAt;
+  const id = await put("jobsheets", r); try { localStorage.removeItem("aub-jbdraft"); } catch(e) {} JB = {...r, id}; f.dataset.id = id; if (!quiet) { closeSheet(); toast("Job list saved"); render(); } return id; }
+async function jbMake(kind){ const f = $("form.jb"); if (!f) return; const id = await jbSave(f, true); if (!id) return; const r = byId("jobsheets", id), c = byId("customers", r.customerId), est = kind === "estimate";
+  const inv = {customerId:c.id, date:todayISO(), terms:c.terms || "Net 30", num:est ? "E" + (S.company.nextEstimate || 1001) : nextInvNum(), taxRate:custTax(c), memo:S.company.defaultMemo ?? "Thank you for your business!", jobStatus:"new",
+    lines:r.parts.map(p => ({itemId:p.itemId || "", desc:p.name, qty:p.qty || 1, rate:p.price || 0, taxable:true})), privNote:`Job list: ${r.title}${r.engraving.trim() ? "\nEngraving:\n" + r.engraving.trim() : ""}`, ...(r.needBy ? {neededBy:r.needBy} : {})};
+  if (est) inv.due = addDays(inv.date, 30); UI.jbLink = {id, kind, before:new Set((est ? S.estimates : S.invoices).map(x => x.id))}; closeSheet(); invoiceForm(inv, c.id, est ? "estimate" : "invoice"); }
+async function jbFinish(){ const f = $("form.jb"); if (!f) return; const id = await jbSave(f, true); if (!id) return; const r = byId("jobsheets", id), inv = r.docId && r.docId.startsWith("i:") ? byId("invoices", r.docId.slice(2)) : null; let n = 0;
+  for (const p of r.parts) { const it = p.itemId ? byId("items", p.itemId) : null; if (!it || it.type !== "inventory" || !(p.qty > 0)) continue;
+    const billed = inv ? (inv.lines || []).filter(l => l.itemId === it.id).reduce((s, l) => s + (+l.qty || 0), 0) : 0, extra = r2(p.qty - billed);
+    if (extra > 0) { await put("adjustments", {date:todayISO(), itemId:it.id, qty:-extra, memo:`Used on job: ${r.title}`}); n++; } }
+  await put("jobsheets", {...clone(byId("jobsheets", id)), status:"done", doneAt:todayISO(), steps:(r.steps || []).map(s => ({...s, done:true}))});
+  closeSheet(); toast(`Job finished${n ? `. ${n} part${n === 1 ? "" : "s"} taken out of inventory (anything billed on the invoice already was)` : ""}.`); render(); }
+const jbOf = cid => S.jobsheets.filter(j => j.customerId === cid).sort((a, b) => (a.status === "done") - (b.status === "done") || ((a.needBy || "9") < (b.needBy || "9") ? -1 : 1));
+const jbProg = j => { const s = j.steps || []; return s.length ? `${s.filter(x => x.done).length}/${s.length} steps` : ""; };
+const jbRow = j => { const c = byId("customers", j.customerId); return `<div class="item click" data-act="jbOpen" data-id="${j.id}"><div style="min-width:0"><div class="t">${j.status === "done" ? "✅ " : ""}${esc(j.title || "Job")}</div><div class="s">${esc(c ? c.name : "")}${j.needBy ? " · needed by " + fmtDate(j.needBy) : ""}${jbProg(j) ? " · " + jbProg(j) : ""}${(j.parts || []).length ? ` · ${j.parts.length} part${j.parts.length === 1 ? "" : "s"}` : ""}</div></div><div class="r">›</div></div>`; };
+VIEWS.jobsheets = () => { const L = S.jobsheets.slice().sort((a, b) => (a.status === "done") - (b.status === "done") || ((a.needBy || "9") < (b.needBy || "9") ? -1 : 1)), open = L.filter(j => j.status !== "done"), done = L.filter(j => j.status === "done");
+  return `<div class="pagehead"><div><h1>Job lists</h1><p>Jot down a job on the go: parts, engraving, steps and notes. It stays with the customer and their estimate or invoice.</p></div><div class="actions"><button class="btn primary" data-act="jbNew">New job list</button></div></div>
+   <section class="panel"><h2>Open</h2>${open.length ? `<div class="list">${open.map(jbRow).join("")}</div>` : empty("No open job lists. Tap New job list to start one.")}</section>
+   ${done.length ? `<details class="panel"><summary><b>Finished (${done.length})</b></summary><div class="list" style="margin-top:8px">${done.map(jbRow).join("")}</div></details>` : ""}`; };
+/* ======================= Get to know them ======================= */
+const KNOW = [["person", "Who this is about", "text"], ["birthday", "Birthday", "date"], ["family", "Family", "text"], ["interests", "Interests & hobbies", "text"], ["work", "Their role & what matters to them at work", "text"], ["likes", "Likes & dislikes", "text"], ["dates", "Other dates to remember", "text"], ["remember", "Things to remember", "area"]];
+const nextBday = d => { if (!d) return null; const t = todayISO(), y = +t.slice(0, 4); let n = y + d.slice(4); if (n < t) n = (y + 1) + d.slice(4); return n; };
+function knowPanel(c){ const k = c.know || {}, any = KNOW.some(([key]) => String(k[key] || "").trim()), nb = nextBday(k.birthday), dd = nb ? daysBetween(todayISO(), nb) : null;
+  return `<section class="panel"><div class="panel-head"><h2>🤝 Get to know them</h2><button class="btn small" data-act="knowEdit" data-id="${c.id}">${any ? "Edit" : "Add"}</button></div>
+   ${any ? `<div class="pq-sum">${KNOW.filter(([key]) => String(k[key] || "").trim()).map(([key, lab]) => `<div><span>${esc(lab)}</span><b style="white-space:pre-wrap;font-weight:500">${key === "birthday" ? esc(new Date(k.birthday + "T12:00:00").toLocaleDateString("en-US", {month:"long", day:"numeric"})) + (dd != null && dd <= 30 ? ` <span class="badge brass">${dd === 0 ? "today" : "in " + dd + " day" + (dd === 1 ? "" : "s")}</span>` : "") : esc(k[key])}</b></div>`).join("")}</div>`
+   : `<p class="small muted" style="margin:0">Birthdays, family, hobbies and what they care about. The little things that build a good relationship. Only you see this.</p>`}</section>`; }
+function knowForm(cid){ const c = byId("customers", cid); if (!c) return; const k = c.know || {person:c.contact || ""};
+  openSheet("Get to know " + (k.person || c.contact || c.name), `<form data-form="know" data-id="${cid}"><p class="small muted" style="margin-top:0">Private notes for you. They never show on invoices or emails. A birthday shows up on your Home list a week ahead.</p><div class="fields">
+   ${KNOW.map(([key, lab, type]) => type === "area" ? `<label class="f full">${esc(lab)}<textarea name="${key}" rows="4" class="pq-ta" placeholder="e.g. Coaches his daughter's team · loves the Broncos · prefers texts in the afternoon">${esc(k[key] || "")}</textarea></label>` : `<label class="f ${type === "date" ? "" : "full"}">${esc(lab)}<input name="${key}" ${type === "date" ? 'type="date"' : ""} value="${esc(k[key] || "")}" autocomplete="off"></label>`).join("")}</div>
+   <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`); }
+function custExtraPanels(c){ const jobs = jbOf(c.id), pq = pqLatest(c.id);
+  return `<div class="grid2">${knowPanel(c)}<section class="panel"><div class="panel-head"><h2>📋 Jobs & pre-qualifying</h2><div class="actions"><button class="btn small" data-act="jbNew" data-customer="${c.id}">New job list</button><button class="btn small" data-act="pqForCust" data-id="${c.id}">${pq ? "Continue checklist" : "Pre-qualify"}</button></div></div>
+   ${pq ? `<p class="small" style="margin:0 0 8px">Checklist: ${[1, 2, 3].map(n => { const d = pqStepDone(pq, n); return `Step ${n} ${d.n === d.of ? "✓" : d.n + "/" + d.of}`; }).join(" · ")}</p>` : ""}
+   ${jobs.length ? `<div class="list">${jobs.map(jbRow).join("")}</div>` : `<p class="small muted" style="margin:0">No job lists yet.</p>`}</section></div>`; }
+function homeExtraTodos(T){ const t = todayISO();
+  S.customers.forEach(c => { const k = c.know || {}, nb = nextBday(k.birthday); if (!nb) return; const dd = daysBetween(t, nb); if (dd >= 0 && dd <= 7) T({k:"bday:" + c.id + nb, t:`🎂 ${esc(k.person || c.contact || c.name)}'s birthday ${dd === 0 ? "is today" : "is " + new Date(nb + "T12:00:00").toLocaleDateString("en-US", {weekday:"long", month:"short", day:"numeric"})}`, s:`${esc(c.name)} · a quick note or text goes a long way`, href:"#/customer/" + c.id}); });
+  S.jobsheets.filter(j => j.status !== "done" && j.needBy && daysBetween(t, j.needBy) <= 7).forEach(j => T({k:"job:" + j.id, t:`📋 ${esc(j.title)} ${j.needBy < t ? "was due " + fmtDate(j.needBy) : "is due " + fmtDate(j.needBy)}`, s:`${esc(custName(j.customerId))}${jbProg(j) ? " · " + jbProg(j) : ""}`, act:"jbOpen", attrs:`data-id="${j.id}"`})); }
+FORMS.jobSheet = f => jbSave(f);
+FORMS.know = async f => { const c = byId("customers", f.dataset.id), k = {}; KNOW.forEach(([key]) => k[key] = (f.elements[key].value || "").trim()); await put("customers", {...clone(c), know:k}); toast("Saved"); };
+ACT.jbNew = el => jobForm(null, el && el.dataset && el.dataset.customer ? {customerId:el.dataset.customer} : null);
+ACT.jbOpen = el => jobForm(byId("jobsheets", el.dataset.id));
+ACT.jbAddPart = () => { JB.parts.push({itemId:"", name:"", qty:"", price:""}); jbParts(); const i = [...document.querySelectorAll("#jbParts [data-jbp=name]")].pop(); if (i) i.focus(); };
+ACT.jbDelPart = el => { JB.parts.splice(+el.dataset.i, 1); jbParts(); };
+ACT.jbAddStep = () => { const f = $("form.jb"), v = f.elements.newStep.value.trim(); if (!v) return; JB.steps.push({t:v, done:false}); f.elements.newStep.value = ""; jbSteps(); };
+ACT.jbDelStep = el => { JB.steps.splice(+el.dataset.i, 1); jbSteps(); };
+ACT.jbMake = el => jbMake(el.dataset.kind); ACT.jbFinish = () => jbFinish();
+ACT.jbDelete = el => { const id = el.dataset.id; confirmBox("Delete this job list? This can't be undone.", "Delete", async () => { await remove("jobsheets", id); closeSheet(); toast("Job list deleted"); render(); }); };
+ACT.knowEdit = el => knowForm(el.dataset.id);
+ACT.pqForCust = el => { const p = pqLatest(el.dataset.id), c = byId("customers", el.dataset.id); p ? pqForm(p) : pqForm(null, {customerId:c.id, org:c.name, name:c.contact || "", email:c.email || "", phone:c.phone || ""}); };
+ACT.pqJob = el => { const r = byId("prequals", el.dataset.id), a = r.answers || {}; closeSheet(); jobForm(null, {customerId:r.customerId, title:a.event ? a.event.split(/[,\n]/)[0].slice(0, 60) : "", needBy:r.needByDate || "", engraving:a.engraving ? "" : "", notes:pqSummary(r)}); };
+ACT.pqCopyText = el => { const f = el.closest("form"), n = +f.elements.step.value, t = pqStepText(n, f.elements.first.value); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copied. Paste it into a text message."), () => { prompt("Copy this text:", t); }); };
+{ const wrap = k => { const o = FORMS[k]; FORMS[k] = async f => { const res = await o(f); const L = UI.jbLink; if (L && L.kind === k) { const col = k === "estimate" ? S.estimates : S.invoices, n = col.find(x => !L.before.has(x.id)); if (n) { const j = byId("jobsheets", L.id); if (j) await put("jobsheets", {...clone(j), docId:(k === "estimate" ? "e:" : "i:") + n.id}); } UI.jbLink = null; } return res; }; };
+  wrap("estimate"); wrap("invoice"); }
+
+/* ======================= Taxable tick always charges tax ======================= */
+function txCtx(f){ const c = byId("customers", f.elements.customerId ? f.elements.customerId.value : ""), rate = +(f.elements.taxRate ? f.elements.taxRate.value : 0) || 0;
+  const ticked = [...f.querySelectorAll(".line.inv")].filter(r => { const cb = r.querySelector("[name=taxable]"), q = +(r.querySelector("[name=qty]")?.value || 0), rt = +(r.querySelector("[name=rate]")?.value || 0), pc = r.querySelector("[name=pct]"); return cb && cb.checked && (pc ? pc.value !== "" : q * rt !== 0 || r.querySelector("[name=itemId]")?.value || r.querySelector("[name=desc]")?.value.trim()); });
+  return {c, rate, ticked, oos:oosOf(c)}; }
+const txDefault = c => hasOwnRate(c) && +c.taxRate > 0 ? +c.taxRate : coRate();
+function txApply(f){ const {c} = txCtx(f), r = txDefault(c); f.elements.taxRate.value = r; recalc(f); return r; }
+function txWarn(f){ if (!f || !f.elements || !f.elements.taxRate || !f.querySelector(".lines[data-kind=inv]")) return; const box = f.querySelector(".totals"); if (!box) return;
+  let w = f.querySelector("[data-taxwarn]"); const {c, rate, ticked, oos} = txCtx(f); let html = "";
+  if (ticked.length && !(rate > 0) && !oos) html = `⚠️ <b>${ticked.length} line${ticked.length === 1 ? " is" : "s are"} marked Taxable but the tax rate is 0%, so no tax is being charged.</b> <span style="display:inline-flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn small primary" data-act="txFix">Charge ${txDefault(c)}% tax</button><button type="button" class="btn small" data-act="txUntick">Not taxable: untick them</button></span>`;
+  else if (ticked.length && oos) html = `🚚 ${esc(c.name)} is set as an <b>out-of-state customer</b>, so no Colorado tax is charged even on Taxable lines. If they're picking it up here, turn off "Out-of-state customer" on their Edit screen.`;
+  if (!html) { if (w) w.remove(); return; }
+  if (!w) { w = document.createElement("p"); w.className = "notice"; w.dataset.taxwarn = ""; w.style.margin = "10px 0 0"; box.insertAdjacentElement("afterend", w); } w.innerHTML = html; }
+{ const _rc = recalc; recalc = function(f){ const r = _rc.apply(this, arguments); try { txWarn(f); } catch(e) {} return r; }; }
+document.addEventListener("change", e => { const t = e.target; if (t.name !== "taxable" || !t.closest || !t.closest(".line.inv")) return; const f = t.closest("form"); if (!f || !f.elements.taxRate) return;
+  if (t.checked) { const {c, rate, oos} = txCtx(f); if (!(rate > 0) && !oos) { const r = txApply(f); toast(`Tax rate set to ${r}% so this line is taxed.`); } }
+  recalc(f); }, true);
+document.addEventListener("input", e => { const t = e.target; if (t.name === "taxRate" && t.form) txWarn(t.form); });
+ACT.txFix = el => { const f = el.closest("form"); const r = txApply(f); toast(`Tax rate set to ${r}%`); };
+ACT.txUntick = el => { const f = el.closest("form"); txCtx(f).ticked.forEach(r => r.querySelector("[name=taxable]").checked = false); recalc(f); };
+for (const k of ["invoice", "estimate"]) { const o = FORMS[k]; FORMS[k] = async f => { try { const {rate, ticked, oos} = txCtx(f); if (ticked.length && !(rate > 0) && !oos) { txWarn(f); formErr(f, "Some lines are marked Taxable but the tax rate is 0%. Tap \"Charge tax\" or \"untick them\" below the totals, then save."); f.querySelector("[data-taxwarn]")?.scrollIntoView({block:"center"}); return "keep"; } } catch(e) {} return o(f); }; }
+/* Default 7.5% on every new invoice. Only customers he set as out-of-state, or tax-exempt WITH an exemption number, start at 0%. */
+coRate = function(){ const r = +S.company.taxRate; return S.company.taxRate === "" || S.company.taxRate == null || isNaN(r) || r <= 0 ? 7.5 : r; };
+custTax = function(c){ if (!c) return coRate(); if (c.outOfState) return 0; if (c.taxable === false && String(c.exemptNo || "").trim()) return 0; return hasOwnRate(c) && +c.taxRate > 0 ? +c.taxRate : coRate(); };
+function txExemptNote(f){ const c = byId("customers", f.elements.customerId ? f.elements.customerId.value : ""); if (!c || c.outOfState) return "";
+  const rate = +(f.elements.taxRate.value || 0) || 0;
+  if (c.taxable === false && !String(c.exemptNo || "").trim() && rate > 0) return `ℹ️ ${esc(c.name)} is marked tax-exempt${c.source === "QuickBooks" || c.qb ? " (from QuickBooks)" : ""} but has no exemption number on file, so ${rate}% tax is being charged. <button type="button" class="btn small" data-act="txFree">Make this invoice tax-free</button>`;
+  if (c.taxable === false && String(c.exemptNo || "").trim() && !(rate > 0)) return `🏫 ${esc(c.name)} is tax-exempt (no. ${esc(c.exemptNo)}), so no tax is charged. <button type="button" class="btn small" data-act="txFix">Charge ${txDefault(c)}% tax instead</button>`;
+  return ""; }
+{ const _w = txWarn; txWarn = function(f){ _w(f); try { if (!f || !f.elements || !f.elements.taxRate || !f.querySelector(".lines[data-kind=inv]") || f.querySelector("[data-taxwarn]")) return; const h = txExemptNote(f); if (!h) return; const box = f.querySelector(".totals"); if (!box) return; const w = document.createElement("p"); w.className = "notice"; w.dataset.taxwarn = ""; w.style.margin = "10px 0 0"; w.innerHTML = h; box.insertAdjacentElement("afterend", w); } catch(e) {} }; }
+ACT.txFree = el => { const f = el.closest("form"); f.elements.taxRate.value = 0; f.querySelectorAll(".line.inv [name=taxable]").forEach(cb => cb.checked = false); recalc(f); toast("No sales tax on this invoice"); };
 
 render();
 start();

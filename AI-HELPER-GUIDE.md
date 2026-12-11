@@ -95,3 +95,14 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - Saving (FORMS.prequal = `pqSave`) finds or creates the customer (stage "interested"), adds a timeline note with the answers, then offers Start estimate / Start invoice (`pqStart`, which fills the private note and needed-by date).
 - `pqPDF(rec, fillable)` draws the checklist with the logo. Fillable = AcroForm text fields named `pq_<key>` (MiniPDF `field()`); `pqFromPDF()` reads them back with pdf.js. `pqParseReply()` reads numbered answers out of a pasted email reply.
 - The checklist email asks about budget and never mentions a quote. Keep it that way.
+
+## Update 1209b: job lists, 3-step pre-qualifying, get to know them
+- New collection `jobsheets` {customerId, title, needBy, docId ("e:<id>" estimate or "i:<id>" invoice), parts[{itemId,name,qty,price}], engraving, steps[{t,done}], notes, status "open"/"done"}. Page `#/jobsheets` (menu: Customers & sales → Job lists). Draft autosaves to localStorage `aub-jbdraft`.
+- Make estimate / Make invoice turns parts into lines and links the new doc. "Job finished" posts `S.adjustments` only for inventory parts not already billed on the linked invoice.
+- Pre-qualifying questions grouped by `PQ_STEP` into 3 steps (`PQ_STEPS` hold the phone script). Email picks the customer's next unfinished step; PDF attachment is optional (off). "Copy for a text" button. Imported replies merge into the customer's latest checklist.
+- Customer `know` object {person,birthday,family,interests,work,likes,dates,remember}; private, never on documents. Home shows birthdays 7 days ahead and open job lists due within 7 days.
+
+## Update 1211a: sales tax always defaults to 7.5%
+- `custTax` now returns the Lakewood/company rate (7.5%) for every customer EXCEPT: marked out-of-state, or tax-exempt WITH an exemption number on file. A customer rate of 0 or a "tax-exempt" flag without a number (common on QuickBooks imports) no longer zeroes tax. `coRate` never returns 0 (falls back to 7.5).
+- Ticking Taxable on a line while the rate is 0% sets the rate to the default. Notices under the totals (`txWarn`) explain exempt/no-number cases with a "Make this invoice tax-free" button (`txFree`), or "Charge 7.5% tax instead" (`txFix`) for exempt customers with a number.
+- Saving an invoice or estimate is blocked while Taxable lines have a 0% rate (not out-of-state).
