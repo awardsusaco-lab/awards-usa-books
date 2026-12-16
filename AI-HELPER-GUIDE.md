@@ -119,3 +119,14 @@ invoices, estimates or payments from this tab, and never deletes anything.
 
 ## Update 1216c: Square deposit picking on the Home "Current invoices" board
 - Board header button "💳 Paid in one Square deposit" turns on `UI.sqSel` picking: unpaid cards become tap-to-tick (`.bcard.bpick`, data-act sqPick), the "waiting on payment" column comes first, empty columns and stage pills hide, all stages show on phones. Fixed bar (`sqSelBar`) with Next → same flow as the Invoices list.
+
+## Update 1216d: Duet inbox, Duet snapshot, low stock card
+- `DIN` reads the sheet "Awards USA – Duet inbox (for Duet)" (first tab; columns Request ID, Date, Action, Details (JSON), Status, Applied at, Result) after every Google sync (30 s minimum gap) and on "Check now". The app creates the sheet itself (Settings → Duet → Set up the Duet inbox, or From Duet page) because its Google permission (drive.file) only sees files it made. The sheet gets an "Actions (read me)" tab built from `dinDocRows()`.
+- Actions live in `DIN_ACTIONS` (each has doc, ex, fields, optional `hold`, and `plan(details, ctx)` that validates and returns `{dates, sales, run}`). ACTIONS.md is generated from the same list (`dinDocRows()`); regenerate it when actions change.
+- Matching: `dinFind(col, value)` = App ID, then number (invoices/estimates/accounts), then SKU (items), then exact name; case-insensitive; 0 or 2+ matches = Needs review.
+- Holds (Status "Waiting for Parker"): actions with `hold` (deletes, invoice.void, invoice.email, estimate.email, email.send) and any dated change on/before `S.company.closedThrough` or inside a filed sales-tax period (taxfilings with filedAt). Approve/Reject on #/duet (`dinDecide`).
+- `duetlog` collection (id `dq-<request id>`): status applied/waiting/review/failed/rejected/undone, summary, `changes` [{col,id,before}] recorded by `dPut`/`dDel`. Applied/waiting/rejected/undone IDs are never run again; review/failed rows are retried if Duet clears Status. Undo restores `before` (or removes created records) and writes Status "Undone".
+- Sheet write-backs that fail are queued in localStorage `aub-dinq` and flushed on the next run.
+- `DSNAP` writes "Awards USA – Duet snapshot.json" to Drive ~12 s after changes to products, stock, estimates, invoices, payments, bills, customers, vendors: products (id, name, sku, type, onHand, reorderAt, low, cost, price, supplier), open estimates and unpaid invoices with lines. Full backups still go to "Awards USA Backups" (BK).
+- Home: "🤖 From Duet" notice (last run; `aub-dinnote`) and "📦 Low stock" card (`isLow`). Product field relabeled "Reorder at".
+- Invoices can be `voided` (lines moved to `voidLines`, total $0) via invoice.void.
