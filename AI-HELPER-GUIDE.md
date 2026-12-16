@@ -111,3 +111,11 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - `sqdForm(dep)` sheet ("Square deposit"): tick open invoices and/or recorded card payments that made up one bank deposit. `sqdGuess` pre-ticks the 1–4 item combination whose implied fee is closest to Square's 2.6% + 15¢ each. Fee is split per payment the same way (`sqdCalc`). Saves payments with `depGroup`, method Square, fee + feeAcct; links the bank line with `link.srcIds` (linkedKeys now understands srcIds). Undo removes created payments and restores edited ones.
 - Entry points: Banking "To review" deposit rows ("Square deposit: pick the payments…" / "Several payments in one deposit…"), Sales → Payments "Split a Square deposit" (manual; when the bank line arrives later it offers "Match: Square deposit you split").
 - `payPref(c)`: usual payment method learned from the customer's payments, or set by hand (`c.payPref`, `c.payNote`). Shown on the customer page ("💳 How they pay"), on the invoice form, and pre-fills Receive payment's method. Invoice email pay links put their usual method first.
+
+## Update 1216b: pick invoices on the Invoices list for one Square deposit
+- Sales → Invoices toolbar: "💳 Paid in one Square deposit" turns on picking mode (`UI.sqSel` Set). Rows become checkboxes (`ACT.sqPick`); a sticky bar shows count/total with Next.
+- Next offers unmatched bank deposits that are a little smaller than the picked total (`sqBankDeps`), or "not in Banking yet" (manual amount). Opens `sqdForm(dep, preKeys)` with the picked invoices ticked.
+- Home to-do lists Square payout deposits still waiting (opens `sqdOpen`).
+
+## Update 1216c: Square deposit picking on the Home "Current invoices" board
+- Board header button "💳 Paid in one Square deposit" turns on `UI.sqSel` picking: unpaid cards become tap-to-tick (`.bcard.bpick`, data-act sqPick), the "waiting on payment" column comes first, empty columns and stage pills hide, all stages show on phones. Fixed bar (`sqSelBar`) with Next → same flow as the Invoices list.
