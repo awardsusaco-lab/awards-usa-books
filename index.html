@@ -786,6 +786,11 @@ main,#main{min-width:0}
 .jb-h{margin:18px 0 6px;font-size:15px}.jb-part{display:grid;grid-template-columns:1fr 80px 100px 28px;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.jb-part input{width:100%}.jb-oh{grid-column:1/-1}
 .jb-step{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:16px}.jb-step input{width:22px;height:22px}.jb-step span{flex:1}.jb-step.done span{text-decoration:line-through;color:var(--muted)}.jb-addstep{display:flex;gap:8px;margin-top:8px}.jb-addstep input{flex:1}
 @media (max-width:860px){.jb-part{grid-template-columns:1fr 64px 84px 24px}}
+/* square deposit splitter */
+.sqd-row{display:flex;gap:10px;align-items:center;cursor:pointer}.sqd-row>input[type=checkbox]{width:22px;height:22px;flex:none}.sqd-row.on{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+.sqd-amt{display:flex;flex-direction:column;gap:4px;width:96px;flex:none}.sqd-amt input{width:100%;text-align:right}
+.sqd-sum{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2, #f3f4f6)}.sqd-sum>div{display:flex;justify-content:space-between;padding:2px 0}.sqd-sum .grand{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-size:17px}
+.sqd-tips{margin-top:12px}.sqd-tips summary{cursor:pointer;font-weight:600;color:var(--primary)}.sqd-tips li{margin:6px 0}
 @media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
 @media (max-width:860px) and (prefers-reduced-motion:reduce){
   .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
@@ -1024,7 +1029,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "f3515cc658";
+const APP_BUILD = "f582f429d7";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -2351,7 +2356,7 @@ VIEWS.estimate = id => {
 };
 VIEWS.payments = () => {
   const rows = S.payments.slice().sort((a, b) => a.date < b.date ? 1 : -1);
-  return `<div class="pagehead"><div><h1>Sales</h1></div><div class="actions"><button class="btn primary" data-act="receivePayment">Receive payment</button><button class="btn" data-act="sqImport">Bring in Square payments</button></div></div>
+  return `<div class="pagehead"><div><h1>Sales</h1></div><div class="actions"><button class="btn primary" data-act="receivePayment">Receive payment</button><button class="btn" data-act="sqImport">Bring in Square payments</button><button class="btn" data-act="sqdManual">Split a Square deposit</button></div></div>
   ${salesSeg("payments")}
   <div class="panel"><div class="tbl"><table><thead><tr><th>Date</th><th>Customer</th><th>Method</th><th>Applied to</th><th>Deposited to</th><th class="num">Amount</th></tr></thead><tbody>
   ${rows.map(p => `<tr class="click" data-act="editPayment" data-id="${p.id}"><td>${fmtDate(p.date)}</td><td>${esc(custName(p.customerId))}</td><td>${esc(p.method || "")}${p.ref ? " #" + esc(p.ref) : ""}</td><td>${(p.applied || []).map(a => "#" + esc(byId("invoices", a.invoiceId)?.num || "?")).join(", ")}</td><td>${esc(acctName(p.depositTo))}</td><td class="num">${money((p.applied || []).reduce((s, a) => s + (+a.amount || 0), 0))}${+p.tip ? `<div class="small muted">+ ${money(p.tip)} tip</div>` : ""}${+p.fee ? `<div class="small muted">− ${money(p.fee)} fee</div>` : ""}</td></tr>`).join("") || `<tr><td colspan="6">${empty("No payments received yet.")}</td></tr>`}
@@ -3286,7 +3291,7 @@ function stageImport(parsed, acct){
     <label class="check"><input type="checkbox" name="autobal" checked> Then scan and balance my books against this statement</label>
     ${foot(null, "Import " + PENDING_IMPORT.fresh.length + " transactions")}</form>`);
 }
-const linkedKeys = acct => new Set(S.banktx.filter(t => t.link && (!acct || t.acct === acct)).map(t => t.link.src + ":" + t.link.srcId));
+const linkedKeys = acct => new Set(S.banktx.filter(t => t.link && (!acct || t.acct === acct)).flatMap(t => t.link.srcIds && t.link.srcIds.length ? t.link.srcIds.map(id => t.link.src + ":" + id) : [t.link.src + ":" + t.link.srcId]));
 /* ----- card processor fees (Square etc. keep a cut before paying out) ----- */
 const FEE_METHOD_RX = /square|card|paypal|venmo|stripe/i, PAYOUT_RX = /square|\bsq\s?\*|\bsq\d|paypal|venmo|stripe/i;
 function feeAcct(){ const m = S.accounts.find(a => a.type === "expense" && !a.inactive && /merchant|processing/i.test(a.name)); if (m) return m.id; return byId("accounts", "a6100") ? "a6100" : (S.accounts.find(a => a.type === "expense" && /fee|merchant|processing/i.test(a.name)) || {}).id || SYS.MISC; }
@@ -3384,6 +3389,8 @@ VIEWS.banking = id => {
     (sg.feePays || []).forEach(p => acts.push(`<button class="btn small ${acts.length ? "" : "primary"}" data-act="txFeePay" data-id="${t.id}" data-pay="${p.id}">Payment from ${esc(custName(p.customerId))} ${money(payGross(p))} (${fmtDate(p.date)}) · fee ${money(r2(payGross(p) - t.amount))}</button>`));
     (sg.feeInvs || []).forEach(i => acts.push(`<button class="btn small ${acts.length ? "" : "primary"}" data-act="txFeeInv" data-id="${t.id}" data-inv="${i.id}">Square payment for #${esc(i.num)} · ${esc(custName(i.customerId))} ${money(invBalance(i))} · fee ${money(r2(invBalance(i) - t.amount))}</button>`));
     (sg.invoices || []).forEach(i => acts.push(`<button class="btn small ${sg.matches.length ? "" : "primary"}" data-act="txPayInv" data-id="${t.id}" data-inv="${i.id}">Payment for #${esc(i.num)} · ${esc(custName(i.customerId))}</button>`));
+    (sg.groups || []).forEach(g => acts.unshift(`<button class="btn small primary" data-act="txGroup" data-id="${t.id}" data-ids="${g.ids.join(",")}">Match: Square deposit you split (${g.ids.length} payments)</button>`));
+    if (t.amount > 0 && !sg.matches.length && !(sg.groups || []).length) acts.push(`<button class="btn small ${PAYOUT_RX.test(t.desc || "") && !(sg.invoices || []).length ? "primary" : ""}" data-act="sqdOpen" data-id="${t.id}">${PAYOUT_RX.test(t.desc || "") ? "Square deposit: pick the payments…" : "Several payments in one deposit…"}</button>`);
     if (sg.rule) acts.push(`<button class="btn small ${acts.length ? "" : "primary"}" data-act="txQuick" data-id="${t.id}" data-acct="${sg.rule.acct}" data-vendor="${sg.rule.vendorId || ""}">Add to ${esc(byId("accounts", sg.rule.acct)?.name || "?")}</button>${sg.rule.smart && sg.rule.why ? `<span class="small muted" style="display:block;flex-basis:100%">${esc(sg.rule.why)}</span>` : ""}`);
     acts.push(`<button class="btn small" data-act="txCategorize" data-id="${t.id}">Categorize…</button>`, `<button class="btn small" data-act="txExclude" data-id="${t.id}">Exclude</button>`);
     return `<div class="item" style="cursor:default"><div><div class="t">${esc(t.desc || "(no description)")}</div><div class="s">${fmtDate(t.date)}${t.check ? " · check " + esc(t.check) : ""}</div>${t.dupWarn ? `<div class="small" style="color:var(--bad, #b3261e);font-weight:600;margin-top:4px">${esc(t.dupWarn)} If it is a double charge, tap Exclude and ask Navy Federal about it. <button class="linkbtn small" data-act="txDupOk" data-id="${t.id}">It\u2019s fine, not a double charge</button></div>` : ""}<div class="actions" style="margin-top:8px">${acts.join("")}</div></div><div class="r num ${t.amount < 0 ? "neg" : ""}" style="align-self:start">${money(t.amount)}</div></div>`; };
@@ -7764,6 +7771,123 @@ function txExemptNote(f){ const c = byId("customers", f.elements.customerId ? f.
   return ""; }
 { const _w = txWarn; txWarn = function(f){ _w(f); try { if (!f || !f.elements || !f.elements.taxRate || !f.querySelector(".lines[data-kind=inv]") || f.querySelector("[data-taxwarn]")) return; const h = txExemptNote(f); if (!h) return; const box = f.querySelector(".totals"); if (!box) return; const w = document.createElement("p"); w.className = "notice"; w.dataset.taxwarn = ""; w.style.margin = "10px 0 0"; w.innerHTML = h; box.insertAdjacentElement("afterend", w); } catch(e) {} }; }
 ACT.txFree = el => { const f = el.closest("form"); f.elements.taxRate.value = 0; f.querySelectorAll(".line.inv [name=taxable]").forEach(cb => cb.checked = false); recalc(f); toast("No sales tax on this invoice"); };
+
+/* ======================= One Square deposit = several payments ======================= */
+/* Square pays out once a day. Two card payments on the same day land in the bank as ONE deposit, minus Square's cut.
+   This lets you tick the invoices (or already-recorded payments) that made up the deposit; the app splits the fee across them. */
+const SQ_RATE = {pct:2.6, fixed:0.15};   // Square's in-person card rate; keyed-in/online is higher (about 3.5% + 15¢ / 2.9% + 30¢)
+const sqExpFee = list => r2(list.reduce((s, g) => s + g * SQ_RATE.pct / 100 + SQ_RATE.fixed, 0));
+const sqFeeTooHigh = (gross, n) => gross * 0.045 + 0.5 * Math.max(1, n);
+let SQD = null;
+function sqdCands(dep){ const d = dep.date, acct = dep.acct || SYS.CHK, used = linkedKeys(acct), C = [];
+  S.payments.filter(p => !used.has("Payment:" + p.id) && !(+p.fee) && (FEE_METHOD_RX.test(p.method || "") || payPref(byId("customers", p.customerId)).method === "Square") && daysBetween(p.date, d) >= -2 && daysBetween(p.date, d) <= 14 && (p.depositTo || SYS.CHK) === acct)
+    .forEach(p => C.push({k:"p:" + p.id, kind:"pay", payId:p.id, cid:p.customerId, label:`Payment already recorded · ${esc(p.method || "")} · ${fmtDate(p.date)}`, invs:(p.applied || []).map(a => byId("invoices", a.invoiceId)).filter(Boolean), gross:payGross(p), date:p.date}));
+  S.invoices.filter(i => invBalance(i) > 0.004 && i.date <= addDays(d, 1)).forEach(i => { const c = byId("customers", i.customerId), pr = payPref(c);
+    C.push({k:"i:" + i.id, kind:"inv", invId:i.id, cid:i.customerId, label:`Invoice #${esc(i.num)} · ${fmtDate(i.date)}${pr.method ? " · usually pays " + esc(pr.method) : ""}`, invs:[i], gross:invBalance(i), date:i.date, sq:pr.method === "Square"}); });
+  return C.sort((a, b) => (a.kind === "pay" ? 0 : 1) - (b.kind === "pay" ? 0 : 1) || (b.sq ? 1 : 0) - (a.sq ? 1 : 0) || (a.date < b.date ? 1 : -1)); }
+/* find the combination of 1–4 candidates that best explains the deposit */
+function sqdGuess(C, net){ const pool = C.slice(0, 18), best = {score:1e9, pick:[]};
+  const rec = (start, pick, sum) => { if (pick.length) { const fee = r2(sum - net), exp = sqExpFee(pick.map(i => pool[i].gross)); if (fee >= 0 && fee <= sqFeeTooHigh(sum, pick.length)) { const sc = Math.abs(fee - exp) + pick.length * 0.01 - pick.filter(i => pool[i].kind === "pay" || pool[i].sq).length * 0.05; if (sc < best.score) { best.score = sc; best.pick = pick.slice(); } } }
+    if (pick.length >= 4) return; for (let i = start; i < pool.length; i++) { if (sum + pool[i].gross > net * 1.06 + 2) continue; pick.push(i); rec(i + 1, pick, sum + pool[i].gross); pick.pop(); } };
+  rec(0, [], 0); return best.pick.map(i => pool[i].k); }
+function sqdForm(dep){ const C = sqdCands(dep), guess = sqdGuess(C, dep.amount);
+  SQD = {dep, C, on:new Set(guess), amt:Object.fromEntries(C.map(c => [c.k, c.gross])), tip:{}};
+  openSheet("Square deposit · " + money(dep.amount), `<form data-form="sqDeposit" class="sqd">
+   <p style="margin-top:0">Square sends one deposit a day, minus its cut. Tick the payments that made up this <b>${money(dep.amount)}</b> deposit${dep.date ? " from " + fmtDate(dep.date) : ""}. Each invoice is marked paid in full, and Square's fee is split between them.</p>
+   ${dep.manual ? `<div class="fields"><label class="f">Deposit date<input type="date" name="depDate" value="${esc(dep.date)}" data-sqdh></label><label class="f">Amount that reached the bank<input type="number" step="0.01" min="0" inputmode="decimal" name="depAmt" value="${dep.amount || ""}" data-sqdh></label></div>` : ""}
+   ${guess.length ? `<p class="notice" style="margin:8px 0">✨ I ticked the ${guess.length === 1 ? "payment" : guess.length + " payments"} that add up to this deposit with a normal Square fee. Check that it's right.</p>` : C.length ? `<p class="notice" style="margin:8px 0">I couldn't find payments that add up to this deposit with a normal Square fee. Tick them yourself below.</p>` : ""}
+   <input type="search" placeholder="Find a customer or invoice #" data-sqdq autocomplete="off" style="width:100%;margin:6px 0">
+   <div class="list sqd-list" id="sqdList"></div>
+   <div class="sqd-sum" id="sqdSum"></div>
+   <label class="f" style="margin-top:10px">Customers paid on <span class="small muted">(Square deposits the next business day)</span><input type="date" name="paidOn" value="${esc(addDays(dep.date || todayISO(), -1))}"></label>
+   <details class="sqd-tips"><summary>💡 Tips to make Square easy</summary><ul>
+    <li><b>Most exact:</b> once a week, in Square go to Transactions → Export → <b>Transactions CSV</b>, then Sales → Payments → <b>Bring in Square payments</b>. Square's file has the exact fee and tip for every payment, so nothing is estimated.</li>
+    <li><b>When a customer pays by card,</b> record it right away with Receive payment → Square and leave the fee blank. When the deposit shows up in Banking, the app finds those payments and fills in the fee.</li>
+    <li><b>Send each invoice with its own Square link</b> (paste it in the invoice's "Payment link" box). The customer pays the exact amount and Square shows the invoice number, so matching is easy.</li>
+    <li><b>Skip Instant Transfer</b> in Square unless you need cash that day. It costs an extra 1.75% on top of the card fee.</li>
+    <li>Square's fees are a business expense. They're recorded under ${esc(byId("accounts", feeAcct())?.name || "fees")} and lower your taxable profit. Your sales and sales tax are still reported on the full invoice amount, which is correct.</li></ul></details>
+   <p class="err"></p><div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`, true);
+  sqdDraw(); }
+function sqdDraw(){ const el = $("#sqdList"); if (!el || !SQD) return; const q = ($("[data-sqdq]") || {}).value?.toLowerCase().trim() || "";
+  const L = SQD.C.filter(c => SQD.on.has(c.k) || !q || (custName(c.cid) + " " + c.invs.map(i => "#" + i.num + " " + i.num).join(" ")).toLowerCase().includes(q.replace(/^#/, "")));
+  const shown = L.slice(0, q ? 60 : 25);
+  el.innerHTML = shown.map(c => `<label class="item sqd-row ${SQD.on.has(c.k) ? "on" : ""}"><input type="checkbox" data-sqdk="${c.k}" ${SQD.on.has(c.k) ? "checked" : ""}><div style="min-width:0;flex:1"><div class="t">${esc(custName(c.cid))}</div><div class="s">${c.label}</div></div>
+     <div class="sqd-amt"><input type="number" step="0.01" min="0" inputmode="decimal" data-sqda="${c.k}" value="${SQD.amt[c.k]}" aria-label="Amount paid"><input type="number" step="0.01" min="0" inputmode="decimal" data-sqdt="${c.k}" value="${SQD.tip[c.k] || ""}" placeholder="Tip" aria-label="Tip"></div></label>`).join("") || `<p class="muted">No unpaid invoices or unmatched card payments found.</p>`;
+  if (L.length > shown.length) el.insertAdjacentHTML("beforeend", `<p class="small muted">${L.length - shown.length} more. Search to find them.</p>`);
+  sqdSum(); }
+function sqdCalc(){ const on = SQD.C.filter(c => SQD.on.has(c.k)), rows = on.map(c => ({c, gross:r2((+SQD.amt[c.k] || 0) + (+SQD.tip[c.k] || 0))})), gross = r2(rows.reduce((s, r) => s + r.gross, 0)), net = +SQD.dep.amount || 0, fee = r2(gross - net);
+  const w = rows.map(r => r.gross * SQ_RATE.pct / 100 + SQ_RATE.fixed), W = w.reduce((s, x) => s + x, 0);   // split like Square charges: % of each payment + a flat amount each
+  let left = fee; rows.forEach((r, i) => { r.fee = i === rows.length - 1 ? r2(left) : r2(W ? fee * w[i] / W : 0); left = r2(left - r.fee); });
+  return {rows, gross, net, fee, exp:sqExpFee(rows.map(r => r.gross))}; }
+function sqdSum(){ const el = $("#sqdSum"); if (!el) return; const m = sqdCalc(), pct = m.gross ? r2(m.fee / m.gross * 100) : 0;
+  const ok = m.rows.length && m.fee >= 0 && m.fee <= sqFeeTooHigh(m.gross, m.rows.length);
+  el.innerHTML = `<div><span>Ticked (${m.rows.length})</span><b>${money(m.gross)}</b></div><div><span>Reached the bank</span><b>${money(m.net)}</b></div><div class="grand"><span>Square kept</span><b>${money(m.fee)}${m.gross ? ` <span class="small muted">(${pct}%)</span>` : ""}</b></div>
+   <p class="small ${ok ? "" : "neg"}" style="margin:6px 0 0">${!m.rows.length ? "Tick the payments in this deposit." : m.fee < 0 ? `The ticked payments add up to <b>${money(-m.fee)} less</b> than the deposit. A payment is probably missing. Tick another one, or check for a tip.` : !ok ? `That's <b>more than Square usually takes</b> (about ${money(m.exp)} for ${m.rows.length === 1 ? "this payment" : "these " + m.rows.length}). Did you tick one too many, or is part of one invoice still unpaid?` : `✓ Looks right. Square usually keeps about ${money(m.exp)} for ${m.rows.length === 1 ? "this" : "these " + m.rows.length} (2.6% + 15¢ each in person; more if keyed in or paid online).`}</p>
+   ${m.rows.length > 1 && m.fee > 0 ? `<p class="small muted" style="margin:4px 0 0">Fee split the way Square charges (2.6% + 15¢ each): ${m.rows.map(r => esc(custName(r.c.cid)) + " " + money(r.fee)).join(" · ")}</p>` : ""}`; }
+document.addEventListener("input", e => { const t = e.target; if (!SQD || !t.closest || !t.closest("form.sqd")) return;
+  if (t.dataset.sqdq !== undefined) { sqdDraw(); return; }
+  if (t.dataset.sqda) { SQD.amt[t.dataset.sqda] = t.value; if (!SQD.on.has(t.dataset.sqda) && +t.value) { SQD.on.add(t.dataset.sqda); const cb = t.closest(".sqd-row").querySelector("[data-sqdk]"); cb.checked = true; t.closest(".sqd-row").classList.add("on"); } }
+  if (t.dataset.sqdt) SQD.tip[t.dataset.sqdt] = t.value;
+  if (t.dataset.sqdk) { t.checked ? SQD.on.add(t.dataset.sqdk) : SQD.on.delete(t.dataset.sqdk); t.closest(".sqd-row").classList.toggle("on", t.checked); }
+  if (t.dataset.sqdh !== undefined) { const f = t.form; SQD.dep.amount = +f.elements.depAmt.value || 0; SQD.dep.date = f.elements.depDate.value || todayISO(); if (t.name === "depDate" && f.elements.paidOn) f.elements.paidOn.value = addDays(SQD.dep.date, -1); }
+  sqdSum(); });
+document.addEventListener("change", e => { const t = e.target; if (SQD && t.dataset && t.dataset.sqdk) t.dispatchEvent(new Event("input", {bubbles:true})); });
+FORMS.sqDeposit = async f => { const m = sqdCalc(), dep = SQD.dep;
+  if (!m.rows.length) { formErr(f, "Tick at least one payment."); return "keep"; }
+  if (!(m.net > 0)) { formErr(f, "Type the amount that reached the bank."); return "keep"; }
+  if (m.fee < 0) { formErr(f, "The ticked payments add up to less than the deposit. Tick the missing one (or add a tip) first."); return "keep"; }
+  if (m.fee > sqFeeTooHigh(m.gross, m.rows.length) && !f.dataset.sure) { f.dataset.sure = "1"; formErr(f, `Square usually keeps about ${money(m.exp)}, not ${money(m.fee)}. If you're sure, tap Save again.`); return "keep"; }
+  const paidOn = val(f, "paidOn") || dep.date, acct = dep.acct || SYS.CHK, gid = "sqd" + Date.now().toString(36), ids = [], created = [], prev = {};
+  for (const r of m.rows) { const c = r.c, tip = r2(+SQD.tip[c.k] || 0), amt = r2(r.gross - tip);
+    if (c.kind === "pay") { const p = byId("payments", c.payId); prev[p.id] = {fee:p.fee || 0, depositTo:p.depositTo || "", tip:p.tip || 0}; await put("payments", {...clone(p), fee:r.fee, feeAcct:feeAcct(), depositTo:acct, ...(tip ? {tip} : {}), depGroup:gid}); ids.push(p.id); }
+    else { const inv = byId("invoices", c.invId); const pid = await put("payments", {customerId:inv.customerId, date:paidOn, method:"Square", ref:"Square deposit " + fmtDate(dep.date), depositTo:acct, fee:r.fee, feeAcct:feeAcct(), ...(tip ? {tip} : {}), applied:[{invoiceId:inv.id, amount:Math.min(amt, invBalance(inv))}], depGroup:gid}); ids.push(pid); created.push(pid); } }
+  if (dep.txId) { const t = byId("banktx", dep.txId); await put("banktx", {...clone(t), status:created.length ? "added" : "matched", link:{src:"Payment", srcId:ids[0], srcIds:ids, group:gid, created:created.length ? true : undefined, createdIds:created, prev}, reviewedAt:Date.now()}); }
+  SQD = null; closeSheet(); toast(`${ids.length} payment${ids.length === 1 ? "" : "s"} saved · Square fee ${money(m.fee)}`); render(); };
+{ const _ux = ACT.txUndo; ACT.txUndo = async el => { const t = byId("banktx", el.dataset.id); if (!t || !t.link || !t.link.group) return _ux(el);
+    for (const id of t.link.createdIds || []) await remove("payments", id);
+    for (const [id, pv] of Object.entries(t.link.prev || {})) { const p = byId("payments", id); if (p) { const q = {...clone(p), fee:pv.fee, depositTo:pv.depositTo || p.depositTo, tip:pv.tip}; delete q.depGroup; await put("payments", q); } }
+    await put("banktx", {...clone(t), status:"new", link:null}); toast("Moved back to review"); render(); }; }
+ACT.sqdOpen = el => { const t = byId("banktx", el.dataset.id); sqdForm({txId:t.id, date:t.date, amount:t.amount, acct:t.acct}); };
+ACT.sqdManual = () => sqdForm({manual:true, date:todayISO(), amount:0, acct:SYS.CHK});
+/* already split by hand before the bank line came in: suggest the group */
+{ const _ts = txSuggest; txSuggest = function(t){ const out = _ts(t); try { if (t.amount > 0 && !out.matches.length) { const used = linkedKeys(t.acct), G = new Map();
+    S.payments.filter(p => p.depGroup && (p.depositTo || SYS.CHK) === t.acct && !used.has("Payment:" + p.id)).forEach(p => { const g = G.get(p.depGroup) || {ids:[], net:0, date:p.date}; g.ids.push(p.id); g.net = r2(g.net + payGross(p) - (+p.fee || 0)); G.set(p.depGroup, g); });
+    out.groups = [...G.values()].filter(g => Math.abs(g.net - t.amount) < 0.005 && Math.abs(daysBetween(g.date, t.date)) <= 10); } } catch(e) {} return out; }; }
+ACT.txGroup = async el => { const t = byId("banktx", el.dataset.id), ids = el.dataset.ids.split(","); await put("banktx", {...clone(t), status:"matched", link:{src:"Payment", srcId:ids[0], srcIds:ids, group:"m" + Date.now()}, reviewedAt:Date.now()}); toast("Matched to " + ids.length + " payments"); render(); };
+/* ======================= How each customer pays (memory) ======================= */
+function payPref(c){ if (!c) return {}; const P = S.payments.filter(p => p.customerId === c.id && p.method).sort((a, b) => a.date < b.date ? 1 : -1);
+  const cnt = {}; P.forEach(p => cnt[p.method] = (cnt[p.method] || 0) + 1); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1] || 0)[0];
+  const auto = top ? top[0] : "", method = c.payPref || auto;
+  return {method, auto, manual:!!c.payPref, n:P.length, cnt, top:top ? top[1] : 0, last:P[0] || null, note:c.payNote || ""}; }
+function payPrefText(pr, short){ if (!pr.method) return ""; const base = `Usually pays by <b>${esc(pr.method)}</b>`;
+  if (pr.manual) return base + (short ? "" : " (you set this)") + (pr.note ? ` · ${esc(pr.note)}` : "");
+  return base + ` <span class="muted">(${pr.top} of ${pr.n} payment${pr.n === 1 ? "" : "s"}${pr.last ? ", last " + fmtDate(pr.last.date) : ""})</span>` + (pr.note ? ` · ${esc(pr.note)}` : ""); }
+function payPanel(c){ const pr = payPref(c);
+  return `<section class="panel"><div class="panel-head"><h2>💳 How they pay</h2><button class="btn small" data-act="payPrefEdit" data-id="${c.id}">${pr.manual || pr.note ? "Edit" : "Set"}</button></div>
+   ${pr.method ? `<p style="margin:0 0 6px">${payPrefText(pr)}</p>${Object.keys(pr.cnt).length > 1 ? `<p class="small muted" style="margin:0">${Object.entries(pr.cnt).map(([k, v]) => esc(k) + " " + v + "×").join(" · ")}</p>` : ""}`
+   : `<p class="small muted" style="margin:0">No payments yet. Once they pay, the app remembers how, and fills it in next time. Or set it now.</p>${pr.note ? `<p style="margin:6px 0 0">${esc(pr.note)}</p>` : ""}`}</section>`; }
+function payPrefForm(cid){ const c = byId("customers", cid), pr = payPref(c);
+  openSheet("How " + c.name + " pays", `<form data-form="payPref" data-id="${cid}"><div class="fields">
+   <label class="f">Usual way to pay<select name="payPref"><option value="">Automatic${pr.auto ? " (" + esc(pr.auto) + ", from their payments)" : " (learn from their payments)"}</option>${PAY_METHODS.map(m => `<option ${c.payPref === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+   <label class="f full">Payment notes <span class="small muted">(how and who: e.g. "District sends a check 30–45 days after invoice", "Coach pays Square link same day", "Needs a W-9 first")</span><textarea name="payNote" rows="3">${esc(c.payNote || "")}</textarea></label></div>
+   <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`); }
+FORMS.payPref = async f => { const c = byId("customers", f.dataset.id); await put("customers", {...clone(c), payPref:val(f, "payPref"), payNote:f.elements.payNote.value.trim()}); toast("Saved"); };
+ACT.payPrefEdit = el => payPrefForm(el.dataset.id);
+{ const _cx = custExtraPanels; custExtraPanels = c => _cx(c) + `<div class="grid2">${payPanel(c)}<div></div></div>`; }
+/* Receive payment: fill in their usual method */
+function payPrefHint(f){ const sel = f && f.elements && f.elements.customerId; if (!sel || !f.elements.method) return; const c = byId("customers", sel.value), pr = payPref(c); let h = f.querySelector("[data-payhint]");
+  if (!h) { h = document.createElement("p"); h.className = "small full"; h.dataset.payhint = ""; h.style.margin = "0"; f.elements.method.closest("label").insertAdjacentElement("afterend", h); }
+  h.innerHTML = pr.method ? "💳 " + payPrefText(pr, true) : ""; if (pr.method && !f.dataset.id && !f.dataset.methodTouched) { f.elements.method.value = pr.method; f.elements.method.dispatchEvent(new Event("change", {bubbles:true})); } }
+{ const _pf = paymentForm; paymentForm = function(p, cid, iid){ const r = _pf.apply(this, arguments); try { payPrefHint($("#sheetBody form[data-form=payment]")); } catch(e) {} return r; }; }
+document.addEventListener("change", e => { const t = e.target, f = t.form; if (!f) return;
+  if (f.dataset.form === "payment") { if (t.name === "customerId") payPrefHint(f); if (t.name === "method" && e.isTrusted) f.dataset.methodTouched = "1"; }
+  if ((f.dataset.form === "invoice" || f.dataset.form === "estimate") && t.name === "customerId") invPayHint(f); });
+/* Invoice: show how they usually pay, and put that payment option first in the email */
+function invPayHint(f){ const c = byId("customers", f.elements.customerId.value), pr = payPref(c), box = f.querySelector("[data-billto]"); if (!box) return; let h = f.querySelector("[data-invpay]");
+  if (!h) { h = document.createElement("p"); h.className = "small full"; h.dataset.invpay = ""; h.style.margin = "4px 0 0"; box.insertAdjacentElement("afterend", h); }
+  h.innerHTML = pr.method ? `💳 ${payPrefText(pr, true)}${pr.method === "Square" && !(S.company.payLinks || {}).square ? ` · <span class="muted">tip: paste a Square link below so they can pay right from the email</span>` : ""}` : ""; }
+{ const _if = invoiceForm; invoiceForm = function(){ const r = _if.apply(this, arguments); try { invPayHint($("#sheetBody form")); } catch(e) {} return r; }; }
+{ const _pl = payLinksFor; payLinksFor = function(list){ const L = _pl(list); try { const pr = payPref(byId("customers", (list[0] || {}).customerId)); if (!pr.method) return L; const want = {Square:/square|card/i, Card:/card|square/i, Venmo:/venmo/i, PayPal:/paypal/i}[pr.method]; if (!want) return L; return L.filter(x => want.test(x.label)).concat(L.filter(x => !want.test(x.label))); } catch(e) { return L; } }; }
 
 render();
 start();
