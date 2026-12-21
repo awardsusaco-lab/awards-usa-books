@@ -130,3 +130,10 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - `DSNAP` writes "Awards USA – Duet snapshot.json" to Drive ~12 s after changes to products, stock, estimates, invoices, payments, bills, customers, vendors: products (id, name, sku, type, onHand, reorderAt, low, cost, price, supplier), open estimates and unpaid invoices with lines. Full backups still go to "Awards USA Backups" (BK).
 - Home: "🤖 From Duet" notice (last run; `aub-dinnote`) and "📦 Low stock" card (`isLow`). Product field relabeled "Reorder at".
 - Invoices can be `voided` (lines moved to `voidLines`, total $0) via invoice.void.
+
+## Update 1221a: sales tax by date (Lakewood 2027 increase)
+- `S.company.taxSchedule` = [{from, parts, note}] (oldest first). `taxPartsOn(date)` / `coRate(date)` / `custTax(c, date)` give the rate in effect on a date; `partsFor(rate, date)` stores the matching parts on an invoice. `S.company.taxParts/taxRate` mirror today's entry (`taxRoll()` on Home render).
+- One-time setup `taxSchedInit()` (flag `taxSched2027`): entry from 2000-01-01 = the parts in use (7.5%), entry from 2027-01-01 = same + West Metro Fire Protection District 0.75% + Front Range Passenger Rail District 0.33% (both state-collected, agency "dor") = 8.58% for Lakewood addresses.
+- Invoice/estimate forms: changing the date (or opening a form whose standard rate doesn't match its date) switches between standard rates (`taxDateSync`); custom/out-of-state/exempt rates are left alone. Saving re-checks. `isStdRate` = any rate in the schedule (or 7.5), never saved as a customer's own rate (`rememberTaxRate(cid, rate, date)`).
+- DR 0100 model uses the parts in effect for the period (`taxPartsOn(period.from)`) and has a new code "SPD" (special districts: fire, rail) next to State/RTD/CD/County. Lakewood return unchanged (city 3%).
+- Settings → Company → "Rate changes by date" lists/edits entries (`taxSched` form). Home warns about 2027-dated invoices still at an old standard rate.

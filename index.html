@@ -1039,7 +1039,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "9d51138d26";
+const APP_BUILD = "294561e5c3";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -2090,9 +2090,9 @@ async function sqSave(){ const L = UI.sq || [], picks = {}; $$("#sheetBody [data
       await put("payments", {customerId:inv.customerId, date:x.date, method:"Square", ref:x.pid ? "Square " + x.pid.slice(0, 8) : "Square", depositTo:SYS.CHK, applied:[{invoiceId:inv.id, amount:Math.min(amt, invBalance(inv))}], ...extra}); made++; if (x.scid) map[x.scid] = inv.customerId; continue; }
     if (pick === "sale") { let cid = map[x.scid] || (S.customers.find(c => x.name && c.name.toLowerCase() === x.name.toLowerCase()) || {}).id;
       if (!cid) { const w = S.customers.find(c => c.name === "Square sales (walk-in)"); cid = w ? w.id : await put("customers", {name:"Square sales (walk-in)", status:"active", terms:"Due on receipt", notes:[]}); }
-      const base = r2(amt - x.tax), co = coRate(), rate = !x.tax ? 0 : Math.abs(r2(base * co / 100) - x.tax) < 0.02 ? co : Math.round(x.tax / base * 100000) / 1000;
+      const base = r2(amt - x.tax), co = coRate(x.date), rate = !x.tax ? 0 : Math.abs(r2(base * co / 100) - x.tax) < 0.02 ? co : Math.round(x.tax / base * 100000) / 1000;
       const num = nextNum == null ? nextInvNum() : String(nextNum); nextNum = +num + 1;
-      const inv = {customerId:cid, num, date:x.date, due:x.date, terms:"Due on receipt", taxRate:rate, taxParts:rate && Math.abs(rate - partsRate(S.company.taxParts)) < 0.0005 ? clone(S.company.taxParts || []) : [], lines:[{desc:x.desc || "Square sale", qty:1, rate:base, taxable:!!x.tax}], memo:"Paid by card through Square.", jobStatus:"done", sqId:key};
+      const inv = {customerId:cid, num, date:x.date, due:x.date, terms:"Due on receipt", taxRate:rate, taxParts:partsFor(rate, x.date), lines:[{desc:x.desc || "Square sale", qty:1, rate:base, taxable:!!x.tax}], memo:"Paid by card through Square.", jobStatus:"done", sqId:key};
       const iid = await put("invoices", inv), tot = invTotals(inv).total;
       await put("payments", {customerId:cid, date:x.date, method:"Square", ref:x.pid ? "Square " + x.pid.slice(0, 8) : "Square", depositTo:SYS.CHK, applied:[{invoiceId:iid, amount:tot}], ...extra}); sales++; continue; }
   }
@@ -3044,6 +3044,7 @@ VIEWS.settings = () => { const c = S.company; const counts = COLS.reduce((s, k) 
   <h3 style="margin:22px 0 4px">Sales tax for Lakewood</h3>
   <p class="small muted" style="margin:0">These add up to the rate charged on taxable sales picked up or delivered in Lakewood. Colorado DOR collects the state, RTD, SCFD and county portions; Lakewood collects its own 3% directly.</p>
   ${linesBlock("tax", c.taxParts || [])}<div class="totals"></div>
+  ${taxSchedHTML()}
   <h3 style="margin:22px 0 4px">Tax filing</h3>
   <div class="fields">
     <label class="f">How often you file sales tax<select name="salesTaxFreq">${opts([["monthly","Monthly"],["quarterly","Quarterly"],["annual","Yearly"]], c.salesTaxFreq || "monthly")}</select></label>
@@ -3663,14 +3664,14 @@ const retEdit = key => ((S.company.retEdits || {})[key]) || null;
 /* editable models: numbers from invoices, then any saved edits on top */
 function doModel(x){ const R = returnData(x.period.from, x.period.to), loc = R.rows.filter(r => !(r.tax && !r.std)), E = retEdit(x.key) || {};
   const g1 = r2(loc.reduce((s2, r) => s2 + r.sub, 0)), ex1 = r2(loc.filter(r => r.exempt).reduce((s2, r) => s2 + r.sub, 0)), oo1 = r2(loc.filter(r => r.oos).reduce((s2, r) => s2 + r.sub, 0)), on1 = r2(g1 - ex1 - oo1 - R.stdBase);
-  const parts = (S.company.taxParts || []).filter(p => +p.rate > 0 && p.agency !== "lakewood"), coll = {};
+  const parts = taxPartsOn(x.period.from).filter(p => +p.rate > 0 && p.agency !== "lakewood"), coll = {};
   R.rows.filter(r => r.std).forEach(r => r.parts.forEach(p => { const k = coCode(p.name); if (k) coll[k] = r2((coll[k] || 0) + p.amt); }));
-  const m = {gross:g1, exempt:ex1, oos:oo1, other:on1, codes:{}}; ["State", "RTD", "CD", "Cnty"].forEach(k => { const rate = r4(parts.filter(p => coCode(p.name) === k).reduce((s2, p) => s2 + +p.rate, 0)); if (rate) m.codes[k] = {rate, collected:r2(coll[k] || 0)}; });
+  const m = {gross:g1, exempt:ex1, oos:oo1, other:on1, codes:{}}; CO_CODES.forEach(k => { const rate = r4(parts.filter(p => coCode(p.name) === k).reduce((s2, p) => s2 + +p.rate, 0)); if (rate) m.codes[k] = {rate, collected:r2(coll[k] || 0)}; });
   ["gross", "exempt", "oos", "other"].forEach(k => { if (E[k] !== undefined && E[k] !== "") m[k] = r2(+E[k]); });
   Object.keys(E.codes || {}).forEach(k => { m.codes[k] = {...(m.codes[k] || {rate:0, collected:0}), ...Object.fromEntries(Object.entries(E.codes[k]).filter(([, v]) => v !== "" && v !== undefined).map(([kk, v]) => [kk, +v]))}; });
   m.taxable = r2(m.gross - m.exempt - m.oos - m.other); m.R = R; m.edited = !!retEdit(x.key);
-  m.calc = ["State", "RTD", "CD", "Cnty"].filter(k => m.codes[k] && m.codes[k].rate).map(k => { const c = m.codes[k], tax = r2(m.taxable * c.rate / 100), collected = r2(Math.max(tax, c.collected || 0)), fr = CO_FEE(k, x.period.from), fee = r2(collected * fr);
-    return {code:k, label:{State:"State", RTD:"RTD", CD:"CD (SCFD)", Cnty:"County"}[k], ratePct:c.rate, rate:r4(c.rate / 100), tax, collected, excess:r2(collected - tax), feeRate:fr, fee, due:r2(collected - fee)}; });
+  m.calc = CO_CODES.filter(k => m.codes[k] && m.codes[k].rate).map(k => { const c = m.codes[k], tax = r2(m.taxable * c.rate / 100), collected = r2(Math.max(tax, c.collected || 0)), fr = CO_FEE(k, x.period.from), fee = r2(collected * fr);
+    return {code:k, label:CO_LBL[k], ratePct:c.rate, rate:r4(c.rate / 100), tax, collected, excess:r2(collected - tax), feeRate:fr, fee, due:r2(collected - fee)}; });
   m.total = r2(m.calc.reduce((s2, c) => s2 + c.due, 0)); m.totalBeforeFee = r2(m.calc.reduce((s2, c) => s2 + c.collected, 0)); m.stateFee = (m.calc.find(c => c.code === "State") || {}).fee || 0; return m; }
 function lkModel(x){ const R = returnData(x.period.from, x.period.to), E = retEdit(x.key) || {}, C = R.C;
   const m = {gross:R.gross, exempt:R.exemptEnt, delivery:R.otherNon, outside:r2(R.otherBase + R.oosSales), otherDed:0, rate:C.city.rate || 3, collected:C.city.tax, useTax:0};
@@ -3694,14 +3695,14 @@ function returnSheetLines(x){ const out = {title:"", where:x.link, lines:[], col
 function retEditForm(key){ const x = taxDeadlines().find(d => d.key === key); if (!x) return; const E = retEdit(key) || {}, dor = x.agency === "dor", m = dor ? doModel(x) : lkModel(x);
   const fld = (name, label, v, hint, step) => `<label class="f">${label}<input name="${name}" type="number" step="${step || "0.01"}" value="${esc(v)}" data-retin>${hint ? `<span class="small muted">${hint}</span>` : ""}</label>`;
   const body = dor ? `<h3 style="margin:4px 0 8px">Sales (DR 0100 lines 1 to 5)</h3><div class="fields">${fld("gross", "Line 1 · Gross sales", m.gross)}${fld("exempt", "Schedule A line 4 · Exempt entities", m.exempt, "Tax-exempt customers")}${fld("other", "Schedule A line 13 · Other exempt sales", m.other, "Shipping and other non-taxed lines")}</div>
-    <h3 style="margin:14px 0 8px">Each tax</h3><div class="tbl"><table><thead><tr><th>Tax</th><th class="num">Rate %</th><th class="num">Tax you collected</th></tr></thead><tbody>${["State", "RTD", "CD", "Cnty"].map(k => { const c = m.codes[k] || {rate:0, collected:0}; return `<tr><td>${{State:"State", RTD:"RTD", CD:"CD (SCFD)", Cnty:"County"}[k]}</td><td class="num"><input name="rate_${k}" type="number" step="0.001" value="${esc(c.rate)}" data-retin style="width:90px;text-align:right"></td><td class="num"><input name="coll_${k}" type="number" step="0.01" value="${esc(c.collected)}" data-retin style="width:110px;text-align:right"></td></tr>`; }).join("")}</tbody></table></div>`
+    <h3 style="margin:14px 0 8px">Each tax</h3><div class="tbl"><table><thead><tr><th>Tax</th><th class="num">Rate %</th><th class="num">Tax you collected</th></tr></thead><tbody>${CO_CODES.map(k => { const c = m.codes[k] || {rate:0, collected:0}; return `<tr><td>${CO_LBL[k]}</td><td class="num"><input name="rate_${k}" type="number" step="0.001" value="${esc(c.rate)}" data-retin style="width:90px;text-align:right"></td><td class="num"><input name="coll_${k}" type="number" step="0.01" value="${esc(c.collected)}" data-retin style="width:110px;text-align:right"></td></tr>`; }).join("")}</tbody></table></div>`
     : `<div class="fields">${fld("gross", "Line 1 · Gross sales and service", m.gross)}${fld("exempt", "Deduction · Government / charitable (exempt customers)", m.exempt)}${fld("delivery", "Deduction · Delivery and non-taxable service", m.delivery)}${fld("outside", "Deduction · Shipped outside Lakewood", m.outside)}${fld("otherDed", "Deduction · Other", m.otherDed)}${fld("rate", "City tax rate %", m.rate, "", "0.001")}${fld("collected", "City tax you collected", m.collected)}${fld("useTax", "Line 10 · City use tax", m.useTax, "Things you bought without paying Lakewood tax")}</div>`;
   openSheet("Review & edit · " + x.title + " · " + x.period.label, `<form data-form="retEdit" data-key="${esc(key)}" data-agency="${x.agency}"><p class="small muted" style="margin-top:0">These start with the numbers from your invoices. Change anything that's wrong; totals update as you type. Your changes are used in the filing sheet${dor ? ", the tax report and the XML" : " and the tax report"}. They don't change your invoices.</p>${m.edited ? `<p class="small"><span class="badge brass">Edited</span> This return already has changes. <button type="button" class="linkbtn small" data-act="retReset" data-key="${esc(key)}">Go back to the numbers from my invoices</button></p>` : ""}
   ${body}<div data-retsum class="totals" style="margin-top:12px"></div>
   <label class="f full" style="margin-top:10px">Note (why you changed it)<input name="note" value="${esc(E.note || "")}" placeholder="Optional"></label>
   ${foot(null, "Save changes")}</form>`); retEditSum($("#sheetBody form")); }
 function retEditRead(f){ const g = n => f.elements[n] ? f.elements[n].value.trim() : "";
-  if (f.dataset.agency === "dor") return {gross:g("gross"), exempt:g("exempt"), other:g("other"), codes:Object.fromEntries(["State", "RTD", "CD", "Cnty"].map(k => [k, {rate:g("rate_" + k), collected:g("coll_" + k)}])), note:g("note")};
+  if (f.dataset.agency === "dor") return {gross:g("gross"), exempt:g("exempt"), other:g("other"), codes:Object.fromEntries(CO_CODES.map(k => [k, {rate:g("rate_" + k), collected:g("coll_" + k)}])), note:g("note")};
   return {gross:g("gross"), exempt:g("exempt"), delivery:g("delivery"), outside:g("outside"), otherDed:g("otherDed"), rate:g("rate"), collected:g("collected"), useTax:g("useTax"), note:g("note")}; }
 function retEditSum(f){ const el = f.querySelector("[data-retsum]"); if (!el) return; const key = f.dataset.key, x = taxDeadlines().find(d => d.key === key); if (!x) return;
   const all = {...(S.company.retEdits || {})}, keep = all[key]; all[key] = retEditRead(f); const old = S.company.retEdits; S.company.retEdits = all;
@@ -3743,7 +3744,8 @@ function coSetupMissing(){ const c = S.company, a = coAddr(), miss = [];
   if (!/^\d{6}$/.test(c.coJuris || "")) miss.push("Jurisdiction code for your location (6 digits)"); if (!/^\d{9}$/.test(c.coTin || "")) miss.push("Federal tax ID: EIN or SSN (9 digits)");
   if (!a.line1 || !a.city || !/^\d{5}/.test(a.zip)) miss.push("Business mailing address (Settings)"); return miss; }
 const CO_FEE = (code, from) => code === "State" ? (from < "2026-01-01" ? 0.04 : 0) : 0.0333;
-const coCode = n => /state/i.test(n) ? "State" : /rtd|regional transport/i.test(n) ? "RTD" : /scfd|cultural/i.test(n) ? "CD" : /county/i.test(n) ? "Cnty" : null;
+const CO_CODES = ["State", "RTD", "CD", "Cnty", "SPD"], CO_LBL = {State:"State", RTD:"RTD", CD:"CD (SCFD)", Cnty:"County", SPD:"Special districts (fire, rail)"};
+const coCode = n => /state/i.test(n) ? "State" : /rtd|regional transport/i.test(n) ? "RTD" : /scfd|cultural/i.test(n) ? "CD" : /county/i.test(n) ? "Cnty" : /fire|rail|special district|metropolitan|transportation authority/i.test(n) ? "SPD" : null;
 function coLines(x){ const m = doModel(x); return {R:m.R, g1:m.gross, ex1:m.exempt, on1:m.other, taxable:m.taxable, codes:m.calc.map(c => ({code:c.code, rate:c.rate, tax:c.tax, collected:c.collected, excess:c.excess, feeRate:c.feeRate, fee:c.fee, due:c.due})), total:m.total, stateFee:m.stateFee}; }
 function coXml(x, test){ const c = S.company, a = coAddr(), L = coLines(x), now = new Date(), off = -now.getTimezoneOffset(), pad = n => String(Math.abs(n)).padStart(2, "0");
   const ts = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + "T" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + (off >= 0 ? "+" : "-") + pad(Math.trunc(off / 60)) + ":" + pad(off % 60);
@@ -5496,7 +5498,7 @@ const FORMS = {
     const inv = {...clone(byId("invoices", id) || {}), id:id || undefined, customerId:val(f, "customerId"), num:numv, date:val(f, "date"), terms:val(f, "terms"), due:val(f, "due") || (f.elements.due && f.elements.due.dataset.pending === "1" ? "" : addDays(f.elements.due && f.elements.due.dataset.from || val(f, "date"), termDays(val(f, "terms")))), po:val(f, "po"), neededBy:val(f, "neededBy"), jobStatus:(byId("invoices", id) || {}).jobStatus || "new", taxRate:num(f, "taxRate"), memo:val(f, "memo"), privNote:(f.elements.privNote ? f.elements.privNote.value.trim() : ""), lines};
     inv.billTo = await readBillTo(f, inv.customerId); if (!inv.billTo) delete inv.billTo;
     if (payLink !== undefined) { if (payLink) inv.payLink = payLink; else delete inv.payLink; }
-    inv.taxParts = Math.abs(inv.taxRate - partsRate(S.company.taxParts)) < 0.0005 ? clone(S.company.taxParts || []) : [];
+    inv.taxParts = partsFor(inv.taxRate, inv.date);
     { const o = oosOf(byId("customers", inv.customerId)); if (o) { inv.oos = o; inv.taxRate = 0; inv.taxParts = []; } else delete inv.oos; }
     const follow = id && f.elements.payFollow && f.elements.payFollow.checked, ps0 = id ? invPays(id) : [], newTot = invTotals(inv).total;
     if (id && !follow && invPaid(id) - newTot > 0.004) return formErr(f, "Payments on this invoice are more than the new total. Tick \"Keep it paid in full\" below, or open the payment and change it.");
@@ -5506,7 +5508,7 @@ const FORMS = {
     for (const p of ps0) { const m = f.elements["pm_" + p.id] ? f.elements["pm_" + p.id].value : p.method, upd = {...clone(byId("payments", p.id))}; let ch = false;
       if (m && m !== p.method) { upd.method = m; ch = true; }
       if (follow && ps0.length === 1 && Math.abs(payOn(p, id) - newTot) > 0.004) { upd.applied = upd.applied.map(a => a.invoiceId === id ? {...a, amount:newTot} : a); ch = true; }
-      if (ch) await put("payments", upd); } await rememberTaxRate(inv.customerId, inv.taxRate);
+      if (ch) await put("payments", upd); } await rememberTaxRate(inv.customerId, inv.taxRate, inv.date);
     if (!id && +numv >= +(S.company.nextInvoice || 0)) await saveCompany({nextInvoice:+numv + 1});
     const fromOrd = f.dataset.fromOrder; if (fromOrd && byId("orders", fromOrd)) await put("orders", {...clone(byId("orders", fromOrd)), status:"invoiced", invoiceId:nid});
     const fromEst = f.dataset.fromEstimate; if (fromEst && byId("estimates", fromEst)) await put("estimates", {...clone(byId("estimates", fromEst)), status:"invoiced", invoiceId:nid});
@@ -5518,7 +5520,7 @@ const FORMS = {
     const e = {...clone(byId("estimates", id) || {status:"open"}), id:id || undefined, customerId:val(f, "customerId"), num:numv, date:val(f, "date"), terms:val(f, "terms"), due:val(f, "due"), po:val(f, "po"), neededBy:val(f, "neededBy"), taxRate:num(f, "taxRate"), memo:val(f, "memo"), privNote:(f.elements.privNote ? f.elements.privNote.value.trim() : ""), lines};
     e.billTo = await readBillTo(f, e.customerId); if (!e.billTo) delete e.billTo;
     { const o = oosOf(byId("customers", e.customerId)); if (o) { e.oos = o; e.taxRate = 0; } else delete e.oos; }
-    const nid = await put("estimates", e); await rememberTaxRate(e.customerId, e.taxRate);
+    const nid = await put("estimates", e); await rememberTaxRate(e.customerId, e.taxRate, e.date);
     const n = +String(numv).replace(/\D/g, ""); if (!id && n >= +(S.company.nextEstimate || 0)) await saveCompany({nextEstimate:n + 1});
     toast(id ? "Estimate saved" : "Estimate #" + numv + " created"); go("estimate/" + nid); },
   async bill(f){ const id = f.dataset.id, lines = readLines(f);
@@ -6487,7 +6489,7 @@ document.addEventListener("change", async e => {
   if (act === "custSort") { UI.filter.csort = t.value; render(); return; }
   if (act === "invYear") { UI.filter.invy = t.value; render(); return; }
   if (act === "invCustomer" && t.value === "__newcust") { t.value = ""; openInlineCustomer(f); return; }
-  if (act === "invCustomer") { renderPriceRef(f); renderBillTo(f); const c = byId("customers", t.value); if (c) { f.elements.terms.value = c.terms || "Net 30"; f.elements.due.value = addDays(f.elements.date.value, termDays(f.elements.terms.value)); f.elements.taxRate.value = custTax(c); oosNote(f); recalc(f); } }
+  if (act === "invCustomer") { renderPriceRef(f); renderBillTo(f); const c = byId("customers", t.value); if (c) { f.elements.terms.value = c.terms || "Net 30"; f.elements.due.value = addDays(f.elements.date.value, termDays(f.elements.terms.value)); f.elements.taxRate.value = custTax(c, f.elements.date.value || todayISO()); oosNote(f); recalc(f); } }
   if (act === "cardPick") { const o = t.selectedOptions[0], lbl = f.querySelector("[data-owed-lbl]"); if (lbl) lbl.textContent = money(+o.dataset.owed || 0); return; }
   if (act === "btPick") { const box = t.closest("[data-billto]"), p = t.value === "__new" ? {name:"", email:""} : (box._people || [])[+t.value] || {}; f.elements.btContact.value = p.name || ""; f.elements.btEmail.value = p.email || ""; btSummary(f); if (t.value === "__new") f.elements.btContact.focus(); return; }
   if (act === "payCustomer") fillApply(null);
@@ -7757,8 +7759,8 @@ ACT.pqCopyText = el => { const f = el.closest("form"), n = +f.elements.step.valu
 function txCtx(f){ const c = byId("customers", f.elements.customerId ? f.elements.customerId.value : ""), rate = +(f.elements.taxRate ? f.elements.taxRate.value : 0) || 0;
   const ticked = [...f.querySelectorAll(".line.inv")].filter(r => { const cb = r.querySelector("[name=taxable]"), q = +(r.querySelector("[name=qty]")?.value || 0), rt = +(r.querySelector("[name=rate]")?.value || 0), pc = r.querySelector("[name=pct]"); return cb && cb.checked && (pc ? pc.value !== "" : q * rt !== 0 || r.querySelector("[name=itemId]")?.value || r.querySelector("[name=desc]")?.value.trim()); });
   return {c, rate, ticked, oos:oosOf(c)}; }
-const txDefault = c => hasOwnRate(c) && +c.taxRate > 0 ? +c.taxRate : coRate();
-function txApply(f){ const {c} = txCtx(f), r = txDefault(c); f.elements.taxRate.value = r; recalc(f); return r; }
+const txDefault = (c, d) => custTax(c, d) || coRate(d);
+function txApply(f){ const {c} = txCtx(f), r = txDefault(c, f.elements.date ? f.elements.date.value : ""); f.elements.taxRate.value = r; recalc(f); return r; }
 function txWarn(f){ if (!f || !f.elements || !f.elements.taxRate || !f.querySelector(".lines[data-kind=inv]")) return; const box = f.querySelector(".totals"); if (!box) return;
   let w = f.querySelector("[data-taxwarn]"); const {c, rate, ticked, oos} = txCtx(f); let html = "";
   if (ticked.length && !(rate > 0) && !oos) html = `⚠️ <b>${ticked.length} line${ticked.length === 1 ? " is" : "s are"} marked Taxable but the tax rate is 0%, so no tax is being charged.</b> <span style="display:inline-flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn small primary" data-act="txFix">Charge ${txDefault(c)}% tax</button><button type="button" class="btn small" data-act="txUntick">Not taxable: untick them</button></span>`;
@@ -8011,11 +8013,11 @@ const DIN_ACTIONS = {
       return {run:async () => { const id = await dPut("vendors", {terms:"Net 30", ...o}); return `Added vendor ${byId("vendors", id).name}`; }}; }},
   "vendor.edit":{doc:"Change a supplier.", ex:{match:"Example Supplier", phone:"800-555-0100"}, fields:() => "match + any of " + DIN_FIELDS.vendors.join(", "),
     plan(d){ const v = editTarget("vendors", d), o = dinRefs(dinPick("vendors", d)); return {run:async () => { await dPut("vendors", {...clone(v), ...o}); return `${v.name}: ${Object.keys(o).join(", ") || "no change"} updated`; }}; }},
-  "invoice.create":{doc:"Create an invoice. Prices, tax (7.5% unless the customer is exempt/out of state), terms and the next invoice number fill in like the app.", ex:{customerId:"Example Youth Soccer", date:"2026-12-16", lines:[{itemId:"RA68", qty:12}, {desc:"Engraving setup", qty:1, rate:0, taxable:false}], neededBy:"2027-01-10", privNote:"Names in the email from Jane"}, fields:() => DIN_FIELDS.invoices.join(", ") + ". lines: [{itemId or desc, qty, rate, taxable}]",
+  "invoice.create":{doc:"Create an invoice. Prices, tax (the Lakewood rate for the invoice date, e.g. 8.58% from Jan 1, 2027, unless the customer is exempt or out of state), terms and the next invoice number fill in like the app.", ex:{customerId:"Example Youth Soccer", date:"2026-12-16", lines:[{itemId:"RA68", qty:12}, {desc:"Engraving setup", qty:1, rate:0, taxable:false}], neededBy:"2027-01-10", privNote:"Names in the email from Jane"}, fields:() => DIN_FIELDS.invoices.join(", ") + ". lines: [{itemId or desc, qty, rate, taxable}]",
     plan(d, ctx){ const o = dinRefs(dinPick("invoices", d)); if (!o.customerId) throw new DinErr("customerId is required."); const c = byId("customers", o.customerId), date = o.date || ctx.date || todayISO();
-      const oos = oosOf(c), taxRate = oos ? 0 : ("taxRate" in o ? +o.taxRate : custTax(c)), lines = dinSalesLines(o.lines, taxRate), num = o.num ? String(o.num) : nextInvNum();
+      const oos = oosOf(c), taxRate = oos ? 0 : ("taxRate" in o ? +o.taxRate : custTax(c, date)), lines = dinSalesLines(o.lines, taxRate), num = o.num ? String(o.num) : nextInvNum();
       if (S.invoices.some(i => String(i.num) === num)) throw new DinErr(`Invoice #${num} already exists.`); const terms = o.terms || c.terms || "Net 30";
-      return {dates:[date], sales:true, run:async () => { const inv = {memo:S.company.defaultMemo ?? "Thank you for your business!", jobStatus:"new", ...o, customerId:c.id, num, date, terms, due:o.due || addDays(date, termDays(terms)), taxRate, lines, taxParts:Math.abs(taxRate - partsRate(S.company.taxParts)) < 0.0005 ? clone(S.company.taxParts || []) : [], ...(oos ? {oos} : {}), createdBy:"Duet"};
+      return {dates:[date], sales:true, run:async () => { const inv = {memo:S.company.defaultMemo ?? "Thank you for your business!", jobStatus:"new", ...o, customerId:c.id, num, date, terms, due:o.due || addDays(date, termDays(terms)), taxRate, lines, taxParts:partsFor(taxRate, date), ...(oos ? {oos} : {}), createdBy:"Duet"};
         const id = await dPut("invoices", inv); const n = parseInt(num.replace(/\D/g, ""), 10); if (n >= +(S.company.nextInvoice || 0)) await saveCompany({nextInvoice:n + 1});
         return `Invoice #${num} for ${c.name}: ${money(invTotals(byId("invoices", id)).total)}`; }}; }},
   "invoice.edit":{doc:"Change an invoice. Sending lines replaces all lines.", ex:{match:"1012", neededBy:"2027-01-12", lines:[{itemId:"RA68", qty:14}]}, fields:() => "match (number or App ID) + any of " + DIN_FIELDS.invoices.join(", "),
@@ -8025,7 +8027,7 @@ const DIN_ACTIONS = {
       return {dates:[inv.date, nx.date], sales:true, run:async () => { const b = invTotals(inv).total; await dPut("invoices", nx); return `Invoice #${nx.num}: ${Object.keys(o).join(", ")} updated · total ${money(b)} -> ${money(invTotals(nx).total)}`; }}; }},
   "estimate.create":{doc:"Create an estimate.", ex:{customerId:"Example Youth Soccer", lines:[{itemId:"RA68", qty:12}], neededBy:"2027-01-10"}, fields:() => DIN_FIELDS.estimates.join(", ") + ". lines like invoice.create",
     plan(d, ctx){ const o = dinRefs(dinPick("estimates", d)); if (!o.customerId) throw new DinErr("customerId is required."); const c = byId("customers", o.customerId), date = o.date || ctx.date || todayISO();
-      const oos = oosOf(c), taxRate = oos ? 0 : ("taxRate" in o ? +o.taxRate : custTax(c)), lines = dinSalesLines(o.lines, taxRate), num = o.num ? String(o.num) : nextEstNum();
+      const oos = oosOf(c), taxRate = oos ? 0 : ("taxRate" in o ? +o.taxRate : custTax(c, date)), lines = dinSalesLines(o.lines, taxRate), num = o.num ? String(o.num) : nextEstNum();
       if (S.estimates.some(e => String(e.num) === num)) throw new DinErr(`Estimate ${num} already exists.`);
       return {run:async () => { const id = await dPut("estimates", {status:"open", memo:S.company.defaultMemo ?? "Thank you for your business!", terms:c.terms || "Net 30", ...o, customerId:c.id, num, date, due:o.due || addDays(date, 30), taxRate, lines, ...(oos ? {oos} : {}), createdBy:"Duet"});
         const n = +num.replace(/\D/g, ""); if (n >= +(S.company.nextEstimate || 0)) await saveCompany({nextEstimate:n + 1}); return `Estimate ${num} for ${c.name}: ${money(invTotals(byId("estimates", id)).total)}`; }}; }},
@@ -8192,6 +8194,57 @@ function lowStockHTML(){ const low = S.items.filter(isLow).sort((a, b) => (onHan
   return `<section class="panel low-card" style="margin-bottom:18px"><div class="panel-head"><h2>📦 Low stock (${low.length})</h2><a class="btn small" href="#/inventory/reorder">Reorder list</a></div><div class="list">${low.slice(0, 8).map(it => `<div class="item click" data-href="#/item/${it.id}"><div style="min-width:0"><div class="t">${esc(it.name)}</div><div class="s">${it.sku ? esc(it.sku) + " · " : ""}reorder at ${esc(it.reorder)}${it.vendorId ? " · " + esc(vendName(it.vendorId)) : ""}</div></div><div class="r num ${onHand(it) <= 0 ? "neg" : ""}"><b>${onHand(it)}</b> on hand</div></div>`).join("")}${low.length > 8 ? `<p class="small muted" style="margin:6px 0 0">+${low.length - 8} more on the reorder list</p>` : ""}</div></section>`; }
 { const _h = VIEWS.home; VIEWS.home = function(){ const html = _h.apply(this, arguments); const add = dinNoticeHTML() + lowStockHTML(); if (!add) return html; const i = html.indexOf('<section class="panel bpanel"'); return i >= 0 ? html.slice(0, i) + add + html.slice(i) : add + html; }; }
 { const _ht = homeExtraTodos; homeExtraTodos = T => { _ht(T); const w = S.duetlog.filter(l => l.status === "waiting").length; if (w) T({k:"duetwait", t:`🤖 ${w} change${w === 1 ? "" : "s"} from Duet need${w === 1 ? "s" : ""} your OK`, s:"Deletes, voids, emails or closed periods", href:"#/duet"}); }; }
+
+/* ======================= Sales tax by date: each invoice uses the rate in effect on its date ======================= */
+/* S.company.taxSchedule = [{from:"YYYY-MM-DD", parts:[{name, rate, agency}], note}], oldest first. S.company.taxParts/taxRate always mirror today's entry. */
+const TAX_2027_ADD = [{name:"West Metro Fire Protection District", rate:0.75, agency:"dor"}, {name:"Front Range Passenger Rail District", rate:0.33, agency:"dor"}];
+function taxSched(){ return (S.company.taxSchedule || []).slice().sort((a, b) => a.from < b.from ? -1 : 1); }
+function taxPartsOn(d){ d = d || todayISO(); const L = taxSched().filter(x => x.from <= d); return L.length ? L[L.length - 1].parts : (S.company.taxParts || DEFAULT_TAX_PARTS); }
+const partsFor = (rate, date) => { const p = taxPartsOn(date); return +rate && Math.abs(+rate - partsRate(p)) < 0.0005 ? clone(p) : []; };
+const isStdRate = r => +r > 0 && (Math.abs(+r - 7.5) < 0.0005 || taxSched().some(x => Math.abs(partsRate(x.parts) - +r) < 0.0005) || Math.abs(partsRate(S.company.taxParts || []) - +r) < 0.0005);
+coRate = function(d){ const r = partsRate(taxPartsOn(d)); return r > 0 ? r : 7.5; };
+custTax = function(c, d){ if (!c) return coRate(d); if (c.outOfState) return 0; if (c.taxable === false && String(c.exemptNo || "").trim()) return 0; return hasOwnRate(c) && +c.taxRate > 0 && !isStdRate(c.taxRate) ? +c.taxRate : coRate(d); };
+rememberTaxRate = async function(customerId, rate, date){ const c = byId("customers", customerId); if (!c || isNaN(rate) || Math.abs(custTax(c, date) - rate) < 0.0005) return; if (c.outOfState) return;
+  const upd = {...clone(c)}; if (rate === 0) { upd.taxable = false; } else { upd.taxable = true; upd.taxRate = isStdRate(rate) ? "" : rate; }
+  if (rate !== 0 && isStdRate(rate)) return;   /* an old/new Lakewood rate is never saved as a customer's own rate */
+  await put("customers", upd); toast(rate === 0 ? `${c.name} saved as tax exempt` : `Saved ${rate}% as ${c.name}'s sales tax rate`); };
+/* one-time setup: Lakewood (80215) from Jan 1, 2027 adds West Metro Fire 0.75% + Front Range Passenger Rail 0.33% (both collected by the state) */
+async function taxSchedInit(){ if (S.company.taxSched2027) return; const cur = clone(S.company.taxParts && S.company.taxParts.length ? S.company.taxParts : DEFAULT_TAX_PARTS);
+  const sch = S.company.taxSchedule && S.company.taxSchedule.length ? clone(S.company.taxSchedule) : [{from:"2000-01-01", parts:cur, note:"Lakewood 7.5%"}];
+  if (!sch.some(x => x.from === "2027-01-01")) { const base = clone(taxPartsOn.call(null, "2026-12-31") || cur).filter(p => !TAX_2027_ADD.some(a => a.name === p.name)); sch.push({from:"2027-01-01", parts:[...base, ...clone(TAX_2027_ADD)], note:"Lakewood 2027: + West Metro Fire 0.75% + Front Range Passenger Rail 0.33%"}); }
+  await saveCompany({taxSchedule:sch, taxSched2027:true}); await taxRoll(); }
+async function taxRoll(){ const p = taxPartsOn(todayISO()); if (Math.abs(partsRate(p) - partsRate(S.company.taxParts || [])) > 0.0005 || JSON.stringify(p) !== JSON.stringify(S.company.taxParts)) await saveCompany({taxParts:clone(p), taxRate:partsRate(p)}); }
+/* invoice & estimate forms: keep the rate in step with the form's date */
+function taxDateSync(f, quiet){ if (!f || !f.elements || !f.elements.taxRate || !f.elements.date || !f.querySelector(".lines[data-kind=inv]")) return; const c = byId("customers", f.elements.customerId ? f.elements.customerId.value : "");
+  if (oosOf(c)) return; const cur = +f.elements.taxRate.value || 0, want = custTax(c, f.elements.date.value || todayISO());
+  if (cur > 0 && isStdRate(cur) && want > 0 && Math.abs(cur - want) > 0.0005) { f.elements.taxRate.value = want; recalc(f); if (!quiet) toast(`Sales tax set to ${want}% for ${fmtDate(f.elements.date.value)}`); }
+  let n = f.querySelector("[data-taxdate]"); const d = f.elements.date.value || todayISO(), show = d >= "2027-01-01" && Math.abs((+f.elements.taxRate.value || 0) - coRate(d)) < 0.0005 && taxSched().some(x => x.from === "2027-01-01");
+  if (show && !n) { n = document.createElement("p"); n.className = "small muted"; n.dataset.taxdate = ""; n.style.margin = "6px 0 0"; const box = f.querySelector(".totals"); if (box) box.insertAdjacentElement("afterend", n); }
+  if (n) n.textContent = show ? `${coRate(d)}% = ${taxPartsOn(d).map(p => p.name.replace(/ \(.*\)$/, "") + " " + p.rate + "%").join(" + ")} (new for 2027)` : ""; }
+document.addEventListener("change", e => { const t = e.target, f = t.form; if (!f || !(f.dataset.form === "invoice" || f.dataset.form === "estimate")) return;
+  if (t.name === "date") taxDateSync(f);
+  if (t.name === "customerId") setTimeout(() => { const c = byId("customers", t.value); if (c && !oosOf(c)) { f.elements.taxRate.value = custTax(c, f.elements.date.value || todayISO()); recalc(f); } taxDateSync(f, true); }, 0); });
+{ const _if = invoiceForm; invoiceForm = function(){ const r = _if.apply(this, arguments); try { taxDateSync($("#sheetBody form"), false); } catch(e) {} return r; }; }
+for (const k of ["invoice", "estimate"]) { const o = FORMS[k]; FORMS[k] = async f => { try { taxDateSync(f, true); } catch(e) {} return o(f); }; }
+/* Settings: rate changes */
+function taxSchedHTML(){ const L = taxSched(), t = todayISO(); if (!L.length) return "";
+  return `<div class="tax-sched"><h3 style="margin:18px 0 4px">Rate changes by date</h3><p class="small muted" style="margin:0 0 6px">Each invoice uses the rate in effect on its invoice date. The rates above are today's.</p><div class="list">${L.map((x, i) => { const nx = L[i + 1], cur = x.from <= t && (!nx || nx.from > t);
+    return `<div class="item"><div style="min-width:0"><div class="t">${x.from <= "2000-12-31" ? "Before " + fmtDate(nx ? nx.from : t) : (nx ? fmtDate(x.from) + " – " + fmtDate(addDays(nx.from, -1)) : "From " + fmtDate(x.from))}: <b>${partsRate(x.parts)}%</b> ${cur ? '<span class="badge good">now</span>' : x.from > t ? '<span class="badge warn">upcoming</span>' : ""}</div><div class="s">${x.parts.map(p => esc(p.name.replace(/ \(.*\)$/, "")) + " " + p.rate + "%").join(" · ")}</div></div><div class="r"><button type="button" class="btn small" data-act="taxSchedEdit" data-i="${esc(x.from)}">Edit</button></div></div>`; }).join("")}</div>
+   <button type="button" class="btn small" data-act="taxSchedEdit" data-i="" style="margin-top:8px">+ Add a rate change</button></div>`; }
+ACT.taxSchedEdit = el => { const from = el.dataset.i, x = taxSched().find(y => y.from === from) || {from:"", parts:clone(taxPartsOn(todayISO()))};
+  openSheet(from ? "Rate from " + fmtDate(from) : "Add a rate change", `<form data-form="taxSched" data-from="${esc(from)}"><div class="fields"><label class="f">Starts on<input type="date" name="from" value="${esc(x.from > "2000-12-31" ? x.from : "")}" ${x.from && x.from <= "2000-12-31" ? "disabled" : "required"}></label></div>
+   <p class="small muted">State-collected parts (filed on the Colorado DR 0100) use "dor". Lakewood's own city tax uses "lakewood".</p>${linesBlock("tax", x.parts)}<div class="totals"></div>
+   <div class="formfoot">${from && from > "2000-12-31" ? `<button type="button" class="btn danger" data-act="taxSchedDel" data-i="${esc(from)}">Remove</button>` : ""}<button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary">Save</button></div></form>`); };
+FORMS.taxSched = async f => { const parts = readLines(f).filter(p => p.name || p.rate); if (!parts.length || parts.some(p => !p.name)) { formErr(f, "Give each tax a name and rate."); return "keep"; }
+  const old = f.dataset.from, from = old && old <= "2000-12-31" ? old : val(f, "from"); if (!from) { formErr(f, "Pick the start date."); return "keep"; }
+  const sch = taxSched().filter(x => x.from !== old && x.from !== from); sch.push({from, parts}); await saveCompany({taxSchedule:sch}); await taxRoll(); toast(`${partsRate(parts)}% from ${from <= "2000-12-31" ? "the start" : fmtDate(from)}`); render(); };
+ACT.taxSchedDel = el => confirmBox("Remove this rate change?", "Remove", async () => { await saveCompany({taxSchedule:taxSched().filter(x => x.from !== el.dataset.i)}); await taxRoll(); closeSheet(); render(); });
+/* editing today's rates in Settings updates today's entry */
+{ const o = FORMS.company; FORMS.company = async f => { const r = await o(f); try { const t = todayISO(), L = taxSched(), cur = L.filter(x => x.from <= t).pop(); if (cur) { cur.parts = clone(S.company.taxParts || []); await saveCompany({taxSchedule:L}); } } catch(e) {} return r; }; }
+/* Home: 2027 invoices still at an old rate */
+{ const _ht = homeExtraTodos; homeExtraTodos = T => { _ht(T); try { const bad = S.invoices.filter(i => !i.voided && !i.oos && i.date >= "2027-01-01" && +i.taxRate > 0 && isStdRate(i.taxRate) && Math.abs(+i.taxRate - coRate(i.date)) > 0.0005);
+  if (bad.length) T({k:"tax27:" + bad.length, t:`${bad.length} invoice${bad.length === 1 ? "" : "s"} dated 2027 still charge${bad.length === 1 ? "s" : ""} ${bad[0].taxRate}% tax`, s:`2027 Lakewood rate is ${coRate("2027-01-01")}%. Open ${bad.slice(0, 3).map(i => "#" + i.num).join(", ")} and press Edit, then Save.`, href:"#/invoice/" + bad[0].id}); } catch(e) {} }; }
+{ const _h = VIEWS.home; VIEWS.home = function(){ try { if (!S.company.taxSched2027) taxSchedInit().then(() => scheduleRender()).catch(() => {}); else { const p = taxPartsOn(todayISO()); if (Math.abs(partsRate(p) - partsRate(S.company.taxParts || [])) > 0.0005) taxRoll().then(() => scheduleRender()).catch(() => {}); } } catch(e) {} return _h.apply(this, arguments); }; }
 
 render();
 start();

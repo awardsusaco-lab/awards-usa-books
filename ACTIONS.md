@@ -166,7 +166,7 @@ Example Details:
 
 ### `invoice.create`
 
-Create an invoice. Prices, tax (7.5% unless the customer is exempt/out of state), terms and the next invoice number fill in like the app.
+Create an invoice. Prices, tax (the Lakewood rate for the invoice date, e.g. 8.58% from Jan 1, 2027, unless the customer is exempt or out of state), terms and the next invoice number fill in like the app.
 
 - **Applies:** Right away (waits if the date is in a closed/filed period)
 - **Details fields:** customerId, num, date, terms, due, po, neededBy, jobStatus, taxRate, memo, privNote, lines, payLink. lines: [{itemId or desc, qty, rate, taxable}]
