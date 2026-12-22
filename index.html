@@ -801,6 +801,7 @@ tr.sqsel td:first-child{width:34px}tr.sqsel.on{background:color-mix(in srgb,var(
 /* Duet inbox */
 .din-list{margin:0;padding-left:18px}.din-list li{margin:3px 0;font-size:14px}.din-list li.warn{color:var(--warn, #8a5a00)}.din-list li.neg{color:var(--bad, #b3261e)}
 .din-json{font-size:12px;background:var(--surface-2, #f3f4f6);padding:8px 10px;border-radius:8px;overflow:auto;max-height:220px;margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+@media print{ @page{size:letter portrait;margin:0.5in} .doc{max-width:none!important;width:100%!important} .doc table{width:100%!important} .topbar,.tabbar,.bottombar,header.app-top,nav{display:none!important} }
 @media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
 @media (max-width:860px) and (prefers-reduced-motion:reduce){
   .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
@@ -1039,7 +1040,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "294561e5c3";
+const APP_BUILD = "263007ef48";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -8244,7 +8245,53 @@ ACT.taxSchedDel = el => confirmBox("Remove this rate change?", "Remove", async (
 /* Home: 2027 invoices still at an old rate */
 { const _ht = homeExtraTodos; homeExtraTodos = T => { _ht(T); try { const bad = S.invoices.filter(i => !i.voided && !i.oos && i.date >= "2027-01-01" && +i.taxRate > 0 && isStdRate(i.taxRate) && Math.abs(+i.taxRate - coRate(i.date)) > 0.0005);
   if (bad.length) T({k:"tax27:" + bad.length, t:`${bad.length} invoice${bad.length === 1 ? "" : "s"} dated 2027 still charge${bad.length === 1 ? "s" : ""} ${bad[0].taxRate}% tax`, s:`2027 Lakewood rate is ${coRate("2027-01-01")}%. Open ${bad.slice(0, 3).map(i => "#" + i.num).join(", ")} and press Edit, then Save.`, href:"#/invoice/" + bad[0].id}); } catch(e) {} }; }
-{ const _h = VIEWS.home; VIEWS.home = function(){ try { if (!S.company.taxSched2027) taxSchedInit().then(() => scheduleRender()).catch(() => {}); else { const p = taxPartsOn(todayISO()); if (Math.abs(partsRate(p) - partsRate(S.company.taxParts || [])) > 0.0005) taxRoll().then(() => scheduleRender()).catch(() => {}); } } catch(e) {} return _h.apply(this, arguments); }; }
+{ const _h = VIEWS.home; VIEWS.home = function(){ try { if (!AUB_READY || !S.accounts.length) {} else if (!S.company.taxSched2027) taxSchedInit().then(() => scheduleRender()).catch(() => {}); else { const p = taxPartsOn(todayISO()); if (Math.abs(partsRate(p) - partsRate(S.company.taxParts || [])) > 0.0005) taxRoll().then(() => scheduleRender()).catch(() => {}); } } catch(e) {} return _h.apply(this, arguments); }; }
+
+/* ======================= Startup guard: never save before the books have loaded ======================= */
+/* (Dec 22 fix) The 1221a tax code ran on the first screen, before saved data loaded, and saved blank default settings. */
+let AUB_READY = false, AUB_PEND = false;
+{ const _lsr = localSaveRaw; localSaveRaw = function(){ if (!AUB_READY) { AUB_PEND = true; return; } return _lsr.apply(this, arguments); }; }
+{ const _sc = saveCompany; saveCompany = async function(patch){ if (!AUB_READY && mode !== "local") return; return _sc.apply(this, arguments); }; }
+{ const _st = start; start = async function(){ try { await _st.apply(this, arguments); } finally { AUB_READY = true; } if (AUB_PEND && mode === "local") { AUB_PEND = false; try { localSaveRaw(); } catch(e) {} } scheduleRender(); }; }
+/* ======================= Restore just the settings from a backup file ======================= */
+const SET_SKIP = new Set(["updatedAt", "taxParts", "taxRate", "taxSchedule", "taxSched2027", "calSync", "calLast", "recIds", "duetInbox", "inboxChecked", "repliesChecked", "retEdits", "settingsRestored", "settingsFixDismissed"]);
+const SET_LABEL = {name:"Business name", phone:"Phone", email:"Email", address:"Address", mailingAddress:"Mailing address", billingAddress:"Billing address", tagline:"Tagline", footer:"Invoice footer", defaultMemo:"Default invoice note", invoiceDigits:"Invoice number digits", nextInvoice:"Next invoice number", nextEstimate:"Next estimate number", docLook:"Invoice look (colors, layout, logo)", showLogo:"Show logo", showStreet:"Show street address", ownerName:"Owner name", reviewLink:"Review link", accountantEmail:"Accountant email", salesTaxFreq:"Sales tax filing", taxStart:"Track tax deadlines from", autoCal:"Calendar sync", useMileage:"Mileage", payLinks:"Payment links", ein:"EIN", accountNo:"Tax account no."};
+const setFmt = v => v === undefined || v === null || v === "" ? "(blank)" : typeof v === "object" ? (Array.isArray(v) ? v.length + " items" : "saved settings") : String(v).replace(/\n/g, " · ").slice(0, 60);
+const setIsDefault = (k, v) => v === undefined || v === null || v === "" || JSON.stringify(v) === JSON.stringify(COMPANY_DEFAULTS[k]);
+function settingsLookReset(){ const c = S.company; return AUB_READY && S.invoices.length > 0 && !c.settingsRestored && !c.settingsFixDismissed && !String(c.phone || "").trim() && (c.address || "") === (COMPANY_DEFAULTS.address || "") && !+c.invoiceDigits; }
+function setRestoreForm(){ openSheet("Restore settings from a backup", `<form data-form="setRestore"><p style="margin-top:0">Pick an <b>Awards USA backup .json</b> file (for example <b>awards-usa-books-backup-2026-09-24.json</b> in your Downloads). Only your <b>business settings</b> come back: name, phone, address, tagline, invoice numbering, footer and invoice look. Your customers, invoices and other records are <b>not touched</b>.</p>
+  <label class="f">Backup file<input type="file" accept=".json,application/json" data-setfile></label><div id="setDiff"></div><p class="err"></p>
+  <div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Cancel</button><button class="btn primary" type="submit" disabled data-setgo>Restore checked settings</button></div></form>`); }
+let SETB = null;
+document.addEventListener("change", async e => { const t = e.target; if (!t.dataset || t.dataset.setfile === undefined || !t.files[0]) return; const box = $("#setDiff"), go = $("[data-setgo]");
+  try { const j = JSON.parse(await t.files[0].text()), b = j.company || (j.data && j.data.company); if (!b) throw 0; SETB = b;
+    const rows = Object.keys(b).filter(k => !SET_SKIP.has(k) && !setIsDefault(k, b[k]) && JSON.stringify(b[k]) !== JSON.stringify(S.company[k]));
+    if (!rows.length) { box.innerHTML = `<p class="notice">Nothing to bring back. Your settings already match this backup.</p>`; go.disabled = true; return; }
+    box.innerHTML = `<p class="small muted" style="margin:12px 0 4px">Checked rows are blank or reset now. Unchecked rows are ones you've changed since the backup.</p><div class="list">${rows.sort((a, b2) => (SET_LABEL[a] ? 0 : 1) - (SET_LABEL[b2] ? 0 : 1)).map(k => { const cur = S.company[k], on = setIsDefault(k, cur) || (k === "nextInvoice" || k === "nextEstimate");
+      return `<label class="item" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-setk="${esc(k)}" ${on ? "checked" : ""} style="width:20px;height:20px;margin-top:2px"><div style="min-width:0"><div class="t">${esc(SET_LABEL[k] || k)}</div><div class="s">Now: ${esc(setFmt(cur))} → Backup: <b>${esc(setFmt(b[k]))}</b></div></div></label>`; }).join("")}</div>`; go.disabled = false; }
+  catch(x) { SETB = null; box.innerHTML = `<p class="neg">That file isn't an Awards USA backup.</p>`; go.disabled = true; } });
+FORMS.setRestore = async f => { if (!SETB) return "keep"; const patch = {};
+  f.querySelectorAll("[data-setk]:checked").forEach(cb => { const k = cb.dataset.setk; patch[k] = clone(SETB[k]); });
+  if ("nextInvoice" in patch) patch.nextInvoice = Math.max(+patch.nextInvoice || 0, +S.company.nextInvoice || 0);
+  if ("nextEstimate" in patch) patch.nextEstimate = Math.max(+patch.nextEstimate || 0, +S.company.nextEstimate || 0);
+  if (!Object.keys(patch).length) { formErr(f, "Tick at least one setting."); return "keep"; }
+  await saveCompany({...patch, settingsRestored:new Date().toISOString()}); SETB = null; toast(`${Object.keys(patch).length} setting${Object.keys(patch).length === 1 ? "" : "s"} restored`); render(); };
+ACT.setRestore = () => setRestoreForm();
+ACT.setFixDismiss = () => saveCompany({settingsFixDismissed:true}).then(render);
+{ const _h = VIEWS.home; VIEWS.home = function(){ const html = _h.apply(this, arguments); if (!settingsLookReset()) return html;
+  const n = `<section class="panel" style="margin-bottom:18px;border:2px solid var(--warn, #c98a00)"><div class="panel-head"><h2>⚠️ Your business settings were reset</h2><button class="linkbtn small" data-act="setFixDismiss">They're fine</button></div><p style="margin:0 0 10px">A bug in the Dec 21 update put your phone, address, invoice numbering and invoice look back to the starting defaults. Your customers, invoices and other records are fine. Restore the settings from a backup file in one step:</p><div class="actions"><button class="btn primary" data-act="setRestore">Restore settings from a backup</button></div></section>`;
+  const i = html.indexOf('<section'); return i >= 0 ? html.slice(0, i) + n + html.slice(i) : n + html; }; }
+/* ======================= Print = the same PDF you email (letter size, no cut-off columns) ======================= */
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+ACT.printDoc = el => { const kind = el.dataset.kind || "invoice", doc = byId(kind === "estimate" ? "estimates" : "invoices", el.dataset.id); if (!doc) return toast("Couldn't find that document.");
+  let bytes; try { bytes = docPDF(doc, kind); } catch(e) { return printSheet(doc, kind); }
+  const url = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"}));
+  if (isIOS()) { const w = window.open(url, "_blank"); if (!w) printSheet(doc, kind); else toast("Tap Share, then Print"); setTimeout(() => URL.revokeObjectURL(url), 120000); return; }
+  document.querySelectorAll("iframe[data-printpdf]").forEach(x => x.remove());
+  const fr = document.createElement("iframe"); fr.dataset.printpdf = ""; fr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0"; fr.src = url;
+  fr.onload = () => setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e) { const w = window.open(url, "_blank"); if (!w) printSheet(doc, kind); } setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000); }, 300);
+  document.body.appendChild(fr); toast("Opening the print window…"); };
+/* the app's own print styles: if the page itself is printed (Ctrl+P), use the full-width desktop layout */
 
 render();
 start();
