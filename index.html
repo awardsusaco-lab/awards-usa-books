@@ -988,7 +988,7 @@ const BK = { FOLDER:"Awards USA Backups", KEEP:4, busy:false, t:null,
     if (!force && this.get("aub-bkday") === day && this.get("aub-bkpend") !== "1") return true;
     if (!this.get("aub-bkfirst")) this.set("aub-bkfirst", String(Date.now()));
     this.busy = true;
-    try { clearTimeout(this.t); this.set("aub-bkpend", ""); const fid = await this.folder(), now = new Date(), name = `Awards USA backup ${day} ${now.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit", second:"2-digit"}).replace(/:/g, "-")}.json`;
+    try { clearTimeout(this.t); this.set("aub-bkpend", ""); const fid = await this.folder(), now = new Date(), name = `Awards USA backup ${day} ${now.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit", second:"2-digit"}).replace(/:/g, "-")}${this.tag ? " (" + this.tag + ")" : ""}.json`;
       const body = JSON.stringify({...GSync.snapshot(), app:"awards-usa-books", exported:new Date().toISOString()});
       const files = []; let tok = "";
       do { const j = await (await gfetch("https://www.googleapis.com/drive/v3/files?" + new URLSearchParams({q:`'${fid}' in parents and trashed=false`, fields:"nextPageToken,files(id,name,createdTime)", pageSize:"500", ...(tok ? {pageToken:tok} : {})}))).json(); (j.files || []).forEach(f => files.push(f)); tok = j.nextPageToken || ""; } while (tok);
@@ -999,7 +999,12 @@ const BK = { FOLDER:"Awards USA Backups", KEEP:4, busy:false, t:null,
       this.set("aub-bkday", day); this.set("aub-bklast", String(Date.now())); this.set("aub-bkneed", "");
       // tidy: keep only the newest 4 backups
       const olds = files.filter(f => f.name !== name && /^Awards USA backup /.test(f.name || "")).sort((a, b) => (a.createdTime || a.name) < (b.createdTime || b.name) ? 1 : -1);
-      for (const f of olds.slice(this.KEEP - 1)) { try { await gfetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, {method:"DELETE"}); } catch(e) {} }
+      const keep = new Set(olds.slice(0, this.KEEP - 1).map(f => f.id)), seenDay = new Set(), seenMon = new Set(), dayCut = bkDay(Date.now() - 30 * 864e5), monCut = bkDay(Date.now() - 366 * 864e5); let pre = 0;
+      for (const f of olds.slice().reverse()) { const d = ((f.name || "").match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || ""; if (!d) continue;
+        if (/before update/i.test(f.name) && pre < 99) { keep.add(f.id); continue; }
+        if (d >= dayCut && !seenDay.has(d)) { seenDay.add(d); keep.add(f.id); } if (d >= monCut && !seenMon.has(d.slice(0, 7))) { seenMon.add(d.slice(0, 7)); keep.add(f.id); } }
+      const pres = olds.filter(f => /before update/i.test(f.name)); pres.slice(10).forEach(f => keep.delete(f.id));
+      for (const f of olds.filter(f => !keep.has(f.id))) { try { await gfetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, {method:"DELETE"}); } catch(e) {} }
       return true; }
     catch(e) { this.set("aub-bkpend", "1"); if (e && e.code === "forbidden") this.set("aub-bkneed", "1"); return false; }
     finally { this.busy = false; if (this.again) { this.again = false; this.soon(); } GSync.status(); if ($("#main [data-bkpanel]")) render(); } },
@@ -1010,7 +1015,7 @@ function bkPanel(){ if (!GAuth.configured()) return ""; const l = BK.last(), fid
   <p style="margin-top:0">Every time you save an invoice, payment, estimate, expense, customer or anything else, the app saves a full backup of your books to a folder called <b>Awards USA Backups</b> in your Google Drive (about 15 seconds later). You can open it in the Google Drive app. It keeps the <b>newest 4 backups</b>.</p>
   <p style="font-size:1.05em"><b>${l ? "✅ Last backup: " + bkWhen(l) : "⏳ No backup in your Drive folder yet"}</b>${!on ? ` <span class="muted">· Backups are paused until you connect Google.</span>` : ""}</p>
   ${BK.need() ? `<div class="notice">Google needs your OK to make the backup folder. <button class="btn small primary" data-act="bkAllow">Allow backups</button></div>` : ""}
-  <div class="actions"><button class="btn primary" data-act="bkNow">Back up now</button>${fid ? `<a class="btn" href="https://drive.google.com/drive/folders/${esc(fid)}" target="_blank" rel="noopener">Open backup folder</a>` : ""}<button class="btn" data-act="restore">Restore from a backup file</button></div>
+  <div class="actions"><button class="btn primary" data-act="bkNow">Back up now</button>${fid ? `<a class="btn" href="https://drive.google.com/drive/folders/${esc(fid)}" target="_blank" rel="noopener">Open backup folder</a>` : ""}<button class="btn" data-act="restore">Restore from a backup file</button><button class="btn" data-act="coHistory">Settings history</button><button class="btn" data-act="setRestore">Restore settings only</button></div>
   <p class="small muted">To bring a backup back: download one of the files from the folder, tap <b>Restore from a backup file</b>, and pick it. Records that match are replaced and nothing else is removed.</p></section>`; }
 function syncText(){ if (!GAuth.configured()) return "Saved on this device"; if (!GAuth.valid()) return GSync.dirty ? "Changes waiting to sync" : "Saved on this device";
   if (GSync.busy) return "Syncing to Google Drive…"; if (GSync.err) return "Sync problem: " + GSync.err;
@@ -1040,12 +1045,12 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "263007ef48";
+const APP_BUILD = "d310f1ab9a";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
   d.innerHTML = '<span>A new version of the app is ready.</span><button type="button" style="background:#fff;color:#1D3A5E;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer">Update now</button>';
-  d.querySelector("button").onclick = () => { try { if (typeof sheetDraftSave === "function") sheetDraftSave(); } catch(e) {} location.replace(location.pathname + "?v=" + v + location.hash); };
+  d.querySelector("button").onclick = async () => { try { if (typeof sheetDraftSave === "function") sheetDraftSave(); } catch(e) {} const b = d.querySelector("button"); b.disabled = true; b.textContent = "Backing up…"; try { if (typeof aubBeforeUpdate === "function") await aubBeforeUpdate(); } catch(e) {} location.replace(location.pathname + "?v=" + v + location.hash); };
   document.body.appendChild(d); }
 setTimeout(checkAppUpdate, 4000); setInterval(checkAppUpdate, 20 * 60e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkAppUpdate(); });
@@ -1070,7 +1075,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const BULK_CAP = 40;
-const COLS = ["customers","vendors","items","invoices","estimates","payments","bills","billpays","expenses","journals","adjustments","accounts","followups","banktx","bankrules","taxfilings","payruns","campaigns","trips","orders","history","holdings","pos","mail","mailrules","prequals","jobsheets","duetlog"];
+const COLS = ["customers","vendors","items","invoices","estimates","payments","bills","billpays","expenses","journals","adjustments","accounts","followups","banktx","bankrules","taxfilings","payruns","campaigns","trips","orders","history","holdings","pos","mail","mailrules","prequals","jobsheets","duetlog","cohist"];
 const S = {}; COLS.forEach(c => S[c] = []);
 const TAX_AGENCIES = {dor:{name:"Colorado Dept. of Revenue", acct:"a2100"}, lakewood:{name:"City of Lakewood", acct:"a2110"}, other:{name:"Other agency", acct:"a2100"}};
 const DEFAULT_TAX_PARTS = [
@@ -8292,6 +8297,46 @@ ACT.printDoc = el => { const kind = el.dataset.kind || "invoice", doc = byId(kin
   fr.onload = () => setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e) { const w = window.open(url, "_blank"); if (!w) printSheet(doc, kind); } setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000); }, 300);
   document.body.appendChild(fr); toast("Opening the print window…"); };
 /* the app's own print styles: if the page itself is printed (Ctrl+P), use the full-width desktop layout */
+
+/* ======================= Settings protection (Dec 22): history, watchdog, early-write alarm ======================= */
+const CO_KEEP = ["name","phone","email","address","mailingAddress","billingAddress","tagline","footer","defaultMemo","invoiceDigits","nextInvoice","nextEstimate","docLook","showLogo","showStreet","ownerName","payLinks","reviewLink","accountantEmail","salesTaxFreq","taxStart","useMileage","entity","filingStatus"];
+const coPick = c => { const o = {}; CO_KEEP.forEach(k => { if (c && c[k] !== undefined) o[k] = clone(c[k]); }); return o; };
+const coBlank = (k, v) => v === undefined || v === null || v === "" || JSON.stringify(v) === JSON.stringify(COMPANY_DEFAULTS[k]);
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+/* what was lost compared with a known-good copy */
+function coLost(good){ if (!good) return []; const c = S.company, out = [];
+  CO_KEEP.forEach(k => { if (k === "nextInvoice" || k === "nextEstimate") { if (+good[k] > +c[k] + 0) out.push(k); return; } if (!coBlank(k, good[k]) && coBlank(k, c[k])) out.push(k); });
+  return out; }
+/* 1. every real settings save is kept: on this device (last 20) and in the books (last 40, so it's in Drive backups) */
+async function coRecord(reason){ if (!AUB_READY || !S.accounts.length) return; const snap = coPick(S.company), last = (lsGet("aub-cohist") || [])[0];
+  if (last && JSON.stringify(last.co) === JSON.stringify(snap)) return; const e = {at:new Date().toISOString(), reason:reason || "", co:snap};
+  lsSet("aub-cohist", [e, ...(lsGet("aub-cohist") || [])].slice(0, 20)); lsSet("aub-cogood", e);
+  try { await put("cohist", {at:e.at, reason:e.reason, co:snap}); const L = S.cohist.slice().sort((a, b) => a.at < b.at ? 1 : -1); for (const x of L.slice(40)) await remove("cohist", x.id); } catch(x) {} }
+{ const _sc = saveCompany; saveCompany = async function(patch){ if (!AUB_READY) { coEarly("saveCompany " + Object.keys(patch || {}).join(",")); if (mode === "local") return _sc.apply(this, arguments); return; }
+    const lostBefore = coLost(coPick(S.company)); const r = await _sc.apply(this, arguments); try { const keys = Object.keys(patch || {}).filter(k => CO_KEEP.includes(k)); if (keys.length) coRecord(keys.join(", ")); } catch(e) {} void lostBefore; return r; }; }
+/* 2. alarm: anything that tries to save before the books load is blocked and noted (tests check this stays empty) */
+function coEarly(what){ const L = lsGet("aub-earlywrite") || []; L.unshift({at:new Date().toISOString(), what}); lsSet("aub-earlywrite", L.slice(0, 10)); try { console.warn("Blocked early write:", what); } catch(e) {} }
+{ const _p = put; put = async function(col, obj){ if (!AUB_READY && mode === "local" && !S.accounts.length) coEarly("put " + col); return _p.apply(this, arguments); }; }
+/* 3. watchdog: after loading (and after every sync), compare with the last good settings saved on this device */
+function coCheck(){ if (!AUB_READY || !S.accounts.length) return; const last = coHistList()[0];   /* newest save from ANY device (history syncs), so a change made on the laptop isn't flagged on the phone */
+  if (!last) { coRecord("first check"); return; } const lost = coLost(last.co); UI.coLost = lost.length ? {lost, good:last.co, at:last.at} : null; }
+{ const _st = start; start = async function(){ const r = await _st.apply(this, arguments); try { coCheck(); scheduleRender(); } catch(e) {} return r; }; }
+{ const _gr = GSync.run.bind(GSync); GSync.run = async function(){ const r = await _gr.apply(this, arguments); try { coCheck(); if (UI.coLost) scheduleRender(); } catch(e) {} return r; }; }
+ACT.coPutBack = async () => { const x = UI.coLost; if (!x) return; const patch = {}; x.lost.forEach(k => patch[k] = clone(x.good[k]));
+  if ("nextInvoice" in patch) patch.nextInvoice = Math.max(+patch.nextInvoice || 0, +S.company.nextInvoice || 0); UI.coLost = null; await saveCompany(patch); toast(`${x.lost.length} setting${x.lost.length === 1 ? "" : "s"} put back`); render(); };
+ACT.coKeep = async () => { UI.coLost = null; await coRecord("kept the changed settings"); toast("OK, keeping the settings as they are now"); render(); };
+{ const _h = VIEWS.home; VIEWS.home = function(){ const html = _h.apply(this, arguments), x = UI.coLost; if (!x || !x.lost.length) return html;
+  const n = `<section class="panel" style="margin-bottom:18px;border:2px solid var(--warn, #c98a00)"><div class="panel-head"><h2>🛡️ Some settings changed by themselves</h2></div><p style="margin:0 0 6px">These were set on ${fmtDate((x.at || "").slice(0, 10))} and are blank or different now: <b>${x.lost.map(k => SET_LABEL[k] || k).join(", ")}</b>. You didn't change them, so the app stopped to check.</p><div class="actions"><button class="btn primary" data-act="coPutBack">Put them back</button><button class="btn" data-act="coKeep">I changed them, keep as is</button></div></section>`;
+  const i = html.indexOf('<section'); return i >= 0 ? html.slice(0, i) + n + html.slice(i) : n + html; }; }
+/* settings history in Settings */
+function coHistList(){ const a = (S.cohist || []).map(x => ({at:x.at, reason:x.reason, co:x.co})), b = lsGet("aub-cohist") || [], m = new Map(); [...a, ...b].forEach(x => m.set(x.at, x)); return [...m.values()].sort((x, y) => x.at < y.at ? 1 : -1).slice(0, 40); }
+ACT.coHistory = () => { const L = coHistList();
+  openSheet("Settings history", `<p class="small muted" style="margin-top:0">Your business settings each time they were saved. Restoring brings back the business settings only; records are not touched.</p>${L.length ? `<div class="list">${L.map((x, i) => { const diff = CO_KEEP.filter(k => JSON.stringify(x.co[k] ?? null) !== JSON.stringify(S.company[k] ?? null));
+    return `<div class="item"><div style="min-width:0"><div class="t">${new Date(x.at).toLocaleString("en-US", {month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"})}</div><div class="s">${diff.length ? "Different now: " + esc(diff.map(k => SET_LABEL[k] || k).join(", ")) : "Same as now"}</div></div><div class="r">${diff.length ? `<button class="btn small" data-act="coHistRestore" data-at="${esc(x.at)}">Restore</button>` : ""}</div></div>`; }).join("")}</div>` : empty("No saved versions yet.")}<div class="formfoot"><button type="button" class="btn" data-act="closeSheet">Close</button></div>`); };
+ACT.coHistRestore = el => { const x = coHistList().find(y => y.at === el.dataset.at); if (!x) return; confirmBox(`Restore your business settings from ${new Date(x.at).toLocaleString("en-US", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}?`, "Restore", async () => { const patch = clone(x.co); patch.nextInvoice = Math.max(+patch.nextInvoice || 0, +S.company.nextInvoice || 0); patch.nextEstimate = Math.max(+patch.nextEstimate || 0, +S.company.nextEstimate || 0); await saveCompany(patch); closeSheet(); toast("Settings restored"); render(); }); };
+/* 4. a backup right before every app update */
+async function aubBeforeUpdate(){ try { if (!GAuth.valid() || !S.accounts.length) return; BK.tag = "before update"; await Promise.race([BK.run(true), new Promise(r => setTimeout(r, 9000))]); } catch(e) {} finally { BK.tag = ""; } }
 
 render();
 start();
