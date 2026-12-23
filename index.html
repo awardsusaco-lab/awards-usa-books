@@ -802,6 +802,8 @@ tr.sqsel td:first-child{width:34px}tr.sqsel.on{background:color-mix(in srgb,var(
 .din-list{margin:0;padding-left:18px}.din-list li{margin:3px 0;font-size:14px}.din-list li.warn{color:var(--warn, #8a5a00)}.din-list li.neg{color:var(--bad, #b3261e)}
 .din-json{font-size:12px;background:var(--surface-2, #f3f4f6);padding:8px 10px;border-radius:8px;overflow:auto;max-height:220px;margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
 @media print{ @page{size:letter portrait;margin:0.5in} .doc{max-width:none!important;width:100%!important} .doc table{width:100%!important} .topbar,.tabbar,.bottombar,header.app-top,nav{display:none!important} }
+.syncline{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 8px;padding-right:58px}
+@media print{.syncline{display:none}}
 @media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
 @media (max-width:860px) and (prefers-reduced-motion:reduce){
   .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
@@ -922,35 +924,51 @@ const GSync = {
   NAME:"awards-usa-books.json", busy:false, dirty:false, timer:null, last:0, err:"", fileId:"", ver:"",
   init(){ try { this.fileId = localStorage.getItem("aub-file") || ""; this.ver = localStorage.getItem("aub-ver") || ""; this.dirty = localStorage.getItem("aub-dirty") === "1"; this.last = +localStorage.getItem("aub-last") || 0; } catch(e) {} },
   keep(){ try { localStorage.setItem("aub-file", this.fileId); localStorage.setItem("aub-ver", this.ver); localStorage.setItem("aub-dirty", this.dirty ? "1" : ""); localStorage.setItem("aub-last", String(this.last)); } catch(e) {} },
-  touch(){ this.dirty = true; this.keep(); clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 2500); },
+  seq:0, again:false, joined:false,
+  touch(){ this.seq++; this.dirty = true; this.keep(); clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 2500); },
   snapshot(){ const d = {app:"awards-usa-books", v:2, saved:Date.now(), company:S.company, _del:S._del || {}}; COLS.forEach(c => d[c] = S[c]); return d; },
-  merge(remote){ const del = {...(remote._del || {})}; for (const [k, v] of Object.entries(S._del || {})) if (!del[k] || del[k] < v) del[k] = v;
+  mergeCompany(rc){ if (!rc) return true; const L = S.company, lt = L._ts || {}, rt = rc._ts || {}, lNew = (+L.updatedAt || 0) >= (+rc.updatedAt || 0), out = {}, ts = {}; let ahead = false;
+    for (const k of new Set([...Object.keys(L), ...Object.keys(rc)])) { if (k === "_ts" || k === "updatedAt") continue; const a = +lt[k] || 0, b = +rt[k] || 0, mine = a !== b ? a > b : (k in L && !(k in rc)) || ((k in L) && lNew);
+      const v = mine ? L[k] : rc[k]; if (v !== undefined) out[k] = v; if (a || b) ts[k] = Math.max(a, b); if (mine && JSON.stringify(L[k]) !== JSON.stringify(rc[k])) ahead = true; }
+    S.company = {...COMPANY_DEFAULTS, ...out, _ts:ts, updatedAt:Math.max(+L.updatedAt || 0, +rc.updatedAt || 0)}; return ahead; },
+  merge(remote){ let ahead = false; { const rd = remote._del || {}; for (const [k, v] of Object.entries(S._del || {})) if (!(rd[k] >= v)) { ahead = true; break; }
+      for (const c of COLS) { if (ahead) break; const m = new Map((remote[c] || []).map(r => [r.id, +r.updatedAt || 0])); for (const r of S[c]) { const t = +r.updatedAt || 0; if (rd[c + "/" + r.id] >= t) continue; if (!m.has(r.id) || t > m.get(r.id)) { ahead = true; break; } } } }
+    const del = {...(remote._del || {})}; for (const [k, v] of Object.entries(S._del || {})) if (!del[k] || del[k] < v) del[k] = v;
     for (const c of COLS) { const m = new Map(); for (const r of (remote[c] || [])) m.set(r.id, r);
       for (const r of S[c]) { const o = m.get(r.id); if (!o || (+r.updatedAt || 0) >= (+o.updatedAt || 0)) m.set(r.id, r); }
       S[c] = [...m.values()].filter(r => !(del[c + "/" + r.id] >= (+r.updatedAt || 0))); }
-    if (remote.company && (+remote.company.updatedAt || 0) > (+S.company.updatedAt || 0)) S.company = {...COMPANY_DEFAULTS, ...remote.company};
-    S._del = del; },
+    if (this.mergeCompany(remote.company)) ahead = true;
+    S._del = del; return ahead; },
   async find(){ if (this.fileId) return this.fileId;
     const r = await gfetch("https://www.googleapis.com/drive/v3/files?" + new URLSearchParams({spaces:"appDataFolder", q:`name='${this.NAME}' and trashed=false`, fields:"files(id,version)", orderBy:"modifiedTime desc"}));
     const j = await r.json(); this.fileId = (j.files && j.files[0] && j.files[0].id) || ""; this.keep(); return this.fileId; },
-  async run(){ if (this.busy || !GAuth.valid()) { this.status(); return; } this.busy = true; this.err = ""; this.status();
+  /* if two devices each made their own sync file, bring both together into the oldest one */
+  async join(){ if (this.joined) return; const j = await (await gfetch("https://www.googleapis.com/drive/v3/files?" + new URLSearchParams({spaces:"appDataFolder", q:`name='${this.NAME}' and trashed=false`, fields:"files(id,version,createdTime)", pageSize:"50"}))).json();
+    const L = (j.files || []).filter(f => f && f.id && f.version).sort((a, b) => (a.createdTime || "") + a.id < (b.createdTime || "") + b.id ? -1 : 1); if (L.length < 2) { this.joined = true; return; }
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem("aub-joined") || "{}"); } catch(e) {}
+    if (this.fileId !== L[0].id) { this.fileId = L[0].id; this.ver = ""; }
+    for (const f of L.slice(1)) { if (String(seen[f.id]) === String(f.version)) continue; this.merge(await (await gfetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).json()); seen[f.id] = String(f.version); this.dirty = true; localSaveRaw(); bump(); }
+    try { localStorage.setItem("aub-joined", JSON.stringify(seen)); } catch(e) {} this.joined = true; this.keep(); },
+  /* read the shared copy if it changed; true when something new came in */
+  async pull(id){ const meta = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,version`)).json(); if (!meta || String(meta.version) === String(this.ver)) return false;
+    const remote = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).json(); if (!remote || !Array.isArray(remote.accounts)) throw new Error("the shared copy couldn't be read");
+    if (this.merge(remote)) this.dirty = true; this.ver = String(meta.version); localSaveRaw(); bump(); return true; },
+  async run(){ if (!GAuth.valid()) { this.status(); return; } if (this.busy) { this.again = true; return; } this.busy = true; this.again = false; this.err = ""; this.status();
     try {
-      let id = await this.find(), remoteChanged = false;
-      if (id) { let meta;
-        try { meta = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,version`)).json(); }
-        catch(e) { if (e.code === "http_404") { this.fileId = ""; this.ver = ""; id = await this.find(); } else throw e; }
-        if (id && meta && String(meta.version) !== String(this.ver)) { const remote = await (await gfetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).json(); this.merge(remote); this.ver = String(meta.version); remoteChanged = true; } }
-      if (remoteChanged) { localSaveRaw(); bump(); }
-      if (this.dirty || !id) { const body = JSON.stringify(this.snapshot());
+      await this.join(); let id = await this.find();
+      if (id) { try { await this.pull(id); } catch(e) { if (e && e.code === "http_404") { this.fileId = ""; this.ver = ""; id = await this.find(); if (id) await this.pull(id); } else throw e; } }
+      if (this.dirty || !id) { const seq = this.seq, body = JSON.stringify(this.snapshot());
         let r;
         if (!id) { const B = "aubsync"; const meta = JSON.stringify({name:this.NAME, parents:["appDataFolder"], mimeType:"application/json"});
           r = await gfetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version", {method:"POST", headers:{"Content-Type":`multipart/related; boundary=${B}`}, body:`--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${B}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${B}--`}); }
         else r = await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id,version`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body});
-        const j = await r.json(); this.fileId = j.id; this.ver = String(j.version); this.dirty = false; }
+        const j = await r.json(); this.fileId = j.id; this.ver = String(j.version);
+        if (this.seq === seq) this.dirty = false; else this.again = true;   /* something changed while uploading: send it too */ }
       this.last = Date.now();
       this.dailyCopy().catch(() => {}); BK.run().catch(() => {}); DUET.check().catch(() => {}); DCL.onOpen().catch(() => {}); try { DIN.run().catch(() => {}); if (!DSNAP.opened) { DSNAP.opened = true; DSNAP.soon(); } } catch(e) {} if (!TAXSUM.opened) { TAXSUM.opened = true; TAXSUM.save().catch(() => {}); } if (!REC.opened && REC.rootId()) { REC.opened = true; setTimeout(() => REC.sync().catch(() => {}), 8000); }
     } catch(e) { this.err = e && e.code === "needs_reauth" ? "" : ((e && (e.message || e.code)) || "sync failed"); }
-    this.busy = false; this.keep(); this.status(); },
+    this.busy = false; this.keep(); this.status();
+    if (this.again) { this.again = false; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 600); } },
   // dated safety copies: one per day (kept 45 days) and the last one of every month (kept for good)
   COPY:"awards-usa-books-copy-",
   async dailyCopy(){ const day = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); let had = ""; try { had = localStorage.getItem("aub-copyday") || ""; } catch(e) {}
@@ -1017,14 +1035,16 @@ function bkPanel(){ if (!GAuth.configured()) return ""; const l = BK.last(), fid
   ${BK.need() ? `<div class="notice">Google needs your OK to make the backup folder. <button class="btn small primary" data-act="bkAllow">Allow backups</button></div>` : ""}
   <div class="actions"><button class="btn primary" data-act="bkNow">Back up now</button>${fid ? `<a class="btn" href="https://drive.google.com/drive/folders/${esc(fid)}" target="_blank" rel="noopener">Open backup folder</a>` : ""}<button class="btn" data-act="restore">Restore from a backup file</button><button class="btn" data-act="coHistory">Settings history</button><button class="btn" data-act="setRestore">Restore settings only</button></div>
   <p class="small muted">To bring a backup back: download one of the files from the folder, tap <b>Restore from a backup file</b>, and pick it. Records that match are replaced and nothing else is removed.</p></section>`; }
-function syncText(){ if (!GAuth.configured()) return "Saved on this device"; if (!GAuth.valid()) return GSync.dirty ? "Changes waiting to sync" : "Saved on this device";
+const syncWhen = t => { const d = new Date(t), tm = d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); return d.toDateString() === new Date().toDateString() ? tm : d.toLocaleDateString("en-US", {month:"short", day:"numeric"}) + ", " + tm; };
+function syncText(){ if (!GAuth.configured()) return "Saved on this device"; if (!GAuth.valid()) return "⚠️ Not syncing" + (GSync.last ? " · last synced " + syncWhen(GSync.last) : "") + (GSync.dirty ? " · changes waiting" : "");
   if (GSync.busy) return "Syncing to Google Drive…"; if (GSync.err) return "Sync problem: " + GSync.err;
   return "Synced to Google Drive" + (GSync.last ? " · " + new Date(GSync.last).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}) : ""); }
 function gbarHTML(){ if (!GAuth.configured()) return "";
   if (GAuth.valid()) { if (BK.need()) return `<div class="notice gnote"><b>Turn on Drive backups.</b> Google needs your OK to save backups to an "Awards USA Backups" folder. <button class="btn small primary" data-act="bkAllow">Allow backups</button></div>`;
     if (DCL.id() && DCL.sheetsOff()) return `<div class="notice gnote"><b>Duet's customer list is paused.</b> Google Sheets needs turning on for this app. <a class="btn small primary" href="${esc(DCL.sheetsOff())}" target="_blank" rel="noopener noreferrer">Turn it on</a></div>`;
     const st = BK.stale(); if (st) return `<div class="notice gnote"><b>⚠️ Your books haven't been backed up in ${st} days.</b> <button class="btn small primary" data-act="bkNow">Back up now</button></div>`; return ""; }
-  if (GAuth.email && IS_IOS_APP) return `<div class="notice gnote"><b>Google needs a quick tap.</b> Sync, Gmail and backups are paused. Your work is safe on this phone. <button class="btn small primary" data-gsignin>Reconnect (2 seconds)</button></div>`;
+  if (GAuth.email && IS_IOS_APP) return `<div class="notice gnote"><b>⚠️ This phone is not syncing.</b> ${GSync.last ? `Last synced ${syncWhen(GSync.last)}. ` : ""}Changes from your computer won't show here until you reconnect.${GSync.dirty ? " Changes you made here are waiting to go out." : ""} <button class="btn small primary" data-gsignin>Reconnect (2 seconds)</button></div>`;
+  if (GAuth.email) return `<div class="notice gnote"><b>⚠️ This device is not syncing.</b> ${GSync.last ? `Last synced ${syncWhen(GSync.last)}. ` : ""}Changes made here won't reach your other devices, and theirs won't show here, until you reconnect.${GSync.dirty ? " <b>You have changes waiting to go out.</b>" : ""} <button class="btn small primary" data-gsignin>Reconnect</button></div>`;
   return `<div class="notice gnote"><b>${GAuth.email ? "Reconnect Google" : "Connect your Google account"}</b> to back up and sync your books to Google Drive and send email from ${GAuth.email ? esc(GAuth.email) : "Gmail"}. Your work is saved on this device in the meantime. <button class="btn small primary" data-gsignin>${GAuth.email ? "Reconnect" : "Connect Google"}</button></div>`; }
 window.claude = { use(name){ if (name === "mcp") return Promise.resolve(GMCP); return Promise.reject({code:"unavailable"}); } };
 GAuth.load(); GAuth.fromRedirect(); GSync.init();
@@ -1040,12 +1060,14 @@ GAuth.listeners.push(() => { GSync.status(); if (GAuth.valid()) GSync.run(); if 
 document.addEventListener("click", e => { if (e.target.closest("[data-gsignin]")) { e.preventDefault(); GAuth.signIn(); return; }
   if (e.target.closest("[data-gsignout]")) { e.preventDefault(); GAuth.signOut(); return; }
   if (GAuth.configured() && GAuth.email && !IS_IOS_APP && GAuth.soon() && window.google && google.accounts && google.accounts.oauth2 && !GAuth._refreshing) { GAuth._refreshing = true; setTimeout(() => GAuth._refreshing = false, 30e3); GAuth.signIn({quiet:true}); } }, true);
-setInterval(() => { if (GAuth.valid()) GSync.run(); else GSync.status(); }, 90e3);
+setInterval(() => { if (document.visibilityState !== "visible" && !GSync.dirty) return; if (GAuth.valid()) GSync.run(); else GSync.status(); }, 25e3);
+let _syncFront = 0; const syncFront = () => { if (Date.now() - _syncFront < 4000) return; _syncFront = Date.now(); if (GAuth.valid()) GSync.run(); else GSync.status(); };
+window.addEventListener("focus", syncFront); window.addEventListener("pageshow", syncFront);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && GAuth.valid()) GSync.run(); });
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "d310f1ab9a";
+const APP_BUILD = "e852aeb545";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -1125,20 +1147,31 @@ let idbOK = typeof indexedDB !== "undefined", idbBusy = false, idbAgain = false,
 function lsWrite(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e) { if (!storeWarned) { storeWarned = true; toast("Couldn't save on this phone. Your Google Drive copy is still up to date."); } } }
 async function idbWrite(){ if (idbBusy) { idbAgain = true; return; } idbBusy = true;
   try { do { idbAgain = false; await IDBS.set(LS_KEY, JSON.stringify(S)); } while (idbAgain);
+    try { localStorage.removeItem("aub-jr"); } catch(e) {}
     try { if (localStorage.getItem(LS_KEY) !== null) localStorage.removeItem(LS_KEY); localStorage.setItem("aub-store", "idb"); } catch(e) {} }
   catch(e) { idbOK = false; lsWrite(); }
   finally { idbBusy = false; } }
+function jrAdd(x){ try { const a = JSON.parse(localStorage.getItem("aub-jr") || "[]"); a.push(x); localStorage.setItem("aub-jr", JSON.stringify(a.slice(-400))); } catch(e) {} }
+function jrReplay(){ let a = []; try { a = JSON.parse(localStorage.getItem("aub-jr") || "[]"); } catch(e) {} if (!a.length || !S.accounts.length) return; const r = {_del:{}}; COLS.forEach(c => r[c] = []);
+  for (const x of a) { if (x.c && r[x.c]) { r[x.c] = r[x.c].filter(y => y.id !== x.r.id); r[x.c].push(x.r); } if (x.d) r._del[x.d] = x.t; if (x.co) r.company = x.co; }
+  try { GSync.merge(r); GSync.touch(); idbWrite(); } catch(e) {} }
 function localSaveRaw(){ if (idbOK) idbWrite(); else lsWrite(); }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {}
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && mode === "local" && S.accounts.length) { localSaveRaw(); try { if (BK.get("aub-bkpend") === "1") BK.run(true); } catch(e) {} } });
-function localSave(){ localSaveRaw(); GSync.touch(); }
+const WINS = (() => { try { return new BroadcastChannel("aub-books"); } catch(e) { return null; } })();
+const winSend = m => { try { if (WINS && mode === "local") WINS.postMessage(m); } catch(e) {} };
+if (WINS) WINS.onmessage = e => { const m = e.data || {}; if (mode !== "local" || !S.accounts.length || (typeof AUB_READY !== "undefined" && !AUB_READY)) return; try { if (m._del || m.company || m.recs) { const r = {_del:m._del || {}, company:m.company}; COLS.forEach(c => r[c] = (m.recs && m.recs[c]) || []); GSync.merge(r); GSync.touch(); bump(); } } catch(x) {} };
+function winShare(){ if (!WINS || !S.accounts.length) return; const since = winShare.t || (winShare.t = Date.now() - 5000), recs = {}; let n = 0; COLS.forEach(c => { const L = S[c].filter(r => (+r.updatedAt || 0) >= since && (+r.updatedAt || 0) > (winShare.sent[c + r.id] || 0)); if (L.length) { recs[c] = L; L.forEach(r => winShare.sent[c + r.id] = +r.updatedAt); n += L.length; } });
+  const del = {}; Object.entries(S._del || {}).forEach(([k, v]) => { if (v >= since && !winShare.sent["d" + k]) { del[k] = v; winShare.sent["d" + k] = 1; n++; } }); const co = (+S.company.updatedAt || 0) > (winShare.co || since);  if (co) winShare.co = +S.company.updatedAt; if (n || co) winSend({recs, _del:del, company:clone(S.company)}); }
+winShare.sent = {};
+function localSave(){ localSaveRaw(); GSync.touch(); clearTimeout(winShare.h); winShare.h = setTimeout(() => { try { winShare(); } catch(e) {} }, 150); }
 function applyLocal(j){ if (!j) return; COLS.forEach(c => { if (Array.isArray(j[c])) S[c] = j[c]; }); if (j.company) S.company = {...COMPANY_DEFAULTS, ...j.company}; if (j._del) S._del = j._del; }
 async function localLoad(){ let fromIdb = null, fromLs = null;
   if (idbOK) { try { const t = await IDBS.get(LS_KEY); if (t) fromIdb = JSON.parse(t); } catch(e) {} }
   try { fromLs = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch(e) {}
   if (fromIdb) { applyLocal(fromIdb); if (fromLs) { try { GSync.merge(fromLs); } catch(e) {} } }
   else applyLocal(fromLs);
-  if (fromLs && idbOK) idbWrite(); }
+  if (fromLs && idbOK) idbWrite(); jrReplay(); }
 
 let version = 0;
 function bump(){ version++; scheduleRender(); }
@@ -1150,11 +1183,10 @@ async function put(col, obj){
   try { if (TAXCOLS.has(col)) TAXSUM.soon(); } catch(e) {}
   try { if (["customers", "estimates", "invoices", "payments"].includes(col)) DCL.soon(); } catch(e) {}
   const id = obj.id || uid();
-  const body = clone(obj); delete body.id; body.updatedAt = obj._seed ? 1 : Date.now(); delete body._seed;
-  const i = S[col].findIndex(x => x.id === id);
+  const body = clone(obj); delete body.id; const i = S[col].findIndex(x => x.id === id); body.updatedAt = obj._seed ? 1 : Math.max(Date.now(), i >= 0 ? (+S[col][i].updatedAt || 0) + 1 : 0); delete body._seed;
   const local = {id, ...body};
   if (i >= 0) S[col][i] = local; else S[col].push(local);
-  bump();
+  if (!DB) jrAdd({c:col, r:local}); bump();
   if ((col === "invoices" || col === "estimates") && local.customerId) setTimeout(() => { try { crmAuto(col, local); } catch(e) {} }, 0);
   if (DB) {
     try { await DB.collection(col).doc(id).set(body); }
@@ -1167,12 +1199,14 @@ async function remove(col, id){
   try { REC.soon(); } catch(e) {}
   try { if (["customers", "estimates", "invoices", "payments"].includes(col)) DCL.soon(); } catch(e) {}
   try { if (TAXCOLS.has(col)) TAXSUM.soon(); } catch(e) {}
-  S[col] = S[col].filter(x => x.id !== id); (S._del = S._del || {})[col + "/" + id] = Date.now(); bump();
+  const _gone = S[col].find(x => x.id === id); S[col] = S[col].filter(x => x.id !== id); (S._del = S._del || {})[col + "/" + id] = Math.max(Date.now(), _gone ? (+_gone.updatedAt || 0) + 1 : 0); if (!DB) jrAdd({d:col + "/" + id, t:S._del[col + "/" + id]}); bump();
   if (DB) { try { await DB.collection(col).doc(id).delete(); } catch(e) { handleDbError(e); throw e; } }
   else localSave();
 }
 async function saveCompany(patch){
-  S.company = {...S.company, ...patch, updatedAt:Date.now()}; bump();
+  const _t = Math.max(Date.now(), (+S.company.updatedAt || 0) + 1), _ts = {...(S.company._ts || {})};
+  for (const k of Object.keys(patch || {})) if (k !== "_ts" && k !== "updatedAt" && JSON.stringify(patch[k]) !== JSON.stringify(S.company[k])) _ts[k] = _t;
+  S.company = {...S.company, ...patch, _ts, updatedAt:_t}; if (!DB) jrAdd({co:S.company}); bump();
   if (DB) { try { await DB.doc("settings/company").set(clone(S.company)); } catch(e) { handleDbError(e); throw e; } }
   else localSave();
 }
@@ -6038,7 +6072,7 @@ const ACT = {
     await put("followups", {text:"Follow up: " + c.name + " replied and is interested", customerId:c.id, due:addDays(todayISO(), 1), done:false}); toast("Added a follow-up for tomorrow"); },
   async replyNo(el){ await markReply(el, c => ({notes:[...(c.notes || []), {at:new Date().toISOString(), text:"Replied: not interested right now"}]})); toast("Noted"); },
   async replyDone(el){ await markReply(el, () => ({})); },
-  syncNow(){ GSync.dirty = true; GSync.run().then(() => toast(GSync.err ? "Sync problem: " + GSync.err : "Synced with Google Drive")); },
+  syncNow(){ if (!GAuth.valid()) { GAuth.signIn(); return; } GSync.dirty = true; GSync.run().then(() => toast(GSync.err ? "Sync problem: " + GSync.err : "Synced with Google Drive")); },
   closeSheet, dismissLocal(){ UI.dismissLocal = true; render(); },
   confirmYes(){ const cb = confirmCb; confirmCb = null; closeSheet(); if (cb) cb(); },
   filter(el){ UI.filter[el.dataset.key] = el.dataset.val; render(); },
@@ -8259,7 +8293,7 @@ let AUB_READY = false, AUB_PEND = false;
 { const _sc = saveCompany; saveCompany = async function(patch){ if (!AUB_READY && mode !== "local") return; return _sc.apply(this, arguments); }; }
 { const _st = start; start = async function(){ try { await _st.apply(this, arguments); } finally { AUB_READY = true; } if (AUB_PEND && mode === "local") { AUB_PEND = false; try { localSaveRaw(); } catch(e) {} } scheduleRender(); }; }
 /* ======================= Restore just the settings from a backup file ======================= */
-const SET_SKIP = new Set(["updatedAt", "taxParts", "taxRate", "taxSchedule", "taxSched2027", "calSync", "calLast", "recIds", "duetInbox", "inboxChecked", "repliesChecked", "retEdits", "settingsRestored", "settingsFixDismissed"]);
+const SET_SKIP = new Set(["updatedAt", "_ts", "taxParts", "taxRate", "taxSchedule", "taxSched2027", "calSync", "calLast", "recIds", "duetInbox", "inboxChecked", "repliesChecked", "retEdits", "settingsRestored", "settingsFixDismissed"]);
 const SET_LABEL = {name:"Business name", phone:"Phone", email:"Email", address:"Address", mailingAddress:"Mailing address", billingAddress:"Billing address", tagline:"Tagline", footer:"Invoice footer", defaultMemo:"Default invoice note", invoiceDigits:"Invoice number digits", nextInvoice:"Next invoice number", nextEstimate:"Next estimate number", docLook:"Invoice look (colors, layout, logo)", showLogo:"Show logo", showStreet:"Show street address", ownerName:"Owner name", reviewLink:"Review link", accountantEmail:"Accountant email", salesTaxFreq:"Sales tax filing", taxStart:"Track tax deadlines from", autoCal:"Calendar sync", useMileage:"Mileage", payLinks:"Payment links", ein:"EIN", accountNo:"Tax account no."};
 const setFmt = v => v === undefined || v === null || v === "" ? "(blank)" : typeof v === "object" ? (Array.isArray(v) ? v.length + " items" : "saved settings") : String(v).replace(/\n/g, " · ").slice(0, 60);
 const setIsDefault = (k, v) => v === undefined || v === null || v === "" || JSON.stringify(v) === JSON.stringify(COMPANY_DEFAULTS[k]);
@@ -8338,6 +8372,10 @@ ACT.coHistRestore = el => { const x = coHistList().find(y => y.at === el.dataset
 /* 4. a backup right before every app update */
 async function aubBeforeUpdate(){ try { if (!GAuth.valid() || !S.accounts.length) return; BK.tag = "before update"; await Promise.race([BK.run(true), new Promise(r => setTimeout(r, 9000))]); } catch(e) {} finally { BK.tag = ""; } }
 
+/* ======================= Sync line (Dec 23): when this device last synced + Sync now ======================= */
+function syncLine(){ if (!GAuth.configured() || !GAuth.valid()) return ""; return `<div class="syncline" data-syncline><span>${esc(syncText())}</span><button class="linkbtn small" data-act="syncNow">Sync now</button></div>`; }
+{ const _s = GSync.status.bind(GSync); GSync.status = function(){ _s(); document.querySelectorAll("[data-syncline] span").forEach(x => { x.textContent = syncText(); }); }; }
+for (const v of ["home", "inventory"]) { const _v = VIEWS[v]; VIEWS[v] = function(){ const h = _v.apply(this, arguments); return typeof h === "string" ? syncLine() + h : h; }; }
 render();
 start();
 </script>

@@ -149,3 +149,12 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - Settings history: every `saveCompany` that touches business settings (`CO_KEEP`) records a snapshot in the synced `cohist` collection (last 40, so it's inside every Drive backup) and in localStorage `aub-cohist` (last 20). Settings → Backups → "Settings history" restores any version (business settings only).
 - Watchdog (`coCheck`, after start and every Google sync): compares current settings with the newest history entry from any device; if saved values went blank/default (or next invoice number went down) without a save, Home shows "Some settings changed by themselves" with "Put them back" / "I changed them".
 - Drive backups: keep newest 4 + the first backup of each day for 30 days + one per month for 12 months + last 10 "(before update)" backups (~50 files). "Update now" makes a "(before update)" backup first (up to 9 s).
+
+## Update 1223a: sync reliability
+- `GSync.run`: join() → pull() → upload. `merge()` returns true when this device has anything the shared copy lacks, which marks it dirty so it re-uploads (heals two devices uploading at once). `seq` detects saves made during an upload; `again` reruns. Never set `dirty=false` without the seq check.
+- `join()`: if more than one `awards-usa-books.json` exists in appDataFolder, all devices move to the oldest one and merge the others in (`aub-joined` remembers versions).
+- Settings merge per key: `S.company._ts[key]` = time that key changed (set in saveCompany). Always change settings through `saveCompany(patch)`.
+- `put`/`remove` times are always later than the version they replace (slow clocks).
+- Checks every 25 s while visible, plus on focus/pageshow. Banner and `syncText()` say "not syncing" with the last sync time when the Google sign-in has expired (it lasts about an hour; there is no server to renew it silently). `syncLine()` on Home and Inventory has Sync now.
+- Windows on the same computer share saves over BroadcastChannel "aub-books". `aub-jr` is a small journal of saves not yet in IndexedDB, replayed at load.
+- Before release run test_safety (reload + instant-close) and test_sync2 (two devices on one fake Drive).
