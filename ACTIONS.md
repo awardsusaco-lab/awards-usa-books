@@ -12,7 +12,7 @@ This file lists every request your assistant (Duet) can put in the Google Sheet 
 | Date | The date the change is for (`YYYY-MM-DD`). Used as the record date when Details has no `date`. |
 | Action | One of the actions below, e.g. `inventory.adjust`. |
 | Details (JSON) | One JSON object with the fields for that action. Field names are the same as the app's data. |
-| Status | Leave blank. The app fills it: `Applied`, `Waiting for Parker`, `Needs review`, `Failed`, `Rejected` or `Undone`. |
+| Status | Leave blank. The app fills it: `Applied`, `Waiting for Parker`, `Needs review`, `Failed`, `Rejected`, `Undone` or `Handled by Parker`. |
 | Applied at | Filled by the app (ISO time). |
 | Result | Filled by the app: a short summary (e.g. `GRA68 on hand 28 -> 4`) or the reason it wasn't applied. |
 
@@ -25,6 +25,7 @@ Any field that points at a record (`match`, `customerId`, `itemId`, `vendorId`, 
 - **Applies right away:** anything that only adds or edits a record.
 - **Waits for Parker** (Status = `Waiting for Parker`; he approves or rejects it in the app under *From Duet*): any delete, void, emailing or sending anything to a customer, and any change dated in a closed period (*Books closed through* in the app) or in a sales-tax period that is already filed.
 - **Needs review:** unknown action, bad JSON, unknown field, no match / more than one match, or a value that doesn't make sense. Fix the row and clear Status to try again (only requests that were never applied are retried).
+- **Filled out by Parker:** he can open a `Needs review` request in the app, complete the form himself and save it. Status becomes `Applied` and Result ends with "(filled out by Parker)". `Handled by Parker` means he took care of it another way; don't send it again.
 - **Failed:** something went wrong while applying. Nothing is left half-done.
 - Every applied change is logged in the app with an **Undo**.
 

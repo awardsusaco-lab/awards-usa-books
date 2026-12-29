@@ -158,3 +158,9 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - Checks every 25 s while visible, plus on focus/pageshow. Banner and `syncText()` say "not syncing" with the last sync time when the Google sign-in has expired (it lasts about an hour; there is no server to renew it silently). `syncLine()` on Home and Inventory has Sync now.
 - Windows on the same computer share saves over BroadcastChannel "aub-books". `aub-jr` is a small journal of saves not yet in IndexedDB, replayed at load.
 - Before release run test_safety (reload + instant-close) and test_sync2 (two devices on one fake Drive).
+
+## Update 1229a: low stock links, Duet items open in the books, check numbers save
+- Low stock card rows use `ACT.goItem` (resets Inventory filters, searches that item, highlights it; on phones also opens `stockSheet`). `data-href` only works on `<tr>`; other elements need `data-act`.
+- `ACT.dinOpen(id)`: applied requests open the real record on its page (`dinOpenRec`, `dinRecOf`); review/failed/closed-period requests open the normal form prefilled by `dinFill` (nothing is saved until Save). Forms carry `data-dinfill`; the FORMS wrapper records changes (`DCAP`), marks the request applied and writes the sheet. New status "handled" (Mark handled). New actions need a `dinFill` branch and a `DIN_NAMEOF` label.
+- BUG FIXED: `val(f, name)` returned "" when a form header field shared its name with line fields (check/ref no. on checks and bills). It now reads the header field.
+- Detailed check form has "Print this check" (sets `toPrint`, then opens printChecksForm).
