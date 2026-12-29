@@ -68,7 +68,7 @@ img{max-width:100%}
 .gs-row:active{background:var(--chip)}
 .gs-row .t{font-weight:600}.gs-row .s{font-size:13px;color:var(--muted)}.gs-row .r{margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gs-row mark{background:color-mix(in srgb, var(--brass,#a07a2f) 28%, transparent);color:inherit;border-radius:3px;padding:0 1px}
-@media (max-width:860px){.fab-search{display:flex;position:fixed;right:14px;top:calc(10px + env(safe-area-inset-top,0px));z-index:35;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+@media screen and (max-width:860px){.fab-search{display:flex;position:fixed;right:14px;top:calc(10px + env(safe-area-inset-top,0px));z-index:35;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
   .pagehead{padding-right:52px} .gnote{padding-right:58px}}
 .side a[aria-current="page"]{background:rgba(255,255,255,.08)}
 .side a[aria-current="page"]::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:6px;background:var(--brass);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0);border-radius:0 2px 2px 0}
@@ -130,14 +130,14 @@ body.dragging::after{content:"Drop statement to import";position:fixed;inset:12p
 .or-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
 .or-grid{display:grid;grid-template-columns:80px 110px minmax(0,1.4fr) minmax(0,1.6fr) 100px;gap:8px;margin-top:8px}
 .or-grid .f{margin:0}.or-note{margin-top:6px}
-@media (max-width:760px){.or-grid{grid-template-columns:1fr 1fr}.or-grid .f:nth-child(3),.or-grid .f:nth-child(4){grid-column:1/-1}.ordcards{grid-template-columns:1fr}}
+@media screen and (max-width:760px){.or-grid{grid-template-columns:1fr 1fr}.or-grid .f:nth-child(3),.or-grid .f:nth-child(4){grid-column:1/-1}.ordcards{grid-template-columns:1fr}}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .bcol{background:var(--bg, rgba(0,0,0,.03));border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
 .bcol-h{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:8px;font-size:13.5px}
 .bcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:8px;font-size:13.5px}
 .bc-t{display:block;font-weight:600;color:inherit;text-decoration:none;overflow-wrap:anywhere}.bc-t:hover{text-decoration:underline}
 .bc-s{margin-top:4px;font-size:12.5px}.bc-a{margin-top:7px}
-@media (max-width:1100px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media screen and (max-width:1100px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .bpanel .panel-head{margin-bottom:8px}
 .capmore{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:12px 4px}
 tr.capmore-row td{border-bottom:0}
@@ -175,7 +175,7 @@ tr.capmore-row td{border-bottom:0}
 .th-card[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
 .th-mini{display:flex;height:58px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.th-mini i{width:32%}.th-mini em{flex:1;display:flex;flex-direction:column;gap:5px;padding:8px;background:#F2F3F5}
 .th-mini u{display:block;height:8px;border-radius:3px;background:#DADFE6}.th-mini u:first-child{width:60%}
-@media (max-width:860px){.lk-grid{grid-template-columns:1fr}.lk-prevwrap{position:static}.lk-cards{grid-template-columns:1fr}.lk-prev .doc{zoom:.62}}
+@media screen and (max-width:860px){.lk-grid{grid-template-columns:1fr}.lk-prevwrap{position:static}.lk-cards{grid-template-columns:1fr}.lk-prev .doc{zoom:.62}}
 .pi-pay{display:grid;grid-template-columns:auto repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 .pi-head{display:grid;grid-template-columns:140px minmax(0,1.1fr) minmax(0,1.2fr) 120px 32px;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 0 4px}
 .pi-row{display:grid;grid-template-columns:140px minmax(0,1.1fr) minmax(0,1.2fr) 120px 32px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
@@ -190,7 +190,7 @@ tr.capmore-row td{border-bottom:0}
 .pi-bar.warn{border-color:#e0902b;background:color-mix(in srgb, #e0902b 9%, var(--surface))}.pi-bar.warn .pi-left b{color:#b45309}
 .pi-bar.good{border-color:#2e9d4f;background:color-mix(in srgb, #2e9d4f 10%, var(--surface))}.pi-bar.good .pi-left b,.pi-bar.good .pi-left span{color:#2e9d4f;font-weight:700}
 .pi-bar.bad{border-color:#c62828;background:color-mix(in srgb, #c62828 8%, var(--surface))}.pi-bar.bad .pi-left b{color:#c62828}
-@media (max-width:640px){.pi-head{display:none}.pi-pay{grid-template-columns:1fr 1fr}.pi-pay .sp-amt{grid-column:1/-1}.pi-row{grid-template-columns:1fr 1fr 32px;grid-template-areas:"date amt x" "where where where" "cat cat cat" "warn warn warn";padding:10px 0}
+@media screen and (max-width:640px){.pi-head{display:none}.pi-pay{grid-template-columns:1fr 1fr}.pi-pay .sp-amt{grid-column:1/-1}.pi-row{grid-template-columns:1fr 1fr 32px;grid-template-areas:"date amt x" "where where where" "cat cat cat" "warn warn warn";padding:10px 0}
 .pi-row [data-pi=date]{grid-area:date}.pi-row .pi-amt{grid-area:amt}.pi-row .x{grid-area:x}.pi-row [data-pi=where]{grid-area:where}.pi-row .ss,.pi-row select[data-pi=cat]{grid-area:cat}.pi-row .pi-warn{grid-area:warn}.pi-bar .pi-left{margin-left:0;width:100%;text-align:left}.pi-bar{position:static;box-shadow:none}}
 .cm-steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .cm-step{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;color:var(--muted);background:var(--surface)}
@@ -221,7 +221,7 @@ tr.capmore-row td{border-bottom:0}
 .ms-key{display:flex;gap:14px;align-items:center;margin:0 0 14px;flex-wrap:wrap}.ms-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .ms-h{font-size:15px;margin:16px 0 6px}
 tr.tot td{border-top:2px solid var(--ink,#1c2430)}
-@media (max-width:640px){.ms-chart{gap:2px;height:150px}.ms-l{font-size:10.5px}.ms-tiles{grid-template-columns:1fr 1fr}.ms-tiles b{font-size:20px}}
+@media screen and (max-width:640px){.ms-chart{gap:2px;height:150px}.ms-l{font-size:10.5px}.ms-tiles{grid-template-columns:1fr 1fr}.ms-tiles b{font-size:20px}}
 .itile{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;background:var(--c);color:#fff;vertical-align:middle}
 .itile svg{width:16px;height:16px}
 .side a{display:flex !important;align-items:center;gap:11px;padding-left:18px !important}
@@ -266,9 +266,9 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 .fx-more{margin-top:6px}
 .fx-clear{text-align:center;padding:24px 10px}
 .pipe-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}.pipe-tools label{display:flex;align-items:center;gap:6px}.pipe-tools .search{flex:1 1 200px;min-width:0}
-@media(max-width:860px){.pipe-tools label{flex:1 1 45%}.pipe-tools select{flex:1;min-width:0}}
+@media screen and (max-width:860px){.pipe-tools label{flex:1 1 45%}.pipe-tools select{flex:1;min-width:0}}
 .pipe-more{margin:4px 2px 0}
-@media(max-width:860px){.fx .item{flex-wrap:wrap}.fx-btns{justify-content:flex-start;width:100%;margin-top:6px}}
+@media screen and (max-width:860px){.fx .item{flex-wrap:wrap}.fx-btns{justify-content:flex-start;width:100%;margin-top:6px}}
 .duet-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .crm-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .crm-tile{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit;border-top:4px solid var(--rbc,#999)}
@@ -312,7 +312,7 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 .stepper button.done{background:color-mix(in srgb, var(--primary) 12%, transparent)}.stepper button.cur{background:var(--ink,#1c2430);color:var(--surface,#fff);border-color:transparent;font-weight:700}
 .quicklog{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .note .kind{font-weight:700;margin-right:4px}
-@media(max-width:860px){.crm-tiles{display:flex;overflow-x:auto;gap:8px;margin-bottom:10px;-webkit-overflow-scrolling:touch;padding-bottom:2px}.crm-tile{flex:0 0 112px;padding:8px 10px;border-top-width:3px}.crm-tile b{font-size:20px}.crm-tile span{font-size:12px;line-height:1.2;display:block}
+@media screen and (max-width:860px){.crm-tiles{display:flex;overflow-x:auto;gap:8px;margin-bottom:10px;-webkit-overflow-scrolling:touch;padding-bottom:2px}.crm-tile{flex:0 0 112px;padding:8px 10px;border-top-width:3px}.crm-tile b{font-size:20px}.crm-tile span{font-size:12px;line-height:1.2;display:block}
  .pipe{display:block}.pipe-col{display:none;background:none;padding:0}.pipe-col.sel{display:block}.pipe-col header{display:none}
  .pipe-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;-webkit-overflow-scrolling:touch}.pipe-tabs .chip{flex:none}
  .crm-card{cursor:default}}
@@ -330,7 +330,7 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 .sp-split-row{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;gap:8px;align-items:center;margin:8px 0}
 .sp-split-row select,.sp-split-row .ss-in{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
 .sp-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:640px){.sp-row2{grid-template-columns:1fr}.etiles{grid-template-columns:1fr 1fr;gap:10px}.etile{flex-direction:column;gap:6px;padding:12px}.etile b{font-size:15px}.mb-row{grid-template-columns:minmax(0,1fr) auto}.mb-act{grid-column:1/-1;justify-content:flex-start}.sp-split-row{grid-template-columns:1fr auto 32px}}
+@media screen and (max-width:640px){.sp-row2{grid-template-columns:1fr}.etiles{grid-template-columns:1fr 1fr;gap:10px}.etile{flex-direction:column;gap:6px;padding:12px}.etile b{font-size:15px}.mb-row{grid-template-columns:minmax(0,1fr) auto}.mb-act{grid-column:1/-1;justify-content:flex-start}.sp-split-row{grid-template-columns:1fr auto 32px}}
 .ohc{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end}
 .qbtn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;min-width:34px;height:30px;padding:0 6px;font-size:12.5px;cursor:pointer;font-variant-numeric:tabular-nums}
 .qbtn:hover{color:var(--ink,inherit);border-color:var(--brass,#a07a2f)}
@@ -346,7 +346,7 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 .stk-quick .btn{min-width:64px;font-weight:600}
 .stk-h{display:grid;grid-template-columns:96px 60px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
 .stk-h .pos{color:var(--good,#2c7a4b)}
-@media (max-width:640px){.invtbl th:nth-child(6),.invtbl td:nth-child(6),.invtbl th:nth-child(7),.invtbl td:nth-child(7){display:none}.qbtn{min-width:38px;height:34px}.stk-h{grid-template-columns:80px 50px minmax(0,1fr) auto}}
+@media screen and (max-width:640px){.invtbl th:nth-child(6),.invtbl td:nth-child(6),.invtbl th:nth-child(7),.invtbl td:nth-child(7){display:none}.qbtn{min-width:38px;height:34px}.stk-h{grid-template-columns:80px 50px minmax(0,1fr) auto}}
 .board{gap:10px}
 .bcol{padding:8px;transition:background .12s}
 .bcol-h{margin-bottom:6px;font-size:13px}
@@ -366,7 +366,7 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 .bpill b{margin-left:5px;font-variant-numeric:tabular-nums}
 .bpill[aria-pressed=true]{background:var(--ink,#1c2430);color:var(--surface,#fff);border-color:var(--ink,#1c2430)}
 .bhint{font-size:12px;color:var(--muted);margin:6px 0 0}
-@media (max-width:640px){.bstages{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;-webkit-overflow-scrolling:touch}.bstages .bpill{flex:none}.board .bcol:not(.sel){display:none}.board .bcol .bcol-h{display:none}.board .bcol{background:none;border:0;padding:0}}
+@media screen and (max-width:640px){.bstages{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;-webkit-overflow-scrolling:touch}.bstages .bpill{flex:none}.board .bcol:not(.sel){display:none}.board .bcol .bcol-h{display:none}.board .bcol{background:none;border:0;padding:0}}
 .tdo-prog{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:13.5px}
 .tdo-prog .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .tdo-prog .bar i{display:block;height:100%;background:var(--brass,#a07a2f);border-radius:99px;transition:width .25s}
@@ -380,7 +380,7 @@ tr.tot td{border-top:2px solid var(--ink,#1c2430)}
 #leadsPanel .lh{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 2px}
 #leadsPanel .lh:first-of-type{margin-top:4px}
 #leadsPanel .lead-b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:640px){.board{grid-template-columns:1fr}}
+@media screen and (max-width:640px){.board{grid-template-columns:1fr}}
 .grid2 > .panel{margin-bottom:0}
 
 .list{display:flex;flex-direction:column}
@@ -492,15 +492,15 @@ body.ubon #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .ctrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 .ctrow input{min-width:0;width:100%;box-sizing:border-box}
 .ctrow button{justify-self:start}
-@media(min-width:861px){.ctrow{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:center}}
+@media screen and (min-width:861px){.ctrow{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:center}}
 .homeprim{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:860px){.homeprim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 100%;width:100%}.homeprim .btn{flex-direction:column;justify-content:center;white-space:normal;text-align:center;line-height:1.15;padding:10px 6px;min-height:68px;gap:4px}.homeprim .btn .bico{margin:0}}
+@media screen and (max-width:860px){.homeprim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 100%;width:100%}.homeprim .btn{flex-direction:column;justify-content:center;white-space:normal;text-align:center;line-height:1.15;padding:10px 6px;min-height:68px;gap:4px}.homeprim .btn .bico{margin:0}}
 .porow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .porow:last-child{border-bottom:0}.porow .actions{grid-column:1/-1;margin:0}.pomain{cursor:pointer;min-width:0}.poright{text-align:right}
 .vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
-@media(max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}}
 .vinfo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;align-items:baseline}.vinfo>span{color:var(--muted);font-size:14px}.vinfo>div{min-width:0;overflow-wrap:anywhere}
-@media(max-width:860px){.vinfo{grid-template-columns:minmax(0,1fr);gap:2px}.vinfo>div{margin-bottom:10px}}
+@media screen and (max-width:860px){.vinfo{grid-template-columns:minmax(0,1fr);gap:2px}.vinfo>div{margin-bottom:10px}}
 .vnotes{width:100%;box-sizing:border-box;min-height:160px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
 .minv{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .minv:last-child{border-bottom:0}
@@ -513,7 +513,7 @@ body.ubon #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .ce-dup{grid-column:1/-1;font-size:12.5px;color:var(--bad,#b3261e);margin:-2px 0 2px}
 .ce-dup:empty{display:none}
 .ce-tot{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:2px solid var(--line);padding-top:10px;margin-top:10px}
-@media (max-width:600px){.ce-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 32px;padding-bottom:6px;border-bottom:1px solid var(--line)}.ce-row input[data-ce=where]{grid-column:1/3;grid-row:2}.ce-row .x{grid-column:3;grid-row:1}}
+@media screen and (max-width:600px){.ce-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 32px;padding-bottom:6px;border-bottom:1px solid var(--line)}.ce-row input[data-ce=where]{grid-column:1/3;grid-row:2}.ce-row .x{grid-column:3;grid-row:1}}
 .minv .num{margin-left:auto}
 .notice{background:var(--brass-soft);border:1px solid color-mix(in srgb,var(--brass) 40%,transparent);color:var(--ink);padding:10px 14px;border-radius:10px;margin-bottom:16px;font-size:14px}
 
@@ -521,7 +521,7 @@ body.ubon #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .stamp{position:absolute;top:150px;left:44%;transform:rotate(-14deg);border:4px solid currentColor;border-radius:8px;padding:4px 16px 6px;text-align:center;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:44px;letter-spacing:4px;line-height:1;opacity:.82;pointer-events:none;z-index:2}
 .stamp small{display:block;font-size:13px;letter-spacing:.5px;font-weight:600;margin-top:3px}
 .stamp.paid{color:#2C7649}.stamp.sent{color:#1D5FA8}
-@media (max-width:860px){.stamp{top:auto;bottom:40%;left:auto;right:8%;font-size:32px}}
+@media screen and (max-width:860px){.stamp{top:auto;bottom:40%;left:auto;right:8%;font-size:32px}}
 .estlines{width:100%;border-collapse:collapse;margin:4px 0 6px}
 .estlines th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:2px solid var(--ink,#1c2430)}
 .estlines th.num,.estlines td.num{text-align:right;white-space:nowrap}
@@ -535,7 +535,7 @@ body.ubon #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .esttotals > div{display:flex;justify-content:space-between;padding:5px 2px;font-variant-numeric:tabular-nums}
 .esttotals .big{margin-top:6px;padding:11px 14px;border-radius:10px;background:color-mix(in srgb, var(--brass, #a07a2f) 13%, transparent);font-size:19px;font-weight:700}
 .estnote{margin-top:12px;color:var(--muted);font-size:13.5px;text-align:right}
-@media (max-width:600px){.estlines .n{display:none}.estlines th,.estlines td{padding:9px 6px}}
+@media screen and (max-width:600px){.estlines .n{display:none}.estlines th,.estlines td{padding:9px 6px}}
 .doc-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
 .doc-head .co{display:flex;gap:16px;align-items:center}.doc-head .co .logo{height:92px;width:auto;flex:none}
 .doc-head .co b{font-family:'Barlow Condensed',system-ui,sans-serif;font-size:24px}
@@ -554,7 +554,7 @@ body.ubon #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .morelist a{display:flex;justify-content:space-between;padding:14px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:500}
 .morelist a:first-child{border-top:0}
 
-@media (max-width:860px){
+@media screen and (max-width:860px){
   #app{grid-template-columns:minmax(0,1fr)}
   html,body{overflow-x:hidden;max-width:100%}
   .side{display:none}
@@ -599,7 +599,7 @@ main,#main{min-width:0}
 .qa-list button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:76px}
 .qa-list button b{font-size:15.5px}.qa-list button span{font-size:12.5px;color:var(--muted)}
 .tabs a.tab-plus svg{width:30px;height:30px;color:var(--primary)}
-@media (max-width:860px){
+@media screen and (max-width:860px){
   /* stop iPhone zooming in when a box is tapped (iOS zooms anything under 16px) */
   input,select,textarea,.search{font-size:16px !important}
   input,select{min-height:42px}
@@ -645,7 +645,7 @@ main,#main{min-width:0}
 .help-cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.help-cats a{text-decoration:none;color:inherit}
 .newitem{border:1px dashed var(--brass);border-radius:10px;padding:12px;margin:4px 0 8px;background:var(--brass-soft)}
 .newitem .fields{grid-template-columns:2fr 1fr 1fr 1.3fr}
-@media (max-width:860px){.newitem .fields{grid-template-columns:1fr 1fr}}
+@media screen and (max-width:860px){.newitem .fields{grid-template-columns:1fr 1fr}}
 @media print{
   .side,.tabs,.pagehead,.back,.notice,#toast,.sheet,main > p,main > .actions,.noprint,main .chips{display:none!important}
   #app{display:block} main{padding:0;max-width:none} body{background:#fff}
@@ -653,7 +653,7 @@ main,#main{min-width:0}
 }
 /* ===================== iPhone: look and feel like a built-in iOS app ===================== */
 #iosbar{display:none}
-@media (max-width:860px){
+@media screen and (max-width:860px){
   :root{--ios-fill:rgba(118,118,128,.12);--ios-fill2:rgba(118,118,128,.2);--hair:.5px solid color-mix(in srgb,var(--ink) 18%,transparent);--ios-ease:cubic-bezier(.32,.72,0,1)}
   body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;font-size:16px;letter-spacing:-.15px;-webkit-font-smoothing:antialiased}
   h1,h2,h3,.ledger b,.brand b,.etile b,.crm-tile b{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
@@ -762,7 +762,7 @@ main,#main{min-width:0}
 .cc-stmts{display:flex;flex-direction:column}.cc-stmt{border-top:1px solid var(--line)}.cc-stmt:first-child{border-top:0}
 .cc-stmt>summary{list-style:none;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 2px;cursor:pointer}.cc-stmt>summary::-webkit-details-marker{display:none}
 .cc-st,.cc-amt{display:flex;flex-direction:column}.cc-amt{text-align:right}.cc-lock{font-size:18px;text-align:center}.cc-body{padding:0 2px 12px 38px}
-@media (max-width:860px){.cc-body{padding-left:2px}.cc-owed b{font-size:30px}.cc-btns{width:100%}.cc-btns .btn{flex:1}.cc-row{grid-template-columns:52px 1fr 18px auto;font-size:14px}}
+@media screen and (max-width:860px){.cc-body{padding-left:2px}.cc-owed b{font-size:30px}.cc-btns{width:100%}.cc-btns .btn{flex:1}.cc-row{grid-template-columns:52px 1fr 18px auto;font-size:14px}}
 /* pay checklist + typing */
 .pb-q{display:flex;align-items:center;gap:8px;font-weight:700;margin:4px 0 8px}.pb-q span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--primary);color:var(--primary-ink);font-size:12.5px}
 .pb-row{display:grid;grid-template-columns:28px 1fr 110px;gap:6px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);opacity:.62}.pb-row.on{opacity:1}
@@ -772,20 +772,20 @@ main,#main{min-width:0}
 .pb-bar{position:sticky;bottom:64px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}.pb-bar div:first-child{display:flex;flex-direction:column}.pb-bar span{font-size:12.5px;color:var(--muted)}
 .pb-bar.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,var(--surface))}.pb-bar.off .pb-msg{color:var(--bad,#b3261e);font-weight:600}.pb-bar.ok .pb-msg{color:var(--good);font-weight:600}
 .ct-row{display:grid;grid-template-columns:1fr 120px 150px 1.1fr 28px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ct-row input,.ct-row select{width:100%}.ct-dup{grid-column:1/-1;font-size:13px;color:var(--bad,#b3261e)}
-@media (max-width:860px){.ct-row{grid-template-columns:1fr 110px 28px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.ct-row [data-ctf=store]{grid-column:1}.ct-row [data-ctf=amt]{grid-column:2}.ct-row .ct-x{grid-column:3;grid-row:1}.ct-row [data-ctf=date]{grid-column:1/3}.ct-row [data-ctf=cat],.ct-row>.ss{grid-column:1/-1}
+@media screen and (max-width:860px){.ct-row{grid-template-columns:1fr 110px 28px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}.ct-row [data-ctf=store]{grid-column:1}.ct-row [data-ctf=amt]{grid-column:2}.ct-row .ct-x{grid-column:3;grid-row:1}.ct-row [data-ctf=date]{grid-column:1/3}.ct-row [data-ctf=cat],.ct-row>.ss{grid-column:1/-1}
  .pb-row{grid-template-columns:28px 1fr 96px}.pb-newf{grid-template-columns:1fr}.pb-bar{bottom:72px}}
 /* pre-qualifying checklist */
 .pq-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}.pq-logo{width:64px;height:auto}
 .pq-q{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}.pq-qt{display:flex;align-items:center;gap:8px;font-size:16px}.pq-qt input{width:20px;height:20px}.pq-p{margin:2px 0 6px 28px}
 .pq-ta{width:100%;font-size:18px;line-height:34px;padding:2px 10px;min-height:108px;background-image:repeating-linear-gradient(transparent,transparent 33px,color-mix(in srgb,var(--ink) 14%,transparent) 33px,color-mix(in srgb,var(--ink) 14%,transparent) 34px);background-attachment:local;resize:vertical}
 .pq-date{max-width:260px;margin-top:6px}.pq-sum{display:grid;gap:6px;margin:8px 0}.pq-sum div{display:grid;grid-template-columns:130px 1fr;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}.pq-sum span{color:var(--muted)}
-@media (max-width:860px){.pq-sum div{grid-template-columns:1fr}}
+@media screen and (max-width:860px){.pq-sum div{grid-template-columns:1fr}}
 /* job lists, steps, get to know them */
 .pq-step{margin:22px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--primary) 7%,var(--surface))}.pq-step-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.pq-step-h b{font-size:16px}
 .pq-script summary{cursor:pointer;margin-top:6px;font-weight:600;color:var(--primary)}.pq-script p{margin:6px 0;font-size:15px}
 .jb-h{margin:18px 0 6px;font-size:15px}.jb-part{display:grid;grid-template-columns:1fr 80px 100px 28px;gap:6px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.jb-part input{width:100%}.jb-oh{grid-column:1/-1}
 .jb-step{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:16px}.jb-step input{width:22px;height:22px}.jb-step span{flex:1}.jb-step.done span{text-decoration:line-through;color:var(--muted)}.jb-addstep{display:flex;gap:8px;margin-top:8px}.jb-addstep input{flex:1}
-@media (max-width:860px){.jb-part{grid-template-columns:1fr 64px 84px 24px}}
+@media screen and (max-width:860px){.jb-part{grid-template-columns:1fr 64px 84px 24px}}
 /* square deposit splitter */
 .sqd-row{display:flex;gap:10px;align-items:center;cursor:pointer}.sqd-row>input[type=checkbox]{width:22px;height:22px;flex:none}.sqd-row.on{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
 .sqd-amt{display:flex;flex-direction:column;gap:4px;width:96px;flex:none}.sqd-amt input{width:100%;text-align:right}
@@ -796,19 +796,33 @@ tr.sqsel td:first-child{width:34px}tr.sqsel.on{background:color-mix(in srgb,var(
 .sqsel-bar>div:first-child{flex:1 1 160px;min-width:0}.sqsel-bar .actions{display:flex;gap:8px;flex:none;margin-left:auto}
 .bcard.bpick{cursor:pointer}.bcard.bpick.on{outline:2px solid var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--surface))}.bcard.bpick .sqbox{width:18px;height:18px;vertical-align:-3px;margin-right:4px}
 .board.picking .bcol:not(.sel){display:block}.board.picking .bcol .bcol-h{display:flex}.board.picking .bcol:has(.bcard.bpick)~.x{}
-@media (max-width:860px){.sqsel-bar{bottom:calc(env(safe-area-inset-bottom) + 76px)}}
+@media screen and (max-width:860px){.sqsel-bar{bottom:calc(env(safe-area-inset-bottom) + 76px)}}
 .board.picking{padding-bottom:110px}
 /* Duet inbox */
 .din-list{margin:0;padding-left:18px}.din-list li{margin:3px 0;font-size:14px}.din-list li.warn{color:var(--warn, #8a5a00)}.din-list li.neg{color:var(--bad, #b3261e)}
 .din-json{font-size:12px;background:var(--surface-2, #f3f4f6);padding:8px 10px;border-radius:8px;overflow:auto;max-height:220px;margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
-@media print{ @page{size:letter portrait;margin:0.5in} .doc{max-width:none!important;width:100%!important} .doc table{width:100%!important} .topbar,.tabbar,.bottombar,header.app-top,nav{display:none!important} }
+.printonly{display:none}
+#printRoot{position:fixed;left:-20000px;top:0;width:8.5in;pointer-events:none}
+@media print{ @page{size:letter portrait;margin:0.5in}
+  .pagehead .printonly{display:block!important} .pagehead h1 .itile,.pagehead h1 svg{display:none!important}
+  *,*::before,*::after{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;animation:none!important;transition:none!important}
+  html,body{position:static!important;top:auto!important;overflow:visible!important;height:auto!important;background:#fff!important}
+  :root,:root[data-theme]{--surface:#fff!important;--ink:#000!important;--line:#ccc!important;--muted:#444!important;--bg:#fff!important;--chip:#f1f1f1!important;--primary:#1D3A5E!important;--brass-soft:#F3EBDA!important;color-scheme:light!important}
+  #iosbar,.toolbar,.filters,.syncline,#undoBar,.ss-list,.vq-chip,button.linkbtn,main .actions{display:none!important}
+  main,#main{margin:0!important;padding:0!important;max-width:none!important;width:100%!important;opacity:1!important;transform:none!important}
+  main:not(:has(.doc)) .pagehead{display:block!important} main .pagehead h1{font-size:20px}
+  .tbl{overflow:visible!important} main table{width:100%!important;min-width:0!important;font-size:11px} main td,main th{white-space:normal;padding:4px 6px} tr,.item,.panel h2{break-inside:avoid} thead{display:table-header-group}
+  html:not(.prdoc) #printRoot{display:none!important}
+  html.prdoc body>*:not(#printRoot){display:none!important} html.prdoc,html.prdoc body{margin:0!important;padding:0!important}
+  html.prdoc #printRoot{position:static;left:auto;width:100%;display:block} html.prdoc .prpage{display:block;width:8.5in;height:10.98in;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact} html.prdoc .prpage:last-child{break-after:auto} html.prdoc.prios .prpage{width:100%;height:auto;break-inside:avoid} }
+@media print{ .doc{max-width:none!important;width:100%!important} .doc table{width:100%!important} .topbar,.tabbar,.bottombar,header.app-top,nav{display:none!important} }
 .invtbl tr.found td{background:var(--brass-soft)}.invtbl tr.found td:first-child{box-shadow:inset 4px 0 0 var(--brass)}
 .din-row{display:block;cursor:default}.din-main{cursor:pointer}.din-acts{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.din-acts:empty{display:none}.din-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:6px 0}.din-kv span{color:var(--muted)}.din-kv b{font-weight:500;overflow-wrap:anywhere}.din-note .s.warn{color:var(--warn,#8a5a00)}.din-note .s{white-space:normal}
 .vq-line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.vq-chip{position:fixed;z-index:1000;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:4px}.vq-chip[hidden]{display:none}
 .syncline{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 8px;padding-right:58px}
 @media print{.syncline{display:none}}
-@media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
-@media (max-width:860px) and (prefers-reduced-motion:reduce){
+@media screen and (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
+@media screen and (max-width:860px) and (prefers-reduced-motion:reduce){
   .sheet-card,.sheet-card.narrow,#main.fadein,body.ios-tabnav #main.fadein,body.ios-backnav #main.fadein{animation:none !important}
 }
 
@@ -1070,7 +1084,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "62e1aeadfc";
+const APP_BUILD = "2bb1247948";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -2812,7 +2826,7 @@ const HELP = [
   ["Can I send several invoices to the same person in one email?", `Yes. Open the customer → <b>Email invoices</b>. All their unpaid invoices are ticked; untick any you don't want. Or open one invoice → <b>Email invoice</b> and tick the customer's other open invoices in the list. Each invoice goes as its own PDF in the same email, the message lists them with the total due, and every one gets the SENT stamp.`],
   ["I sent the wrong invoice. Can I unsend it?", `<b>Right after you press Send</b>, a bar at the bottom says "Sending invoice … in 30s". Tap <b>Undo</b> and nothing goes out; the email form comes back so you can fix it. (<b>Send now</b> skips the wait. Keep the app open for the 30 seconds.)<br><br><b>After it has gone out</b>, no email program can pull a message back out of someone else's inbox. Open the invoice → <b>Remove SENT stamp</b> (one tap) puts it back to "not sent". To also tell the customer, press <b>Email a correction</b>: it sends a short "please disregard" note that you see and can change first. Then fix the invoice with <b>Edit</b> and email it again.`],
   ["How do I copy someone (like a bookkeeper) on a customer's invoices?", `Two ways:<ol><li>Open the customer → <b>Edit</b> → type their email in <b>CC on invoices</b> → Save.</li><li>Or when emailing an invoice, type it in the <b>CC</b> box and leave "Always CC these people" checked.</li></ol>From then on they're copied on every invoice you email that customer. Use commas for more than one person.`],
-  ["How do I print or save a PDF?", `Open the invoice → <b>Save PDF</b> to keep a copy, or <b>Print</b>. If the print window doesn't open, the app offers to save the PDF; open it and press Ctrl+P (computer) or Share → Print (iPhone).`],
+  ["How do I print or save a PDF?", `Open the invoice → <b>Save PDF</b> to keep a copy, or <b>Print</b>. Purchase orders, statements, checks and reports have Print buttons too. If your browser doesn't open its print window, the app tells you and offers the PDF instead.`],
   ["What do the PAID and SENT stamps mean?", `<b>SENT</b> (blue) = you emailed it or pressed "Mark as sent". <b>PAID</b> (green) = payments cover the full amount; it shows the date and check number. The stamps also appear on the PDF.`],
   ["The state took a different amount than the app recorded. How do I fix it?", `Go to <b>Taxes</b> and find the return (it shows <b>Paid $… on …</b>). Press <b>Change amount paid</b>, type exactly what your bank statement shows, and the date it came out. Your cash in bank updates to match.<br><br>If the books still show a few cents or dollars owed for that return afterward (Colorado keeps a small fee, or it's rounding), tick <b>This return is settled. Clear the leftover</b>. The app zeroes it out so it doesn't carry into the next return. Filed with no payment recorded? The same button says <b>Add what was paid</b>.`],
   ["How do I change a paid invoice, or how it was paid?", `Open the invoice. Under <b>Payments</b>, change the <b>Paid by</b> box (Check, Cash, Square, Card, Venmo…) and it saves right away. <b>Edit payment</b> changes the date, amount, check number or fee.<br><br>To change the invoice itself, press <b>Edit</b>. Paid invoices show the payment at the bottom with its <b>Paid by</b> box too. Tick <b>Keep it paid in full</b> and if you change the total, the payment changes to match so it stays PAID.`],
@@ -3045,7 +3059,7 @@ const REPORT_VIEW = {
 };
 VIEWS.report = id => { UI.range = UI.range || {from:todayISO().slice(0, 4) + "-01-01", to:todayISO()}; UI.reportId = id; if (id !== "monthly") UI.repMonth = null; const meta = REPORTS.find(r => r[0] === id) || REPORTS[0];
   const body = (REPORT_VIEW[id] || REPORT_VIEW.pl)();
-  return `<a class="back" href="#/reports">‹ Reports</a><div class="pagehead"><div><h1>${meta[1]}</h1><p>${esc(S.company.name)}</p></div></div><div class="panel">${body}</div>`; };
+  return `<a class="back" href="#/reports">‹ Reports</a><div class="pagehead"><div><h1>${meta[1]}</h1><p>${esc(S.company.name)}</p>${id === "monthly" ? "" : `<p class="printonly">${["bs","aging"].includes(id) ? "As of " + fmtDate(UI.range.to) : id === "ap" ? "As of " + fmtDate(todayISO()) : fmtDate(UI.range.from) + " to " + fmtDate(UI.range.to)}</p>`}</div></div><div class="panel">${body}</div>`; };
 
 VIEWS.accounts = () => { const b = balances(null, todayISO()); let last = "";
   return `<div class="pagehead"><div><h1>Chart of accounts</h1></div><div class="actions"><button class="btn primary" data-act="newAccount">New account</button><button class="btn" data-act="newJournal">Journal entry</button></div></div>
@@ -4374,7 +4388,7 @@ VIEWS.inbox = () => { UI.mailCat = UI.mailCat || {}; UI.mailCust = UI.mailCust |
   ${tab === "sort" ? `<section class="panel"><div class="list">${list.map(mailCard).join("") || empty(UI.inbox ? "All sorted. Nice work." : "Press Check my email to pull in the last 30 days of your inbox.")}</div></section>
     <p class="small muted">Promotions and social tabs are skipped. Spam and personal emails you've sorted twice from the same sender get filed automatically. Watch for "quote requests" from strangers offering to overpay by check: a common scam aimed at engravers.</p>` : ""}
   ${tab === "sorted" ? `<section class="panel"><div class="list">${sorted.map(x => `<div class="item" style="cursor:default"><div><div class="t">${esc(x.subject || "(no subject)")}</div><div class="s">${esc(x.from)} · ${fmtDate((x.date || "").slice(0, 10))}</div><div class="s"><span class="badge ${x.cat === "spam" ? "bad" : SUP_CATS.has(x.cat) ? "brass" : CUST_CATS.has(x.cat) || x.cat === "lead" ? "good" : ""}">${esc(catLabel(x.cat))}</span>${x.auto ? ' <span class="badge">auto</span>' : ""} ${linkTxt(x)}</div></div><div class="r"><button class="btn small" data-act="unfileMail" data-id="${x.id}">Re-sort</button></div></div>`).join("") || empty("Nothing sorted yet.")}</div></section>` : ""}
-  ${tab === "rules" ? `<section class="panel"><p class="muted" style="margin-top:0">Each time you sort an email with "Always sort" checked, the app remembers the sender. Remove one here if it's wrong.</p><div class="list">${S.mailrules.slice().sort((a, b) => (b.n || 0) - (a.n || 0)).map(r => `<div class="item" style="cursor:default"><div><div class="t">${esc(r.key.startsWith("@") ? "Anyone " + r.key : r.key)}</div><div class="s">${esc(catLabel(r.cat))}${r.customerId ? " · " + esc(custName(r.customerId)) : ""}${r.vendorId ? " · " + esc(vendName(r.vendorId)) : ""} · used ${r.n || 1}×</div></div><div class="r"><button class="btn small danger" data-act="delRule" data-id="${r.id}">Remove</button></div></div>`).join("") || empty("Nothing learned yet. Sort a few emails and it starts to recognize senders.")}</div></section>` : ""}`; };
+  ${tab === "rules" ? `<section class="panel"><p class="muted" style="margin-top:0">Each time you sort an email with "Always sort" checked, the app remembers the sender. Remove one here if it's wrong.</p><div class="list">${S.mailrules.slice().sort((a, b) => (b.n || 0) - (a.n || 0)).map(r => `<div class="item" style="cursor:default"><div><div class="t">${esc(r.key.startsWith("@") ? "Anyone " + r.key : r.key)}</div><div class="s">${esc(catLabel(r.cat))}${r.customerId ? " · " + esc(custName(r.customerId)) : ""}${r.vendorId ? " · " + esc(vendName(r.vendorId)) : ""} · used ${r.n || 1}×</div></div><div class="r"><button class="btn small danger" data-act="delMailRule" data-id="${r.id}">Remove</button></div></div>`).join("") || empty("Nothing learned yet. Sort a few emails and it starts to recognize senders.")}</div></section>` : ""}`; };
 async function doFileMail(id){ const m = (UI.inbox || []).find(x => x.id === id); if (!m) return; const card = document.querySelector(`[data-mail="${CSS.escape(id)}"]`); if (!card) return;
   const cat = card.querySelector("[data-mail-cat]").value; if (!cat) return toast("Choose what this email is.");
   const e = emailOf(m.from), nm = nameFromSender(m), learn = card.querySelector("[data-mail-learn]")?.checked, dom = domainOf(e);
@@ -5113,7 +5127,7 @@ VIEWS.purchaseorders = () => { const f = UI.filter.pord || "open", isOpen = o =>
   ${words.length ? `<p class="small muted" style="margin:0 0 6px">${rows.length} PO${rows.length === 1 ? "" : "s"} found, searching all purchase orders.</p>` : ""}
   <div class="polist">${shown.map(o => `<div class="porow"><div class="pomain" data-act="editPO" data-id="${o.id}" role="button" tabindex="0"><b>${esc(poNo(o) || "Order")}</b> · ${esc(vendName(o.vendorId) || "Supplier")}<div class="small muted">${fmtDate(o.date)} · ${(o.lines || []).length} line${(o.lines || []).length === 1 ? "" : "s"}${o.sentAt ? " · emailed " + fmtDate(o.sentAt.slice(0, 10)) + (o.sentTo ? " to " + esc(o.sentTo) : "") : o.status === "draft" ? " · not sent yet" : ""}${o.expected ? " · needed by " + fmtDate(o.expected) : ""}</div></div>
     <div class="poright">${poBadge(o)}<div class="num" style="margin-top:4px"><b>${money(poTotal(o))}</b></div></div>
-    <div class="actions">${o.status !== "received" && o.status !== "cancelled" ? `<button class="btn small primary" data-act="emailPO" data-id="${o.id}">${o.sentAt ? "Email again" : "Email to supplier"}</button>` : ""}<button class="btn small" data-act="pdfPOAct" data-id="${o.id}">PDF</button>${o.status === "placed" || o.status === "shipped" ? `<button class="btn small" data-act="poArrived" data-id="${o.id}">Arrived</button>` : ""}<button class="btn small" data-act="editPO" data-id="${o.id}">${o.status === "received" ? "View / edit" : "Edit"}</button></div></div>`).join("") || empty(words.length ? "No purchase orders match that search." : S.pos.length ? "No purchase orders here." : "Make a purchase order, then email it to your supplier as a PDF.", S.pos.length ? "" : '<button class="btn primary" data-act="newPurchaseOrder">Create your first PO</button>')}</div>${capMore("pord", rows.length)}</div>
+    <div class="actions">${o.status !== "received" && o.status !== "cancelled" ? `<button class="btn small primary" data-act="emailPO" data-id="${o.id}">${o.sentAt ? "Email again" : "Email to supplier"}</button>` : ""}<button class="btn small" data-act="pdfPOAct" data-id="${o.id}">PDF</button><button class="btn small" data-act="printPO" data-id="${o.id}">Print</button>${o.status === "placed" || o.status === "shipped" ? `<button class="btn small" data-act="poArrived" data-id="${o.id}">Arrived</button>` : ""}<button class="btn small" data-act="editPO" data-id="${o.id}">${o.status === "received" ? "View / edit" : "Edit"}</button></div></div>`).join("") || empty(words.length ? "No purchase orders match that search." : S.pos.length ? "No purchase orders here." : "Make a purchase order, then email it to your supplier as a PDF.", S.pos.length ? "" : '<button class="btn primary" data-act="newPurchaseOrder">Create your first PO</button>')}</div>${capMore("pord", rows.length)}</div>
   <p class="small muted">When the order shows up, tap <b>✓ Arrived</b> to add it to your stock and record what you paid.</p>`; };
 const poCard = o => { const ls = o.lines || [], nm = l => { const it = String(l.ref || "").startsWith("i:") ? byId("items", l.ref.slice(2)) : null; return it ? it.name : l.memo || acctName(String(l.ref || "").slice(2)); };
   return `<div class="ordcard"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div><div class="t" style="font-weight:700;font-size:16px;cursor:pointer" data-act="editPO" data-id="${o.id}">${esc(vendName(o.vendorId) || "Supplier")}${o.poNum ? " · " + esc(poNo(o)) : ""}${o.orderNo ? " · #" + esc(o.orderNo) : ""}</div>
@@ -5597,9 +5611,9 @@ const FORMS = {
     if (!ids.length) return formErr(f, "Tick at least one check to print."); if (!(start > 0)) return formErr(f, "Type the number of the first check in your printer.");
     await chkSaveAdj(f);
     const list = ids.map(id => byId("expenses", id) ? {kind:"exp", r:byId("expenses", id)} : byId("billpays", id) ? {kind:"bp", r:byId("billpays", id)} : null).filter(Boolean);
-    saveFile(`Checks-${start}${list.length > 1 ? "-" + (start + list.length - 1) : ""}.pdf`, checksPDF(list, start, {}));
+    checkOut(`Checks-${start}${list.length > 1 ? "-" + (start + list.length - 1) : ""}.pdf`, () => checksPDF(list, start, {}));
     UI.chkJob = {acct, start, ids:list.map(x => x.r.id)};
-    openSheet("Did the checks print right?", `<p>${list.length} check${list.length === 1 ? "" : "s"}, numbers <b>${start}${list.length > 1 ? "–" + (start + list.length - 1) : ""}</b>. Print the PDF at <b>100% / Actual size</b>.</p>
+    openSheet("Did the checks print right?", `<p>${list.length} check${list.length === 1 ? "" : "s"}, numbers <b>${start}${list.length > 1 ? "–" + (start + list.length - 1) : ""}</b>. Print at <b>100% / Actual size</b>.</p>${isIOS() ? "" : `<p class="small"><button type="button" class="linkbtn small" data-act="printSave">Save them as a PDF instead</button></p>`}
       <div class="move-list"><button class="move-btn" data-act="chkDone"><b>✓ Yes, they all printed right</b><span>Saves the check numbers to your books</span></button>
       <button class="move-btn" data-act="chkRedo"><b>Something went wrong</b><span>Nothing is saved. Go back, fix the number or alignment, and print again</span></button></div>`, true); return "keep"; },
   async spend(f){ const fromAcct = (f.querySelector("[name=fromAcct]:checked") || {}).value, payee = val(f, "payee"), cat = f.elements.cat.value, total = r2(+f.elements.amount.value || 0);
@@ -6067,7 +6081,7 @@ const ACT = {
     else await mailAttToBooks(P.m, P.a, "customer"); },
   skipMail(el){ UI.mailSkip = {...(UI.mailSkip || {}), [el.dataset.id]:true}; render(); },
   async unfileMail(el){ const x = byId("mail", el.dataset.id); if (!x) return; await remove("mail", x.id); UI.inbox = [...(UI.inbox || []), {id:x.id, from:x.from, subject:x.subject, snippet:x.snippet, date:x.date, url:x.url, s:{cat:x.cat, customerId:x.customerId, vendorId:x.vendorId, why:"you sorted it this way before"}}]; UI.inboxTab = "sort"; render(); },
-  delRule(el){ confirmBox("Stop sorting this sender automatically?", "Remove", async () => { await remove("mailrules", el.dataset.id); }); },
+  delMailRule(el){ confirmBox("Stop sorting this sender automatically?", "Remove", async () => { await remove("mailrules", el.dataset.id); }); },
   async inqLead(el){ const c = (UI.orderCands || []).find(x => x.id === el.dataset.id); if (!c) return; const m = c.messages[0], email = emailOf(m.sender);
     const name = (String(m.sender).replace(/<.*>/, "").replace(/"/g, "").trim()) || email;
     const dom = email.split("@")[1] || ""; const org = FREE_MAIL.test(email) ? name : dom.split(".")[0].replace(/[-_]/g, " ").replace(/\b\w/g, x => x.toUpperCase());
@@ -6153,7 +6167,7 @@ const ACT = {
     for (let k = 0; k < j.ids.length; k++) { const id = j.ids[k], col = byId("expenses", id) ? "expenses" : "billpays", r = byId(col, id); if (!r) continue; const x = clone(r); delete x.toPrint; await put(col, {...x, ref:String(j.start + k), printedAt:todayISO()}); }
     await saveCompany({nextCheck:{...(S.company.nextCheck || {}), [j.acct]:j.start + j.ids.length}}); toast(`Saved check${j.ids.length === 1 ? "" : "s"} #${j.start}${j.ids.length > 1 ? "–" + (j.start + j.ids.length - 1) : ""}`); UI.chkJob = null; closeSheet(); },
   chkRedo(){ const j = UI.chkJob; UI.chkJob = null; printChecksForm(j ? j.ids : null, j ? j.acct : null); },
-  async chkTest(el){ const f = el.closest("form"); await chkSaveAdj(f); saveFile("Check-alignment-test.pdf", checksPDF([{kind:"exp", r:{}}], 0, {test:true})); toast("Test saved. Print it on plain paper at 100%."); },
+  async chkTest(el){ const f = el.closest("form"); await chkSaveAdj(f); checkOut("Check-alignment-test.pdf", () => checksPDF([{kind:"exp", r:{}}], 0, {test:true})); toast("Print the test on plain paper at 100%."); },
   spendPastAll(el){ const box = el.parentElement.querySelector("[data-sp-past]"); box.hidden = !box.hidden; if (!box.hidden) { box.querySelector(".sp-pastlist").innerHTML = spendPastList(""); box.querySelector("[data-sp-pastq]").focus(); } },
   spendRepeat(el){ const e = byId("expenses", el.dataset.eid), f = el.closest("form"); if (!e || !f) return; const lines = e.lines || [], who = e.vendorId ? vendName(e.vendorId) : e.payee;
     const r = f.querySelector(`[name=fromAcct][value="${e.fromAcct}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change", {bubbles:true})); }
@@ -7618,7 +7632,7 @@ async function pqSave(f){ const r = pqRead(f), id = f.dataset.id || "";
 function pqDone(pid){ const r = byId("prequals", pid), c = byId("customers", r.customerId);
   openSheet("Saved to your CRM", `<p style="margin-top:0">✓ <b>${esc(c ? c.name : r.org || r.name)}</b> is in your CRM with these answers on their timeline.</p><p class="small">${[1, 2, 3].map(n => { const d = pqStepDone(r, n); return `Step ${n} ${d.n === d.of ? "✓" : d.n + "/" + d.of}`; }).join(" · ")}</p>
    <div class="pq-sum">${PQ_Q.filter(q => r.answers[q[0]]).map(q => `<div><span>${esc(q[1])}</span><b>${esc(r.answers[q[0]])}</b></div>`).join("") || '<p class="small muted">No answers yet.</p>'}</div>
-   <div class="formfoot" style="flex-wrap:wrap"><button type="button" class="btn" data-act="pqPdf" data-id="${pid}">Download PDF</button><a class="btn" href="#/customer/${r.customerId}">Open customer</a><button type="button" class="btn" data-act="pqJob" data-id="${pid}">Start job list</button><button type="button" class="btn" data-act="pqEmail" data-id="${r.customerId}">Email next step</button><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="estimate">Start estimate</button><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="invoice">Start invoice</button></div>`); render(); }
+   <div class="formfoot" style="flex-wrap:wrap"><button type="button" class="btn" data-act="pqPdf" data-id="${pid}">Download PDF</button><button type="button" class="btn" data-act="pqPrint" data-id="${pid}">Print</button><a class="btn" href="#/customer/${r.customerId}">Open customer</a><button type="button" class="btn" data-act="pqJob" data-id="${pid}">Start job list</button><button type="button" class="btn" data-act="pqEmail" data-id="${r.customerId}">Email next step</button><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="estimate">Start estimate</button><button type="button" class="btn primary" data-act="pqStart" data-id="${pid}" data-kind="invoice">Start invoice</button></div>`); render(); }
 function pqStart(pid, kind){ const r = byId("prequals", pid), c = byId("customers", r.customerId); if (!c) { toast("That customer was removed."); return; } const est = kind === "estimate";
   const inv = {customerId:c.id, date:todayISO(), terms:c.terms || "Net 30", num:est ? "E" + (S.company.nextEstimate || 1001) : nextInvNum(), taxRate:custTax(c), lines:[], memo:S.company.defaultMemo ?? "Thank you for your business!", jobStatus:"new", privNote:pqSummary(r), ...(r.needByDate ? {neededBy:r.needByDate} : {})};
   if (est) inv.due = addDays(inv.date, 30); closeSheet(); invoiceForm(inv, c.id, est ? "estimate" : "invoice"); }
@@ -7664,7 +7678,7 @@ function pqMatch(r){ const c = (r.email && S.customers.find(x => [x.email, ...(x
   return {...old, name:old.name || r.name, email:old.email || r.email, phone:old.phone || r.phone, org:old.org || r.org, answers:ans, needByDate:old.needByDate || base.needByDate, notes:[old.notes, r.notes].filter(Boolean).join("\n")}; }
 VIEWS.prequal = () => { const L = S.prequals.slice().sort((a, b) => (b.savedAt || b.date || "") < (a.savedAt || a.date || "") ? -1 : 1);
   return `<div class="pagehead"><div><h1>Pre-qualifying checklist</h1><p>Three short steps so customers aren't buried in questions: the basics first, the details once they're interested, and the order details when they say yes. Each step has a short script for calls and a short email. Answers go straight into the CRM.</p></div>
-   <div class="actions"><button class="btn primary" data-act="pqNew">Fill one out</button><button class="btn" data-act="pqEmail">Email to a customer</button><button class="btn" data-act="pqImport">Bring in a filled one</button><button class="btn" data-act="pqBlank">Blank PDF</button></div></div>
+   <div class="actions"><button class="btn primary" data-act="pqNew">Fill one out</button><button class="btn" data-act="pqEmail">Email to a customer</button><button class="btn" data-act="pqImport">Bring in a filled one</button><button class="btn" data-act="pqBlank">Blank PDF</button><button class="btn" data-act="pqPrint">Print blank</button></div></div>
    <section class="panel">${L.length ? `<div class="list">${L.map(r => { const c = byId("customers", r.customerId), a = r.answers || {}, n = PQ_Q.filter(q => String(a[q[0]] || "").trim()).length;
      return `<div class="item click" data-act="pqOpen" data-id="${r.id}"><div style="min-width:0"><div class="t">${esc(c ? c.name : r.org || r.name || "Checklist")}${r.name && c && r.name !== c.name ? ` <span class="small muted">· ${esc(r.name)}</span>` : ""}</div>
        <div class="s">${fmtDate(r.date)} · ${[1, 2, 3].map(k => { const d = pqStepDone(r, k); return "Step " + k + " " + (d.n === d.of ? "✓" : d.n + "/" + d.of); }).join(" · ")}${r.needByDate ? " · needed by " + fmtDate(r.needByDate) : ""}${a.budget ? " · budget " + esc(a.budget.slice(0, 30)) : ""}${a.count ? " · count: " + esc(a.count.slice(0, 30)) : ""}</div></div><div class="r">›</div></div>`; }).join("")}</div>`
@@ -8332,14 +8346,6 @@ ACT.setFixDismiss = () => saveCompany({settingsFixDismissed:true}).then(render);
   const i = html.indexOf('<section'); return i >= 0 ? html.slice(0, i) + n + html.slice(i) : n + html; }; }
 /* ======================= Print = the same PDF you email (letter size, no cut-off columns) ======================= */
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-ACT.printDoc = el => { const kind = el.dataset.kind || "invoice", doc = byId(kind === "estimate" ? "estimates" : "invoices", el.dataset.id); if (!doc) return toast("Couldn't find that document.");
-  let bytes; try { bytes = docPDF(doc, kind); } catch(e) { return printSheet(doc, kind); }
-  const url = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"}));
-  if (isIOS()) { const w = window.open(url, "_blank"); if (!w) printSheet(doc, kind); else toast("Tap Share, then Print"); setTimeout(() => URL.revokeObjectURL(url), 120000); return; }
-  document.querySelectorAll("iframe[data-printpdf]").forEach(x => x.remove());
-  const fr = document.createElement("iframe"); fr.dataset.printpdf = ""; fr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0"; fr.src = url;
-  fr.onload = () => setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e) { const w = window.open(url, "_blank"); if (!w) printSheet(doc, kind); } setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000); }, 300);
-  document.body.appendChild(fr); toast("Opening the print window…"); };
 /* the app's own print styles: if the page itself is printed (Ctrl+P), use the full-width desktop layout */
 
 /* ======================= Settings protection (Dec 22): history, watchdog, early-write alarm ======================= */
@@ -8543,6 +8549,70 @@ document.addEventListener("change", e => { const t = e.target; if (t.name === "v
   addEventListener("scroll", place, true); addEventListener("resize", place); if (window.visualViewport) visualViewport.addEventListener("resize", place);
 })();
 
+/* ======================= Printing (Dec 29): the exact PDF pages, drawn on the page, through the browser's own print window ======================= */
+{ const _b = MiniPDF.prototype.bytes; MiniPDF.prototype.bytes = function(){ this.serif = PDF_FONT === "T"; const r = _b.call(this); MiniPDF.last = this; return r; }; }
+const PDF_UNWIN = Object.fromEntries([["\x96","\u2013"],["\x97","\u2014"],["\x91","\u2018"],["\x92","\u2019"],["\x93","\u201C"],["\x94","\u201D"],["\x95","\u2022"],["\x85","\u2026"]]);
+/* turns one page of PDF drawing commands into an SVG of the same size */
+function pdfPageSVG(P, i){ const out = [], f2 = n => +(+n).toFixed(3), css = a => "rgb(" + a.map(v => Math.round(v * 255)).join(",") + ")"; let st = {f:[0,0,0], s:[0,0,0], w:1}, stack = [], N = [], path = "", font = ["F1", 10], pos = [0, 0], depth = 0, str = "";
+  const fam = P.serif ? "'Times New Roman',Times,serif" : "Arial,Helvetica,sans-serif", keep = PDF_FONT;
+  const re = /\((?:\\.|[^\\()])*\)|\/[A-Za-z0-9]+|-?\d*\.?\d+|[A-Za-z*]+/g; let m; const src = P.pages[i].join("\n");
+  PDF_FONT = P.serif ? "T" : "H";
+  while ((m = re.exec(src))) { const t = m[0];
+    if (t[0] === "(") { str = t.slice(1, -1).replace(/\\(.)/g, "$1"); continue; } if (t[0] === "/") { N.push(t.slice(1)); continue; } if (/^-?[\d.]/.test(t)) { N.push(+t); continue; }
+    if (t === "q") stack.push({st:{...st}, depth}); else if (t === "Q") { const o = stack.pop(); if (o) { while (depth > o.depth) { out.push("</g>"); depth--; } st = o.st; } }
+    else if (t === "cm") { out.push(`<g transform="matrix(${N.slice(-6).map(f2).join(" ")})">`); depth++; }
+    else if (t === "rg") st.f = N.slice(-3); else if (t === "RG") st.s = N.slice(-3); else if (t === "w") st.w = N[N.length - 1];
+    else if (t === "m") path += `M${N.slice(-2).map(f2).join(" ")}`; else if (t === "l") path += `L${N.slice(-2).map(f2).join(" ")}`; else if (t === "re") { const [x, y, w, h] = N.slice(-4).map(f2); path += `M${x} ${y}h${w}v${h}h${-w}z`; }
+    else if (t === "S") { out.push(`<path d="${path}" fill="none" stroke="${css(st.s)}" stroke-width="${st.w}"/>`); path = ""; } else if (t === "f") { out.push(`<path d="${path}" fill="${css(st.f)}"/>`); path = ""; }
+    else if (t === "Tf") font = [N[N.length - 2], N[N.length - 1]]; else if (t === "Td") pos = N.slice(-2);
+    else if (t === "Tj") { if (str.trim()) { const b = font[0] === "F2", w = tw(str, font[1], b); out.push(`<text transform="matrix(1 0 0 -1 ${f2(pos[0])} ${f2(pos[1])})" font-family="${fam}" font-size="${font[1]}"${b ? ' font-weight="700"' : ""} fill="${css(st.f)}" textLength="${f2(w)}" lengthAdjust="spacingAndGlyphs" xml:space="preserve">${esc(Array.from(str).map(c => PDF_UNWIN[c] || c).join(""))}</text>`); } }
+    else if (t === "Do") { const im = P.imgs[+String(N[N.length - 1]).slice(2) - 1]; if (im) out.push(`<image width="1" height="1" transform="matrix(1 0 0 -1 0 1)" preserveAspectRatio="none" href="data:image/jpeg;base64,${im.b64}"/>`); }
+    N = []; }
+  while (depth-- > 0) out.push("</g>");
+  PDF_FONT = keep; return `<svg class="prpage" viewBox="0 0 612 792" preserveAspectRatio="xMinYMin slice" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(1 0 0 -1 0 792)">${out.join("")}</g></svg>`; }
+let PRJOB = null;
+function printClean(){ if (PRJOB && PRJOB.title) { document.title = PRJOB.title; PRJOB.title = ""; } document.documentElement.classList.remove("prdoc"); ["printRoot", "printCss"].forEach(id => { const x = document.getElementById(id); if (x) x.remove(); }); }
+/* make() returns the PDF bytes; the same pages are printed */
+async function printPages(make, fname){ let bytes, P; try { MiniPDF.last = null; bytes = make(); P = MiniPDF.last; } catch(e) { console.error(e); } if (!bytes || !P) { toast("Couldn't build that page to print."); return false; }
+  printClean(); PRJOB = {fname, bytes, title:""};
+  const root = document.createElement("div"); root.id = "printRoot"; root.setAttribute("aria-hidden", "true"); root.innerHTML = P.pages.map((_, i) => pdfPageSVG(P, i)).join("");
+  const st = document.createElement("style"); st.id = "printCss"; st.textContent = "@media print{@page{size:8.5in 11in;margin:0}}"; document.head.appendChild(st); document.body.appendChild(root);
+  await Promise.all(P.imgs.map(im => { const i = new Image(); i.src = "data:image/jpeg;base64," + im.b64; return i.decode ? i.decode().catch(() => {}) : 0; })); await new Promise(r => setTimeout(r, 80));
+  document.documentElement.classList.add("prdoc"); PRJOB.title = document.title; document.title = fname.replace(/\.pdf$/i, "");
+  let started = false; const on = () => { started = true; }; window.addEventListener("beforeprint", on);
+  const t0 = Date.now(); try { window.print(); } catch(e) {}
+  if (isIOS()) { const end = () => { printClean(); window.removeEventListener("hashchange", end); }; window.addEventListener("hashchange", end); setTimeout(end, 60000); }
+  else if (Date.now() - t0 > 700) printClean(); else { const end = () => setTimeout(printClean, 300); window.addEventListener("afterprint", end, {once:true}); setTimeout(() => { if (!started) printClean(); }, 1500); }
+  setTimeout(() => { window.removeEventListener("beforeprint", on); if (!started && Date.now() - t0 < 4000) printHelp(); }, 1500);
+  return true; }
+/* never a silent failure: if the browser didn't open its print window, say so and give two other ways */
+function printHelp(){ const j = PRJOB; if (!j) return; const h = `<p style="margin-top:0">Your browser didn't open its print window. Use one of these instead:</p><div class="actions"><button type="button" class="btn primary" data-act="printOpen">Open the PDF</button><button type="button" class="btn" data-act="printSave">Save the PDF</button></div><p class="small muted">Then press <b>Ctrl+P</b> on a computer, or <b>Share → Print</b> on a phone.</p>`;
+  if ($("#sheet").hidden) openSheet("Print " + j.fname.replace(/\.pdf$/i, ""), h, true); else $("#sheetBody").insertAdjacentHTML("afterbegin", `<div class="notice" data-nodraft>${h}</div>`); }
+ACT.printOpen = () => { if (!PRJOB) return; const u = URL.createObjectURL(new Blob([PRJOB.bytes], {type:"application/pdf"})), w = window.open(u, "_blank"); if (!w) ACT.printSave(); setTimeout(() => URL.revokeObjectURL(u), 300000); };
+ACT.printSave = () => { if (PRJOB) saveFile(PRJOB.fname, PRJOB.bytes); };
+ACT.printDoc = el => { const kind = el.dataset.kind || "invoice", doc = byId(kind === "estimate" ? "estimates" : "invoices", el.dataset.id); if (!doc) return toast("Couldn't find that document."); return printPages(() => docPDF(doc, kind), pdfName(doc, kind === "estimate" ? "estimate" : undefined)); };
+ACT.printPO = async el => { const o = await ensurePoNum(byId("pos", el.dataset.id)); return printPages(() => poPDF(o), poFile(o)); };
+ACT.pqPrint = el => { const r = el.dataset.id ? byId("prequals", el.dataset.id) : null; return printPages(() => pqPDF(r, !r), "Awards Pre-Qualification Checklist.pdf"); };
+/* checks: an iPhone adds its own margins, which would move the check, so it still gets the PDF */
+function checkOut(fname, make){ if (isIOS()) { saveFile(fname, make()); return; } printPages(make, fname); }
+/* customer statement: a real PDF (it used to download as a web page file) */
+function statementPDF(c){ const t = todayISO(), co = S.company, lk = docLook(); PDF_FONT = lk.font === "serif" ? "T" : "H"; const P = new MiniPDF(), L = 50, R = 562, gray = [0.35, 0.39, 0.45], acc = lk.style === "minimal" ? [0.09, 0.13, 0.17] : hexRgb(lk.accent);
+  const open = S.invoices.filter(i => i.customerId === c.id && invBalance(i) > 0.004).sort((a, b) => a.date < b.date ? -1 : 1), b = [0,0,0,0,0]; open.forEach(i => { const d = daysBetween(i.due || i.date, t); b[d <= 0 ? 0 : d <= 30 ? 1 : d <= 60 ? 2 : d <= 90 ? 3 : 4] += invBalance(i); }); const total = b.reduce((s, x) => s + x, 0);
+  let y = 64, lx = L, lb = 0; if (lk.logo !== "off") { const lh = ({s:56, m:78, l:104})[lk.logo] || 78, lw = lh * LOGO_W / LOGO_H; P.image(LOGO_JPG, LOGO_W, LOGO_H, L, 40, lw, lh); lx = L + lw + 14; lb = 40 + lh; y = 62; }
+  P.text(lx, y, co.name || "", {size:18, bold:true}); y += 16; shownAddr().split("\n").concat([co.phone, co.email]).filter(Boolean).forEach(l => { P.text(lx, y, l, {size:9.5, color:gray}); y += 12.5; });
+  P.text(R, 66, "STATEMENT", {size:22, bold:true, color:acc, align:"right"}); P.text(R, 86, fmtDate(t), {size:10, color:gray, align:"right"}); P.text(R, 102, "Amount due " + money(total), {size:11, bold:true, align:"right"});
+  y = Math.max(y, lb, 110) + 24; P.text(L, y, "TO", {size:8.5, bold:true, color:gray}); y += 14; P.text(L, y, c.name, {size:11, bold:true}); y += 13; [c.contact].concat(String(c.address || "").split("\n")).filter(Boolean).forEach(l => { P.text(L, y, l, {size:10}); y += 12.5; }); y += 16;
+  const X = [L, 150, 250, 450, R], head = () => { P.rect(L, y - 11, R - L, 17, [0.95, 0.94, 0.9]); ["Invoice", "Date", "Due"].forEach((h, i) => P.text(X[i] + 5, y, h, {size:9, bold:true})); P.text(X[3], y, "Amount", {size:9, bold:true, align:"right"}); P.text(X[4] - 5, y, "Balance", {size:9, bold:true, align:"right"}); y += 20; };
+  head(); if (!open.length) { P.text(L + 5, y, "No open invoices. Thank you!", {size:10}); y += 18; }
+  open.forEach(i => { if (y > 690) { P.add(); y = 60; head(); } P.text(X[0] + 5, y, "#" + i.num, {size:10}); P.text(X[1] + 5, y, fmtDate(i.date), {size:10}); P.text(X[2] + 5, y, dueStr(i), {size:10}); P.text(X[3], y, money(invTotals(i).total), {size:10, align:"right"}); P.text(X[4] - 5, y, money(invBalance(i)), {size:10, align:"right"}); P.line(L, y + 6, R, y + 6); y += 19; });
+  if (y > 640) { P.add(); y = 60; } y += 14; const lab = ["Current", "1-30 days", "31-60", "61-90", "Over 90", "Total due"], w = (R - L) / 6; P.rect(L, y - 11, R - L, 17, [0.95, 0.94, 0.9]); lab.forEach((h, i) => P.text(L + w * (i + 1) - 5, y, h, {size:9, bold:true, align:"right"})); y += 20; b.concat(total).forEach((v, i) => P.text(L + w * (i + 1) - 5, y, money(v), {size:10, bold:i === 5, align:"right"}));
+  if (co.footer) wrapText(co.footer, R - L, 9.5).forEach((l, i) => P.text(L, y + 34 + i * 12, l, {size:9.5, color:gray})); return P.bytes(); }
+const stmtName = c => ("Statement-" + c.name + "-" + todayISO()).replace(/[^\w-]+/g, "-") + ".pdf";
+ACT.statement = el => { const c = byId("customers", el.dataset.id); if (!c) return; openSheet("Statement for " + c.name, `<p style="margin-top:0">Shows every open invoice and what's past due.</p><div class="actions"><button type="button" class="btn primary" data-act="stmtPrint" data-id="${c.id}">Print</button><button type="button" class="btn" data-act="stmtSave" data-id="${c.id}">Save PDF</button></div>`, true); };
+ACT.stmtPrint = el => { const c = byId("customers", el.dataset.id); return printPages(() => statementPDF(c), stmtName(c)); };
+ACT.stmtSave = el => { const c = byId("customers", el.dataset.id); saveFile(stmtName(c), statementPDF(c)); };
+FORMS.taxExport = () => "keep";
+if (isIOS()) document.documentElement.classList.add("prios");
 render();
 start();
 </script>

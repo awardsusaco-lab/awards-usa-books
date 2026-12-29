@@ -170,3 +170,10 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - `vqCreate(name)` never makes a duplicate name. `vqDone` shows the strip with details and Undo; `vqCommit(f)` runs before every form save, so typed details aren't lost.
 - Plain payee/store text boxes (datalists listed in `BOX`) get a floating "Add to my vendors" button (`.vq-chip`). Don't give it class `ss-list`: the picker cleanup removes those.
 - FIXED: search pickers in a form restored after the app closed are rebuilt (`revive`).
+
+## Update 1229c: printing rebuilt, dead email-rule button fixed
+- `printPages(make, filename)` prints any MiniPDF document: `pdfPageSVG` redraws each PDF page as SVG in `#printRoot`, then `window.print()`. Don't print PDFs through a hidden iframe; Chrome can ignore it silently. If no `beforeprint` fires, `printHelp` offers the PDF.
+- Used by `printDoc`, `printPO`, `pqPrint`, `stmtPrint` and checks (`checkOut`; iPhone still gets the check PDF because it adds its own margins).
+- Width media queries must be `@media screen and (...)`. Paper is narrower than 860px, so without `screen` the phone layout prints.
+- Statements are now PDFs (`statementPDF`). Reports print their dates (`.printonly`).
+- `delRule` is bank rules, `delMailRule` is email rules. Keys in `ACT` must be unique: a duplicate silently replaces the first.
