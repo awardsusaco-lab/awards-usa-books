@@ -814,7 +814,7 @@ tr.sqsel td:first-child{width:34px}tr.sqsel.on{background:color-mix(in srgb,var(
   .tbl{overflow:visible!important} main table{width:100%!important;min-width:0!important;font-size:11px} main td,main th{white-space:normal;padding:4px 6px} tr,.item,.panel h2{break-inside:avoid} thead{display:table-header-group}
   html:not(.prdoc) #printRoot{display:none!important}
   html.prdoc body>*:not(#printRoot){display:none!important} html.prdoc,html.prdoc body{margin:0!important;padding:0!important}
-  html.prdoc #printRoot{position:static;left:auto;width:100%;display:block} html.prdoc .prpage{display:block;width:8.5in;height:10.98in;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact} html.prdoc .prpage:last-child{break-after:auto} html.prdoc.prios .prpage{width:100%;height:auto;break-inside:avoid} }
+  html.prdoc #printRoot{position:static;left:auto;width:100%;display:block} html.prdoc>*:not(head):not(body){display:none!important} html.prdoc,html.prdoc body{width:100%!important;min-width:0!important;max-width:none!important} html.prdoc .prpage{display:block;width:100%;height:99.9vh;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact} html.prdoc .prpage:last-child{break-after:auto} html.prdoc.prios .prpage{width:100%;height:auto;break-inside:avoid} }
 @media print{ .doc{max-width:none!important;width:100%!important} .doc table{width:100%!important} .topbar,.tabbar,.bottombar,header.app-top,nav{display:none!important} }
 .invtbl tr.found td{background:var(--brass-soft)}.invtbl tr.found td:first-child{box-shadow:inset 4px 0 0 var(--brass)}
 .din-row{display:block;cursor:default}.din-main{cursor:pointer}.din-acts{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.din-acts:empty{display:none}.din-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:6px 0}.din-kv span{color:var(--muted)}.din-kv b{font-weight:500;overflow-wrap:anywhere}.din-note .s.warn{color:var(--warn,#8a5a00)}.din-note .s{white-space:normal}
@@ -1084,7 +1084,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "2bb1247948";
+const APP_BUILD = "061a907737";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -8569,7 +8569,7 @@ function pdfPageSVG(P, i){ const out = [], f2 = n => +(+n).toFixed(3), css = a =
     else if (t === "Do") { const im = P.imgs[+String(N[N.length - 1]).slice(2) - 1]; if (im) out.push(`<image width="1" height="1" transform="matrix(1 0 0 -1 0 1)" preserveAspectRatio="none" href="data:image/jpeg;base64,${im.b64}"/>`); }
     N = []; }
   while (depth-- > 0) out.push("</g>");
-  PDF_FONT = keep; return `<svg class="prpage" viewBox="0 0 612 792" preserveAspectRatio="xMinYMin slice" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(1 0 0 -1 0 792)">${out.join("")}</g></svg>`; }
+  PDF_FONT = keep; return `<svg class="prpage" viewBox="0 0 612 792" preserveAspectRatio="xMinYMin meet" xmlns="http://www.w3.org/2000/svg"><g transform="matrix(1 0 0 -1 0 792)">${out.join("")}</g></svg>`; }
 let PRJOB = null;
 function printClean(){ if (PRJOB && PRJOB.title) { document.title = PRJOB.title; PRJOB.title = ""; } document.documentElement.classList.remove("prdoc"); ["printRoot", "printCss"].forEach(id => { const x = document.getElementById(id); if (x) x.remove(); }); }
 /* make() returns the PDF bytes; the same pages are printed */

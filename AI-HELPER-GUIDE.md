@@ -177,3 +177,7 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - Width media queries must be `@media screen and (...)`. Paper is narrower than 860px, so without `screen` the phone layout prints.
 - Statements are now PDFs (`statementPDF`). Reports print their dates (`.printonly`).
 - `delRule` is bank rules, `delMailRule` is email rules. Keys in `ACT` must be unique: a duplicate silently replaces the first.
+
+## Update 1229d: printouts always fill the page
+- `.prpage` is sized to the paper (`100%` x `99.9vh`, SVG `meet`), never in inches. Fixed inches shrank when Chrome had a custom Scale saved, saved margins, or a wide browser add-on on the page.
+- Test printing through Chrome's real print window with a printer that has margins, at Scale 60 and Margins Minimum. `page.pdf()` alone misses these.
