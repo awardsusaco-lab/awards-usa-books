@@ -164,3 +164,9 @@ invoices, estimates or payments from this tab, and never deletes anything.
 - `ACT.dinOpen(id)`: applied requests open the real record on its page (`dinOpenRec`, `dinRecOf`); review/failed/closed-period requests open the normal form prefilled by `dinFill` (nothing is saved until Save). Forms carry `data-dinfill`; the FORMS wrapper records changes (`DCAP`), marks the request applied and writes the sheet. New status "handled" (Mark handled). New actions need a `dinFill` branch and a `DIN_NAMEOF` label.
 - BUG FIXED: `val(f, name)` returned "" when a form header field shared its name with line fields (check/ref no. on checks and bills). It now reads the header field.
 - Detailed check form has "Print this check" (sets `toPrint`, then opens printChecksForm).
+
+## Update 1229b: quick add a vendor from any vendor box
+- Every `select[name=vendorId]` (and `data-mail-vend`) is a type-to-search picker. Typing a name that isn't listed shows an add row (`vqAdd`); with nothing typed, sheet forms show "+ Add a new vendor…" (`vqPanel`). New vendor selects named `vendorId` get this automatically.
+- `vqCreate(name)` never makes a duplicate name. `vqDone` shows the strip with details and Undo; `vqCommit(f)` runs before every form save, so typed details aren't lost.
+- Plain payee/store text boxes (datalists listed in `BOX`) get a floating "Add to my vendors" button (`.vq-chip`). Don't give it class `ss-list`: the picker cleanup removes those.
+- FIXED: search pickers in a form restored after the app closed are rebuilt (`revive`).

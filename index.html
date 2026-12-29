@@ -804,6 +804,7 @@ tr.sqsel td:first-child{width:34px}tr.sqsel.on{background:color-mix(in srgb,var(
 @media print{ @page{size:letter portrait;margin:0.5in} .doc{max-width:none!important;width:100%!important} .doc table{width:100%!important} .topbar,.tabbar,.bottombar,header.app-top,nav{display:none!important} }
 .invtbl tr.found td{background:var(--brass-soft)}.invtbl tr.found td:first-child{box-shadow:inset 4px 0 0 var(--brass)}
 .din-row{display:block;cursor:default}.din-main{cursor:pointer}.din-acts{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.din-acts:empty{display:none}.din-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:6px 0}.din-kv span{color:var(--muted)}.din-kv b{font-weight:500;overflow-wrap:anywhere}.din-note .s.warn{color:var(--warn,#8a5a00)}.din-note .s{white-space:normal}
+.vq-line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.vq-chip{position:fixed;z-index:1000;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:4px}.vq-chip[hidden]{display:none}
 .syncline{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 8px;padding-right:58px}
 @media print{.syncline{display:none}}
 @media (max-width:860px){ .ledger b{font-size:clamp(18px,5.6vw,26px);overflow-wrap:anywhere} }
@@ -1069,7 +1070,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("online", () => { if (GAuth.valid()) GSync.run(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ----- tell the user when a newer version of the app has been published ----- */
-const APP_BUILD = "09727d9d7f";
+const APP_BUILD = "62e1aeadfc";
 async function checkAppUpdate(){ if (location.protocol !== "https:") return; try { const t = await (await fetch("sw.js?nc=" + Date.now(), {cache:"no-store"})).text(); const m = /aub-([0-9a-f]+)/.exec(t); if (m && m[1] !== APP_BUILD) showUpdateBar(m[1]); } catch(e) {} }
 function showUpdateBar(v){ if (document.getElementById("updBar")) return; const d = document.createElement("div"); d.id = "updBar";
   d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:10px;align-items:center;background:#1D3A5E;color:#fff;padding:9px 10px 9px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:500;max-width:calc(100vw - 24px)";
@@ -2850,6 +2851,7 @@ const HELP = [
   ["My cash in bank doesn't match Navy Federal. How do I fix it?", `Banking → <b>Balance the books</b> (or tap <b>Balance</b> next to Cash in bank on Home).<ol><li>Type the balance Navy Federal shows and the date.</li><li>The app shows the difference and the likely reasons: imported transactions you haven't added yet, a possible duplicate, something entered backwards, or an amount that exactly matches the difference. Tap a name to open and fix it.</li><li>Still can't find it? <b>Adjust my books</b> adds one adjustment so the numbers match. Use this for small leftovers, and tell your accountant about big ones.</li></ol>For a thorough check, open <b>Tick off each transaction</b> and tick everything that's on your statement. Anything left unticked (like a check that hasn't been cashed) explains the rest. This works for the credit card too.`],
   ["How do I itemize credit card charges into categories?", `Go to <b>Credit card</b> in the menu.<ul><li>Each charge has a <b>Category</b> box. Pick where the money went (Shop Supplies, Office Supplies, Advertising, Owner's Draw for personal, etc.).</li><li>One receipt covering several things? Tap <b>Itemize</b> (or choose "Split into several categories…"). Add a line per category with its amount. The app shows how much is left to assign and won't save until it adds up to the charge.</li><li>Imported your card statement? New charges show under <b>To categorize</b> at the top. Pick a category or tap <b>Split…</b>.</li><li>Need a new category? Inside Itemize, open "Need a category that isn't listed?" and add it.</li><li><b>Where the money went</b> at the bottom totals your card spending by category for this month, last month, this year or last year.</li></ul>`],
   ["How do I pay my credit card or add notes to card charges?", `Go to <b>Credit card</b> in the menu. You'll see what you owe, the current statement, and every paid statement.<ul><li><b>Pay card bill</b>: records a payment from checking to the card. It only records it in your books. Make the actual payment on Navy Federal's website or app.</li><li><b>Add a charge</b>: something you bought with the card. Pick the category so your taxes come out right.</li><li><b>Note</b>: write what a charge was for (for example, which order or event it was for). Notes show in the list and can be searched.</li><li><b>✓</b>: mark a line once you've checked it against your statement. Use the <b>Not checked</b> filter to see what's left.</li></ul>Paid the card from Banking instead? Categorize that bank line to the card account and it shows here as a payment.`],
+  ["How do I add a vendor while entering a bill or expense?", `Type the name in the <b>Vendor</b> box. If it isn't in your list, tap <b>+ Add “name” as a new vendor</b>. It's saved and picked for you, and you can add a phone, email or terms right there. The boxes where you type a store or who you paid have the same button.`],
   ["How do I enter a bill or a purchase?", `Bill you'll pay later: <b>Enter bill</b> on Home. Something already paid by card or check: Expenses → <b>Write check / card charge</b>. Pick the right category so your taxes come out right.`],
   ["How do I bring in my bank statement?", `Download a CSV from Navy Federal, then Banking → <b>Import statement</b>. Match or categorize each line. Rules you create sort similar lines automatically next time.`],
   ["How do I file Colorado and Lakewood sales tax?", `<b>Taxes</b> shows each deadline with the amount owed. Colorado DOR gets the state, RTD, cultural district and Jefferson County share; the City of Lakewood gets its 3% separately. When you pay, press <b>Record payment &amp; mark filed</b> next to it.`],
@@ -5412,7 +5414,7 @@ function billForm(b, vendorId){ const isNew = !b || !b.id;
   <label class="f">Bill date<input name="date" type="date" required value="${esc(b.date)}" data-act-change="invTerms"></label>
   <label class="f">Terms<select name="terms" data-act-change="invTerms">${opts(Object.keys(TERMS).map(t => [t, t]), b.terms)}</select></label>
   <label class="f">Due date<input name="due" type="date" value="${esc(b.due || addDays(b.date, termDays(b.terms)))}"></label>
-  </div>${S.vendors.length ? "" : '<p class="small">No vendors yet. <button type="button" class="linkbtn" data-act="newVendor">Add a vendor</button> first.</p>'}
+  </div>
   ${linesBlock("buy", b.lines)}<div class="totals"></div>
   <p class="small muted">Choose a stocked item to add it to inventory, or an expense account for everything else.${paid ? ` ${money(paid)} has been paid on this bill.` : ""}</p>
   ${foot(isNew ? null : {act:"delBill", id:b.id}, isNew ? "Save bill" : "Save changes")}</form>`);
@@ -5947,7 +5949,7 @@ document.addEventListener("submit", async e => {
   const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault();
   if (writeBlocked) { toast("You can view these books but not change them."); return; }
   const btn = f.querySelector("button.primary:not([type=button])") || f.querySelector("button:not([type=button])"); if (btn) btn.disabled = true;
-  try { const r = await FORMS[f.dataset.form](f); if (r !== false && r !== "keep" && f.closest("#sheet")) closeSheet(); }
+  try { if (!(await vqCommit(f))) return; const r = await FORMS[f.dataset.form](f); if (r !== false && r !== "keep" && f.closest("#sheet")) closeSheet(); }
   catch(err) { console.error(err); }
   finally { if (btn && document.contains(btn)) btn.disabled = false; }
 });
@@ -6106,7 +6108,7 @@ const ACT = {
   newInvoice: el => invoiceForm(null, el.dataset.customer), editInvoice: el => invoiceForm(clone(byId("invoices", el.dataset.id))),
   copyInvoice(el){ const o = clone(byId("invoices", el.dataset.id)); delete o.id; o.num = nextInvNum(); o.date = todayISO(); o.due = ""; invoiceForm(o); },
   receivePayment: el => paymentForm(null, el.dataset.customer, el.dataset.invoice), editPayment: el => paymentForm(clone(byId("payments", el.dataset.id))),
-  newBill: () => { if (!S.vendors.length) { toast("Add a vendor first."); vendorForm(); return; } billForm(); }, editBill: el => billForm(clone(byId("bills", el.dataset.id))),
+  newBill: () => billForm(), editBill: el => billForm(clone(byId("bills", el.dataset.id))),
   payBills: el => payBillsForm(el.dataset.vendor), viewBillpay: el => billpayView(byId("billpays", el.dataset.id)),
   newExpense: () => spendForm(), newExpenseAdv: () => expenseForm(), spend: () => spendForm(),
   spendSplit(el){ const f = el.closest("form"), box = f.querySelector("[data-split]"); box.insertAdjacentHTML("beforeend", `<div class="sp-split-row"><select name="scat" aria-label="Category for this part">${catOptions("")}</select><span class="sp-amt sm"><span>$</span><input name="samt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" data-act-input="spendLeft" aria-label="Amount for this part"></span><button type="button" class="x" data-act="spendSplitDel" aria-label="Remove this part">×</button></div>`); spendLeft(f); },
@@ -6512,7 +6514,7 @@ document.addEventListener("change", async e => {
   if (t.dataset.actChange === "invYear") { UI.filter.invy = t.value; render(); return; }
   if (!f) return;
   const act = t.dataset.actChange;
-  if (act === "poVendor" && t.value === "__newvend") { t.value = ""; closeSheet(); vendorForm(); toast("Add the supplier, then log the order again."); return; }
+  if (act === "poVendor" && t.value === "__newvend") { t.value = ""; vqPanel(t); return; }
   if (act === "poVendor") { const v = byId("vendors", t.value); if (v && v.defaultAcct) $$(".line.buy [name=ref]", f).forEach(sel => { if (!sel.value) sel.value = "a:" + v.defaultAcct; }); if (v && v.terms && f.elements.terms) { f.elements.terms.value = v.terms; poTermsPay(f); } return; }
   if (act === "poTerms") { poTermsPay(f); return; }
   if (act === "reviewToggle") { const ta = f.elements.body, rl = f.querySelector("[data-rl]"), link = S.company.reviewLink || (f.elements.reviewLink && f.elements.reviewLink.value) || "";
@@ -6575,7 +6577,8 @@ document.addEventListener("change", async e => {
 /* ---------- type-to-search pickers: long drop-downs become search boxes ---------- */
 (function(){
   const MIN = 9, SKIP = /month|terms|status|freq|period|year|entity|filing|kind|type|method|sort/i;
-  const want = s => s.tagName === "SELECT" && !s.multiple && !s.dataset.ss && !s.closest("[data-no-ss]") && s.options.length >= MIN && !SKIP.test(s.name || s.id || "");
+  const isV = s => s.name === "vendorId" || !!(s.dataset && s.dataset.mailVend);
+  const want = s => s.tagName === "SELECT" && !s.multiple && !s.dataset.ss && !s.closest("[data-no-ss]") && (isV(s) || s.options.length >= MIN) && !SKIP.test(s.name || s.id || "");
   const escH = x => String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   const itemOf = (sel, v) => { const id = sel.name === "itemId" ? v : /^i:/.test(v) ? v.slice(2) : ""; return id && !/^__/.test(id) ? byId("items", id) : null; };
   const opts = sel => [...sel.options].map(o => { const g = o.parentElement && o.parentElement.tagName === "OPTGROUP" ? o.parentElement.label : "", it = itemOf(sel, o.value); return {o, v:o.value, t:o.textContent.trim(), g:[g, it && it.sku && !o.textContent.includes(it.sku) ? "SKU " + it.sku : "", it && it.location ? it.location : ""].filter(Boolean).join(" · "), x:it ? itemHay(it) : "", sp:/^__/.test(o.value), dis:o.disabled}; });
@@ -6593,13 +6596,16 @@ document.addEventListener("change", async e => {
     if (words.length) { const st = x => x.t.toLowerCase().startsWith(words[0]) ? 0 : 1; hits.sort((a, b) => st(a) - st(b)); }
     const sp = all.filter(x => x.sp && !x.dis), none = !words.length ? all.filter(x => x.v === "" && !x.dis) : [];
     w.rows = words.length ? [...hits.slice(0, 80), ...sp] : [...none, ...sp, ...hits.slice(0, 80)];
+    if (isV(w.sel)) { const nm = vqClean(w.inp.value);
+      if (words.length) { w.rows = hits.slice(0, 80); if (nm.length > 1 && !vqFind(nm)) w.rows.push({v:"__vadd", t:`+ Add “${nm}” as a new vendor`, g:"", sp:true, add:nm}); }
+      else if (!sp.length && w.sel.closest("#sheetBody form")) w.rows.splice(none.length, 0, {v:"__vnew", t:"+ Add a new vendor…", g:"", sp:true, vnew:true}); }
     if (w.act >= w.rows.length) w.act = w.rows.length - 1; if (w.act < 0 && w.rows.length) w.act = 0;
     const cur = w.sel.value;
     w.list.innerHTML = w.rows.map((x, i) => `<div class="ss-opt${x.sp ? " sp" : ""}${x.v === cur && x.v !== "" ? " cur" : ""}${i === w.act ? " on" : ""}" role="option" data-i="${i}" aria-selected="${i === w.act}">${x.v === "" ? `<span style="color:var(--muted)">${escH(x.t)}</span>` : mark(x.t, words)}${x.g ? `<small>${escH(x.g)}</small>` : ""}</div>`).join("") + (hits.length > 80 ? `<div class="ss-none">${hits.length - 80} more… keep typing to narrow it down</div>` : "") + (!hits.length && words.length ? `<div class="ss-none">Nothing matches "${escH(w.inp.value.trim())}"</div>` : "");
     const on = w.list.querySelector(".ss-opt.on"); if (on) on.scrollIntoView({block:"nearest"}); }
   function show(w){ if (open && open !== w) hide(open); open = w; w.list.hidden = false; w.inp.setAttribute("aria-expanded", "true"); place(w); draw(w); }
   function hide(w, keep){ w.list.hidden = true; w.inp.setAttribute("aria-expanded", "false"); if (open === w) open = null; if (!keep) { w.typed = false; w.inp.value = curText(w.sel); } }
-  function pick(w, x){ if (!x) return; const changed = w.sel.value !== x.v; w.sel.value = x.v; w.typed = false; hide(w); w.inp.value = curText(w.sel);
+  function pick(w, x){ if (!x) return; if (x.add || x.vnew) { w.typed = false; hide(w); if (x.add) vqAdd(w.sel, x.add); else vqPanel(w.sel); return; } const changed = w.sel.value !== x.v; w.sel.value = x.v; w.typed = false; hide(w); w.inp.value = curText(w.sel);
     if (changed || x.sp) w.sel.dispatchEvent(new Event("change", {bubbles:true})); }
   function build(sel){ sel.dataset.ss = "1";
     const wrap = document.createElement("div"); wrap.className = "ss"; if (sel.style.cssText) wrap.style.cssText = sel.style.cssText;
@@ -6623,7 +6629,8 @@ document.addEventListener("change", async e => {
     sel.addEventListener("change", () => { if (document.activeElement !== inp) inp.value = curText(sel); });
     sel.addEventListener("invalid", () => { inp.focus(); });
   }
-  const sweep = n => { if (n.nodeType !== 1) return; if (want(n)) build(n); if (n.querySelectorAll) n.querySelectorAll("select").forEach(s => { if (want(s)) build(s); }); };
+  const revive = s => { if (!s.dataset.ss || s._ss) return; const wr = s.closest(".ss"); delete s.dataset.ss; s.classList.remove("ss-hidden"); s.removeAttribute("aria-hidden"); s.removeAttribute("tabindex"); if (wr) wr.replaceWith(s); };
+  const sweep = n => { if (n.nodeType !== 1) return; if (n.querySelectorAll) n.querySelectorAll("select[data-ss]").forEach(revive); if (want(n)) build(n); if (n.querySelectorAll) n.querySelectorAll("select").forEach(s => { if (want(s)) build(s); }); };
   const sync = () => { for (const l of [...document.querySelectorAll("body > .ss-list")]) { /* drop lists whose picker is gone */ }
     document.querySelectorAll(".ss-in").forEach(inp => { const w = inp._ss; if (!w) return; if (!document.body.contains(w.sel)) return; if (document.activeElement !== inp) { const t = curText(w.sel); if (inp.value !== t) inp.value = t; inp.placeholder = holder(w.sel); inp.disabled = w.sel.disabled; } }); };
   const gc = () => { document.querySelectorAll("body > .ss-list").forEach(l => { if (![...document.querySelectorAll(".ss-in")].some(i => i._ss && i._ss.list === l)) l.remove(); }); };
@@ -8478,6 +8485,64 @@ DIN_ST.handled = ["Handled", ""];
 
 document.addEventListener("change", e => { const t = e.target; if (t.name === "fromAcct" && t.form && t.form.dataset.form === "expense") { const x = t.form.querySelector("[data-chkp]"); if (x) x.hidden = byId("accounts", t.value)?.type !== "bank"; } });
 { const _e = FORMS.expense; FORMS.expense = async function(f){ UI.printAfter = null; const r = await _e.apply(this, arguments); if (UI.printAfter && r !== false) { const [id, acct] = UI.printAfter; UI.printAfter = null; printChecksForm([id], acct); return "keep"; } return r; }; }
+/* ======================= Quick add a vendor from any vendor box (Dec 29) ======================= */
+const vqClean = s => String(s || "").replace(/\s+/g, " ").trim().slice(0, 80);
+const vqFind = n => { const k = vqClean(n).toLowerCase(); return k ? S.vendors.find(v => vqClean(v.name).toLowerCase() === k) : null; };
+const VQ_ING = new Map();
+/* never makes a second vendor with the same name, even on a double tap */
+async function vqCreate(name, extra){ const n = vqClean(name), ex = vqFind(n); if (ex) return ex.id; const k = n.toLowerCase(); if (VQ_ING.has(k)) return VQ_ING.get(k);
+  const p = put("vendors", {name:n, terms:"Net 30", ...(extra || {})}); VQ_ING.set(k, p); try { return await p; } finally { VQ_ING.delete(k); } }
+/* put the vendor in every open vendor list, in A-Z order */
+function vqOption(id){ const v = byId("vendors", id); if (!v) return; $$('select[name="vendorId"],select[data-mail-vend]').forEach(s => { if ([...s.options].some(o => o.value === id)) return;
+  const o = document.createElement("option"); o.value = id; o.textContent = v.name; const nx = [...s.options].find(x => x.value && !/^__/.test(x.value) && x.textContent.trim().localeCompare(v.name, undefined, {sensitivity:"base"}) > 0); s.insertBefore(o, nx || null); }); }
+function vqSelect(sel, id){ vqOption(id); if (!sel || !sel.isConnected) return; sel.value = id; if (sel._ss) sel._ss.inp.value = vendName(id); const f = sel.form; if (f && f.dataset.form === "expense" && f.elements.payee) f.elements.payee.value = ""; sel.dispatchEvent(new Event("change", {bubbles:true})); }
+const vqBox = sel => sel && sel.closest("#sheetBody form") ? sel.closest("label") || sel.closest(".ss") : null;
+const vqFields = v => `<div class="fields"><label class="f">Phone<input data-vq="phone" inputmode="tel" value="${esc(v.phone || "")}"></label><label class="f">Email<input data-vq="email" type="text" inputmode="email" autocapitalize="off" value="${esc(v.email || "")}"></label>
+  <label class="f">Payment terms<select data-vq="terms">${opts(Object.keys(VEND_TERMS).map(t => [t, t]), v.terms || "Net 30")}</select></label><label class="f">Usual expense account<select data-vq="defaultAcct">${acctOpts(v.defaultAcct || "", a => ["expense","cogs","ocasset","fixed"].includes(a.type), "None")}</select></label>
+  <label class="check full"><input type="checkbox" data-vq="contractor" ${v.contractor ? "checked" : ""}> This is a person or company I pay for work (contractor, gets a 1099)</label></div>`;
+function vqDrop(f){ if (f) $$(".vq", f).forEach(x => x.remove()); }
+/* the strip under the vendor box after a quick add */
+function vqDone(sel, id){ const at = vqBox(sel); if (!at) return; vqDrop(sel.form); at.insertAdjacentHTML("afterend", `<div class="newitem full vq" data-vid="${esc(id)}" style="grid-column:1/-1"><div class="vq-line"><span><b>✓ ${esc(vendName(id))}</b> is in your vendors now.</span><button type="button" class="linkbtn small" data-act="vqMore">+ Phone, email, terms</button><button type="button" class="linkbtn small" data-act="vqUndo">Undo</button></div></div>`); }
+/* "+ Add a new vendor…" picked without typing a name first */
+function vqPanel(sel){ const at = vqBox(sel); if (!at) { vendorForm(); return; } vqDrop(sel.form);
+  at.insertAdjacentHTML("afterend", `<div class="newitem full vq" data-vid="" style="grid-column:1/-1"><div class="small" style="font-weight:600;margin-bottom:8px">New vendor</div><label class="f" style="margin-bottom:10px">Vendor name<input data-vq="name" placeholder="e.g. Office Depot" autocapitalize="words" autocomplete="off"></label>${vqFields({})}<div class="err small" data-vq="err"></div><div class="actions" style="margin-top:8px"><button type="button" class="btn small primary" data-act="vqSave">Add vendor</button><button type="button" class="btn small" data-act="vqCancel">Cancel</button></div></div>`);
+  setTimeout(() => { const i = $(".vq [data-vq=name]", sel.form); if (i) i.focus(); }, 0); }
+async function vqAdd(sel, name){ const had = vqFind(name), id = await vqCreate(name); if (!id) return; vqSelect(sel, id); if (had) toast(`${had.name} was already in your vendors`); else { vqDone(sel, id); toast(`Added ${vendName(id)} to your vendors`); } }
+/* saves whatever is typed in the open strip. Runs on its own button and also when the whole form is saved. */
+async function vqCommit(f){ const box = f && f.querySelector ? f.querySelector(".vq") : null; if (!box) return true; const g = k => box.querySelector(`[data-vq="${k}"]`), sel = f.elements.vendorId; if (!g("phone")) return true;
+  const con = g("contractor").checked, d = {phone:g("phone").value.trim(), email:g("email").value.trim(), terms:g("terms").value, defaultAcct:g("defaultAcct").value || (con ? "a6060" : ""), contractor:con};
+  let id = box.dataset.vid; if (!id) { const n = vqClean(g("name").value); if (!n) { if (sel && sel.value) return true; g("err").textContent = "Type the vendor's name, or press Cancel."; g("name").focus(); return false; }
+    const had = vqFind(n); id = await vqCreate(n, d); vqSelect(sel, id); vqDone(sel, id); if (had) { vqDrop(f); toast(`${had.name} was already in your vendors`); } else toast(`Added ${n} to your vendors`); return true; }
+  const v = byId("vendors", id); if (v) await put("vendors", {...clone(v), ...d}); return true; }
+Object.assign(ACT, {
+  vqMore: el => { const b = el.closest(".vq"), v = byId("vendors", b.dataset.vid) || {}; el.remove(); b.insertAdjacentHTML("beforeend", `<div data-vqx style="margin-top:10px">${vqFields(v)}<div class="actions" style="margin-top:8px"><button type="button" class="btn small primary" data-act="vqSave">Save details</button></div></div>`); },
+  vqSave: async el => { const f = el.closest("form"), upd = !!el.closest(".vq").dataset.vid; if (await vqCommit(f) && upd) { vqDone(f.elements.vendorId, el.closest(".vq").dataset.vid); toast("Vendor details saved"); } },
+  vqCancel: el => vqDrop(el.closest("form")),
+  vqUndo: async el => { const b = el.closest(".vq"), id = b.dataset.vid, f = b.closest("form"), sel = f.elements.vendorId;
+    if ([S.expenses, S.bills, S.pos, S.items].some(L => (L || []).some(x => x.vendorId === id))) { toast("That vendor is already used in your books, so it stays."); return; }
+    if (sel && sel.value === id) { sel.value = ""; if (sel._ss) sel._ss.inp.value = ""; } $$(`option[value="${id}"]`).forEach(o => o.remove()); vqDrop(f); await remove("vendors", id); toast("Vendor removed"); } });
+document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches || !e.target.matches(".vq input[data-vq]:not([type=checkbox])")) return; e.preventDefault(); const b = e.target.closest(".vq").querySelector("[data-act=vqSave]"); if (b) b.click(); });
+/* changing your mind and picking another vendor closes the strip */
+document.addEventListener("change", e => { const t = e.target; if (t.name === "vendorId" && t.form) { const b = t.form.querySelector(".vq"); if (b && t.value && t.value !== b.dataset.vid) b.remove(); } });
+/* the plain "who did you pay" boxes: a tappable add button under the box when the name is new */
+(function(){
+  const BOX = 'input[list="payeeList"],input[list="payeeList2"],input[list="ccStoreList"],input[list="piWhere"],input[list="ceWhere"],form[data-form="expense"] input[name="payee"]';
+  const chip = document.createElement("div"); chip.className = "vq-chip"; chip.hidden = true; document.body.appendChild(chip); let at = null;
+  const place = () => { if (!at || chip.hidden) return; const r = at.getBoundingClientRect(), vv = window.visualViewport, VH = vv ? vv.height + vv.offsetTop : innerHeight, W = Math.min(Math.max(r.width, 240), innerWidth - 16); chip.style.width = W + "px"; chip.style.left = Math.max(8, Math.min(r.left, innerWidth - 8 - W)) + "px"; const up = VH - r.bottom < 64; chip.style.top = up ? "" : (r.bottom + 4) + "px"; chip.style.bottom = up ? (innerHeight - r.top + 4) + "px" : ""; };
+  const hide = () => { chip.hidden = true; at = null; };
+  const look = el => { const n = vqClean(el.value), q = n.toLowerCase(); if (n.length < 2 || vqFind(n) || (el.list && [...el.list.options].some(o => { const t = o.value.trim().toLowerCase(); return t !== q && t.includes(q); }))) return hide();
+    at = el; chip.innerHTML = `<div class="ss-opt sp" role="button">+ Add “${esc(n)}” to my vendors</div>`; chip.hidden = false; place(); };
+  document.addEventListener("input", e => { if (e.target.matches && e.target.matches(BOX)) look(e.target); });
+  document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches(BOX)) look(e.target); });
+  document.addEventListener("focusout", e => { if (e.target === at) setTimeout(() => { if (document.activeElement !== at) hide(); }, 150); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && at) { e.stopPropagation(); hide(); } }, true);
+  chip.addEventListener("pointerdown", e => e.preventDefault()); chip.addEventListener("mousedown", e => e.preventDefault());
+  chip.addEventListener("click", async () => { const el = at; if (!el) return; const n = vqClean(el.value); hide(); const f = el.form;
+    if (f && f.dataset.form === "expense" && el.name === "payee") { await vqAdd(f.elements.vendorId, n); return; }
+    const id = await vqCreate(n); if (!id) return; vqOption(id); if (el.isConnected) { el.value = n; if (el.list && ![...el.list.options].some(o => o.value === n)) el.list.insertAdjacentHTML("beforeend", `<option value="${esc(n)}">`); el.dispatchEvent(new Event("input", {bubbles:true})); } toast(`Added ${n} to your vendors`); });
+  addEventListener("scroll", place, true); addEventListener("resize", place); if (window.visualViewport) visualViewport.addEventListener("resize", place);
+})();
+
 render();
 start();
 </script>
